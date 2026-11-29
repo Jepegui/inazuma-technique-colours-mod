@@ -47,7 +47,8 @@ for r in rows:
     props = collections.defaultdict(set)
     for e in evs:   # (a cut-in ev63_01620_1 has its files in ev63_01620)
         for f in evfiles.get(e[:10], []):
-            if (a := re.match(re.escape(e[:10]) + r'_(.+?)_s(\d\d)_p\d\d_c\d+\.g4pk$', f)) and a[1] in waza: props[a[1]].add((e, a[2]))
+            # (not the totems: they are chr/_waza models too, but the cut-in's <ASSIGN> actor, the player's totem, not a fixed prop)
+            if (a := re.match(re.escape(e[:10]) + r'_(.+?)_s(\d\d)_p\d\d_c\d+\.g4pk$', f)) and a[1] in waza and not re.fullmatch(r'a\d{6}', a[1]): props[a[1]].add((e, a[2]))
     for e in evs:
         if e[:10] in waza and e[:10] not in props: props[e[:10]].add((e, '00'))
     if props: t['pr'] = [[p, sorted(v)] for p, v in sorted(props.items())]

@@ -93,6 +93,7 @@ const PT = {
   'Your moves': 'As tuas técnicas', 'Generate the mod': 'Gerar o mod',
   'Writes <b>mods\\{mod}</b>. Close the game first; then switch the mod on in the launcher.': 'Escreve <b>mods\\{mod}</b>. Fecha o jogo antes; depois liga o mod no launcher.',
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica é uma cópia da original (a mesma animação; a força e o TP da original ou do degrau que escolheres) com o efeito noutra cor e um nome teu; a original fica como está. Ficam à venda na loja de técnicas do Inazuma Fantasy. A pré-visualização é uma aproximação: o resultado real só se vê no jogo.',
+  'Add a font file…': 'Juntar um ficheiro de letra…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Letra «{name}» juntada: já está na lista de letras de todas as técnicas, keshins e totens deste mod.',
   'Font of the name': 'Letra do nome', '(default)': '(predefinida)', 'Your own font file…': 'Um ficheiro de letra teu…', 'Choose file…': 'Escolher ficheiro…', 'no file chosen yet': 'ainda sem ficheiro',
   'Font «{name}» loaded. Every move that uses your own font takes it when you generate the mod.': 'Letra «{name}» carregada. Todas as técnicas que usam a tua letra ficam com ela quando gerares o mod.',
   '«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).': 'Não foi possível ler «{name}» como letra (usa um ficheiro .ttf, .otf, .woff ou .woff2).',
@@ -159,6 +160,7 @@ const ES = {
   'Your moves': 'Tus técnicas', 'Generate the mod': 'Generar el mod',
   'Writes <b>mods\\{mod}</b>. Close the game first; then switch the mod on in the launcher.': 'Escribe <b>mods\\{mod}</b>. Cierra el juego antes; después activa el mod en el launcher.',
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica es una copia de la original (la misma animación; la potencia y el TP de la original o del nivel que elijas) con el efecto en otro color y un nombre tuyo; la original queda como está. Se venden en la tienda de técnicas de Inazuma Fantasy. La vista previa es una aproximación: el resultado real solo se ve en el juego.',
+  'Add a font file…': 'Añadir un archivo de fuente…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Fuente «{name}» añadida: ya está en la lista de fuentes de todas las técnicas, keshins y tótems de este mod.',
   'Font of the name': 'Fuente del nombre', '(default)': '(predeterminada)', 'Your own font file…': 'Tu propio archivo de fuente…', 'Choose file…': 'Elegir archivo…', 'no file chosen yet': 'aún sin archivo',
   'Font «{name}» loaded. Every move that uses your own font takes it when you generate the mod.': 'Fuente «{name}» cargada. Todas las técnicas que usan tu fuente la tendrán al generar el mod.',
   '«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).': 'No se pudo leer «{name}» como fuente (usa un archivo .ttf, .otf, .woff o .woff2).',
@@ -305,7 +307,7 @@ function open(base, edit, forSpirit) {
       <label>${T('Name in the game')}</label><input id="tname" maxlength="40" style="${field}"><span></span>
       ${sp ? '' : `<label>${T('Price (tokens)')}</label><input id="tprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span></span>`}
       <label>${T('TP and power')}</label><select id="tier" style="width:auto"></select><span></span>
-      <label>${T('Font of the name')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="tfont" style="width:auto">${TELOP_FONTS.map(([id, n], i) => `<option value="${id}">${n}${i ? '' : ' ' + T('(default)')}</option>`).join('')}<option value="custom">${T('Your own font file…')}</option></select><button id="tfontfile" hidden>${T('Choose file…')}</button><span id="tfontname" class="hint"></span><input type="file" id="tfontin" accept=".ttf,.otf,.woff,.woff2" hidden></span><span></span>
+      <label>${T('Font of the name')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="tfont" style="width:auto">${fontOptions()}</select><input type="file" id="tfontin" accept=".ttf,.otf,.woff,.woff2" hidden></span><span></span>
       <label>${T('Element')}</label><select id="tel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : sp && spiritEl(sp) ? T('The keshin\'s ({el})', { el: ELN(spiritEl(sp)) }) : T('The original\'s ({el})', { el: ELN(base.el) })}</option>`).join('')}</select><span></span>
       <label>${T('Colour')}</label><span style="display:flex;gap:8px;align-items:center"><input type="color" id="col" value="${p.color}"><span class="hint" id="colhint"></span></span><span></span>
       ${(TEX_GROUPS[base.k] || []).map((g, i) => { const v = groupsOf({ k: base.k, groups: p.groups })[i];
@@ -383,18 +385,8 @@ function open(base, edit, forSpirit) {
   const telop = () => { const f = $('#tfont').value; document.fonts.load(`400 250px ${fontStack(f)}`).then(() => drawTelopK($('#telop'), $('#tname').value.trim() || ' ', $('#tel').value || (sp && spiritEl(sp)) || base.el, f)); };
   for (const id of ['tname', 'tel']) $('#' + id).addEventListener('input', telop);
   $('#col').addEventListener('input', telop);
-  // the font: one of the page's, or the user's own file (one for the whole mod: choosing another file changes it for every move that uses it)
-  $('#tfont').value = p.font || 'rum';
-  const fontUi = () => { const own = $('#tfont').value === 'custom'; $('#tfontfile').hidden = !own; $('#tfontname').textContent = own ? (customFont ? customFont.name : T('no file chosen yet')) : ''; };
-  $('#tfont').addEventListener('change', () => { fontUi(); telop(); if ($('#tfont').value === 'custom' && !customFont) $('#tfontin').click(); });
-  $('#tfontfile').onclick = () => $('#tfontin').click();
-  $('#tfontin').onchange = async () => {
-    const f = $('#tfontin').files[0]; $('#tfontin').value = ''; if (!f) return;
-    try { await useCustomFont(f.name, await f.arrayBuffer()); state.customFont = f.name; if (root) await writeAt(`${MOD}/${CUSTOM_FONT}`, customFont.data); status(T('Font «{name}» loaded. Every move that uses your own font takes it when you generate the mod.', { name: f.name }), 'ok'); }
-    catch (e) { console.error(e); status(T('«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).', { name: f.name }), 'err'); }
-    fontUi(); telop();
-  };
-  fontUi();
+  // the font: one of the page's, or a font file of the user's (any number of them, each move picks its own)
+  wireFonts($('#tfont'), $('#tfontin'), p.font || 'rum', () => telop());
   preview(); renderList(); renderChanges(); telop();
 }
 
@@ -451,14 +443,54 @@ function drawTelop(c, text, element, family, weight = '400', squash = 0.9) {
 // Japanese / Chinese letters fall back to the system's
 const TELOP_FONTS = [['rum', 'Rum Raisin', 'TC Pointy'], ['lilita', 'Lilita One', 'TC Lilita'], ['chewy', 'Chewy', 'TC Chewy'], ['spicy', 'Spicy Rice', 'TC Spicy'],
   ['titan', 'Titan One', 'TC Titan'], ['bangers', 'Bangers', 'TC Bangers'], ['luckiest', 'Luckiest Guy', 'TC Luckiest']];
-const CUSTOM_FONT = 'app_data/custom_font';   // in the mod's folder: the bytes of the user's font file (its name is in state.customFont)
-let customFont = null;   // { name, data (ArrayBuffer) } once loaded
-const fontStack = id => `'${id === 'custom' && customFont ? 'TC Custom' : (TELOP_FONTS.find(f => f[0] === id) || TELOP_FONTS[0])[2]}', 'Yu Gothic UI', 'Meiryo', sans-serif`;
-async function useCustomFont(name, data) {
-  const face = new FontFace('TC Custom', data.slice(0));
+// the user's own font files: as many as they like, each one kept in the mod's folder (app_data/fonts/<id>) and listed in
+// state.fonts ([{ id, name }]); a move, keshin or totem uses one by its id (f1, f2…). (1.x kept one file: app_data/custom_font.)
+const FONT_DIR = 'app_data/fonts';
+const ownFonts = new Map();   // id → { name, data (ArrayBuffer) } once loaded
+const isOwnFont = id => /^f\d+$/.test(id || '');
+const fontOk = id => !isOwnFont(id) || ownFonts.has(id);
+const fontStack = id => `'${ownFonts.has(id) ? 'TC Own ' + id : (TELOP_FONTS.find(f => f[0] === id) || TELOP_FONTS[0])[2]}', 'Yu Gothic UI', 'Meiryo', sans-serif`;
+async function loadOwnFont(id, name, data) {
+  const face = new FontFace('TC Own ' + id, data.slice(0));
   await face.load();   // throws for a file that is not a font
-  for (const f of [...document.fonts]) if (f.family.replace(/["']/g, '') === 'TC Custom') document.fonts.delete(f);
-  document.fonts.add(face); customFont = { name, data };
+  document.fonts.add(face); ownFonts.set(id, { name, data });
+}
+// the <option>s of a font list: the page's fonts, the user's files, and one to add another file
+const fontOptions = () => TELOP_FONTS.map(([id, n], i) => `<option value="${id}">${n}${i ? '' : ' ' + T('(default)')}</option>`).join('')
+  + (state.fonts || []).filter(f => ownFonts.has(f.id)).map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')
+  + `<option value="add">${T('Add a font file…')}</option>`;
+// a font list and its hidden file input: «Add a font file…» asks for a file, adds it to the mod and chooses it
+function wireFonts(sel, input, value, changed) {
+  let last = fontOk(value) ? value : 'rum'; sel.value = last;
+  sel.addEventListener('change', () => { if (sel.value === 'add') { sel.value = last; input.click(); } else { last = sel.value; changed(); } });
+  input.onchange = async () => {
+    const fl = input.files[0]; input.value = ''; if (!fl) return;
+    const id = 'f' + (state.nextFont = (state.nextFont || 0) + 1);
+    try {
+      const data = await fl.arrayBuffer(); await loadOwnFont(id, fl.name, data);
+      state.fonts = [...(state.fonts || []), { id, name: fl.name }];
+      if (root) await writeAt(`${MOD}/${FONT_DIR}/${id}`, data);
+      sel.innerHTML = fontOptions(); sel.value = last = id; changed();
+      status(T('Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.', { name: fl.name }), 'ok');
+    } catch (e) { console.error(e); status(T('«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).', { name: fl.name }), 'err'); }
+  };
+}
+// a mod's own fonts, read from its folder (and the one file of 1.x moved into the list)
+async function loadModFonts() {
+  ownFonts.clear();
+  const all = () => [...(state.techs || []), ...(state.spirits || [])];
+  if (state.customFont) {
+    try {
+      const f = await (await dirAt([MOD, 'app_data'])).getFileHandle('custom_font'), data = await (await f.getFile()).arrayBuffer(), id = 'f' + (state.nextFont = (state.nextFont || 0) + 1);
+      await writeAt(`${MOD}/${FONT_DIR}/${id}`, data); state.fonts = [...(state.fonts || []), { id, name: state.customFont }];
+      for (const x of all()) if (x.font === 'custom') x.font = id;
+    } catch (e) { console.warn('old font', e); for (const x of all()) if (x.font === 'custom') x.font = 'rum'; }
+    delete state.customFont;
+  }
+  for (const f of state.fonts || []) {
+    try { const h = await (await dirAt([MOD, ...FONT_DIR.split('/')])).getFileHandle(f.id); await loadOwnFont(f.id, f.name, await (await h.getFile()).arrayBuffer()); }
+    catch (e) { console.warn('own font', f, e); }
+  }
 }
 const drawTelopK = (c, text, element, font) => drawTelop(c, text, element, fontStack(font), '400', 1);
 const telopBlob = async (text, element, font) => { const fam = fontStack(font); await document.fonts.load(`400 250px ${fam}`, text); await document.fonts.ready; const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, text, element, fam, '400', 1); return new Promise(r => c.toBlob(r, 'image/png')); };
@@ -636,9 +668,9 @@ async function loadMods() {
 }
 // work on another mod: its moves, its own font
 async function useMod(m) {
-  MOD = m.folder; state = m.state; cur = null; if (typeof MODE_SPIRIT !== 'undefined') MODE_SPIRIT = null; customFont = null;
+  MOD = m.folder; state = m.state; cur = null; if (typeof MODE_SPIRIT !== 'undefined') MODE_SPIRIT = null;
   try { localStorage.setItem('techcolours-mod', MOD); } catch (e) { /* not remembered */ }
-  if (state.customFont) try { const f = await (await dirAt([MOD, ...CUSTOM_FONT.split('/').slice(0, -1)])).getFileHandle(CUSTOM_FONT.split('/').at(-1)); await useCustomFont(state.customFont, await (await f.getFile()).arrayBuffer()); } catch (e) { console.warn('own font', e); }
+  await loadModFonts();
   renderModPick(); applyLang();
 }
 function renderModPick() {
@@ -762,6 +794,16 @@ $('#write').onclick = async () => {
         fx += `\n# ${t.name}: its shot trail (the game's ${like}), recoloured\n[[recolor]]\nobject = "${like}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\n${colourOf(trl.own && trl.color ? trl.color : t.color)}`;
         fx += `\n[[effect]]\nname = "${name}_trail"\nfrom = "${like}"\nobject = "${copy}"\n`;
         fx += `\n[[shot_aura]]\nname = "${name}_trail"\nwhen = { techniques = ["${t.key}"] }\naura = "${name}_trail"\nlike = "${like}"\n`;
+        // a keshin's / totem's move: VRFW writes the ball's trigger rows once, when the match loads, keeping a rule's aura only
+        // if its move is one the match's players can use. A keshin on CharacterReforged's plates is listed there by its aura
+        // command (log: «… 9 plates» but «0 plates» aura rows), and its move joins the players' moves only once it is lent
+        // (a later rebuild: «8 aura row(s)», too late for the ball). So the aura row was missing and the shot had no trail at
+        // all (log: «no aura instance seen by the callbacks»). A second rule on the same aura, named by the keshin's aura
+        // commands, gets the row kept from the load; it never fires itself (those commands are not shots).
+        if (msp) {
+          const keys = [`${msp.o.key.slice(0, 3)}_${state.uid}_${mcode}`].concat(msp.o.armed && armourOn(msp.s) ? [`was_${state.uid}_${mcode}`] : []);
+          fx += `\n[[shot_aura]]\nname = "${name}_trail_row"    # keeps the row of ${name}_trail (${msp.s.name}'s move)\nwhen = { techniques = [${keys.map(k => `"${k}"`).join(', ')}] }\naura = "${name}_trail"\nlike = "${like}"\n`;
+        }
       }
       tech += `\n[[technique]]\nname = "${name}"\n${t.key ? `key = "${t.key}"\n` : ''}base = "${t.k}"\nmanual = true\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}description_text = "base"\n` + LANGS.map(l => `  [technique.text.${l}]\n  name = ${tstr(t.name)}\n`).join('');
       if (!msp) shop += `\n  [[edit.entry]]\n  technique = "${MOD}.${name}"    # ${t.name}\n  price = ${t.price}\n  currency = "tk_bb000001"\n`;
@@ -772,7 +814,10 @@ $('#write').onclick = async () => {
     const withKey = state.techs.filter(t => t.key);
     // (VRFW takes the telop's format from the `from` move's own: a few moves have none in the game, as Meteor Blade A, whose
     // cut-in then showed a white box: their format comes from a move of the same kind that has one, as Inazuma Fantasy does)
-    const telopFrom = k => TELOP_NONE.has(k) ? TELOP_LIKE[k.slice(0, 3)] || 'whs10160' : k;
+    // the totems' moves have no banner of their own either: the game's is one per totem (soccer10_01_whs02720_a000410), and
+    // VRFW looks for soccer10_01_<from> (Pelion Whip, whs02722: «the game has no menu object soccer10_01_whs02722.objbin»)
+    const totemMoves = new Set(SPIRITS.filter(o => o.kind === 'totem').map(o => o.lk));
+    const telopFrom = k => TELOP_NONE.has(k) || totemMoves.has(k) ? TELOP_LIKE[k.slice(0, 3)] || 'whs10160' : k;
     files['content/telops/any/telops.toml'] = withKey.length ? `schema = "VRFW.telop_list/2"\n` + withKey.map(t => `\n[[telop]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\n`).join('') : '';
     // the keshins and totems: their files are made from the user's folder of the game's files
     let sp = null;
@@ -786,8 +831,13 @@ $('#write').onclick = async () => {
     const bad = tomlError({ ...head, ...files, ...spFiles });
     if (bad) { console.error(bad); status(T('Nothing was written: {file} came out wrong ({err}). Please tell the app\'s author.', bad), 'err'); return; }
     for (const [p, text] of Object.entries(head)) await writeAt(`${MOD}/${p}`, text);
-    if (customFont) await writeAt(`${MOD}/${CUSTOM_FONT}`, customFont.data);
-    const noFont = withKey.filter(t => t.font === 'custom' && !customFont);
+    // the user's font files: the ones still in use are kept (and written again), the others go
+    const usedFonts = new Set([...state.techs, ...(state.spirits || [])].map(x => x.font).filter(isOwnFont));
+    for (const [id, f] of ownFonts) if (usedFonts.has(id)) await writeAt(`${MOD}/${FONT_DIR}/${id}`, f.data);
+    for (const f of (state.fonts || []).filter(f => !usedFonts.has(f.id))) { try { await (await dirAt([MOD, ...FONT_DIR.split('/')])).removeEntry(f.id); } catch (e) { /* not there */ } ownFonts.delete(f.id); }
+    state.fonts = (state.fonts || []).filter(f => usedFonts.has(f.id));
+    try { await (await dirAt([MOD, 'app_data'])).removeEntry('custom_font'); } catch (e) { /* 1.x's file, gone already */ }
+    const noFont = [...withKey, ...(state.spirits || [])].filter(t => !fontOk(t.font));
     for (const t of withKey) await writeAt(`${MOD}/content/telops/any/${t.key}.png`, await telopBlob(t.name, moveEl(t), t.font));
     try { const d = await dirAt([MOD, 'content', 'telops', 'any']), keep = new Set(withKey.map(t => t.key + '.png')), old = []; for await (const [n] of d.entries()) if (n.endsWith('.png') && !keep.has(n)) old.push(n); for (const n of old) await d.removeEntry(n); } catch (e) { /* none */ }
     for (const [p, text] of Object.entries(files)) {
@@ -799,7 +849,7 @@ $('#write').onclick = async () => {
       else { try { const parts = p.split('/'); await (await dirAt([MOD, ...parts.slice(0, -1)])).removeEntry(parts.at(-1)); } catch (e) { /* not there */ } }
     }
     if (sp) for (const [p, bytes] of Object.entries(sp.bins)) await writeBin(`${MOD}/${p}`, bytes);
-    if (!keepSpirits) await spiritCleanup(sp ? sp.codes : new Set(), sp ? sp.telops : new Set());
+    if (!keepSpirits) await spiritCleanup(sp ? sp.codes : new Set(), sp ? sp.telops : new Set(), sp ? new Set(Object.keys(sp.bins)) : null);
     if (keepSpirits) status(T('Moves written. The keshins and totems were left as they were: to write them, connect the folder of their files first (on the left).'), 'err');
     else if (state.spirits.length) status(T('Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Switch «{name}» on in the launcher; the keshins and totems are sold in Inazuma Fantasy\'s Training Shop.', { mod: MOD, n: state.techs.length, s: state.spirits.length, name: modName() }), 'ok');
     else status(T('Mod generated in mods\\{mod} with {n} move(s). Switch «{name}» on in the launcher; they are sold in Inazuma Fantasy\'s Technique Shop.', { mod: MOD, n: state.techs.length, name: modName() }), 'ok');

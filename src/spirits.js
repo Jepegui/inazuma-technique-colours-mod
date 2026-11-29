@@ -41,6 +41,10 @@ Object.assign(PT, {
   'The texture is split into its main colours: give each group a new colour or keep it. The shading stays.': 'A textura é dividida nas cores principais: dá a cada grupo uma cor nova ou mantém-no. As sombras ficam.',
   'Texture (before → after) and icon': 'Textura (antes → depois) e ícone',
   'Armour (Armed)': 'Armadura (Armed)', 'Also make its armour, in colours of its own': 'Fazer também a armadura, com cores próprias',
+  'Outline (the coloured lines round the armour)': 'Contorno (as linhas coloridas à volta da armadura)', 'Automatic (follows the new colours)': 'Automático (segue as cores novas)',
+  'As in the game': 'Como no jogo', 'My colour': 'A minha cor',
+  'Summon effect': 'Efeito da invocação', 'The new element\'s colour (when it changes)': 'A cor do elemento novo (se mudar)',
+  'Its summon keeps its own animation; only the effect around it changes colour.': 'A invocação mantém a animação dela; só o efeito à volta muda de cor.',
   'Any player who has the keshin can wear it (with Character Reforged).': 'Qualquer jogador que tenha a keshin a pode vestir (com o Character Reforged).',
   'The armour needs Character Reforged in the mods folder.': 'A armadura precisa do Character Reforged na pasta mods.',
   'Create': 'Criar', 'New {kind}: {name}': '{kind} nova: {name}',
@@ -82,6 +86,10 @@ Object.assign(ES, {
   'The texture is split into its main colours: give each group a new colour or keep it. The shading stays.': 'La textura se divide en sus colores principales: da a cada grupo un color nuevo o mantenlo. Las sombras se quedan.',
   'Texture (before → after) and icon': 'Textura (antes → después) e icono',
   'Armour (Armed)': 'Armadura (Armed)', 'Also make its armour, in colours of its own': 'Hacer también su armadura, con colores propios',
+  'Outline (the coloured lines round the armour)': 'Contorno (las líneas de color alrededor de la armadura)', 'Automatic (follows the new colours)': 'Automático (sigue los colores nuevos)',
+  'As in the game': 'Como en el juego', 'My colour': 'Mi color',
+  'Summon effect': 'Efecto de la invocación', 'The new element\'s colour (when it changes)': 'El color del elemento nuevo (si cambia)',
+  'Its summon keeps its own animation; only the effect around it changes colour.': 'La invocación mantiene su animación; solo cambia de color el efecto que la rodea.',
   'Any player who has the keshin can wear it (with Character Reforged).': 'Cualquier jugador que tenga el keshin puede llevarla (con Character Reforged).',
   'The armour needs Character Reforged in the mods folder.': 'La armadura necesita Character Reforged en la carpeta mods.',
   'Create': 'Crear', 'New {kind}: {name}': '{kind} nuevo: {name}',
@@ -160,7 +168,10 @@ const spiritTelop = o => { const obj = packFile(`soccer10_01_${o.code}.objbin`),
   return obj && tex.length ? { obj, tex } : null; };
 // a keshin's or totem's own move (a move of state.techs with spirit = the spirit's n): { s, o }
 const spiritOfMove = t => { if (!t || t.spirit == null) return null; const s = (state.spirits || []).find(x => x.n === t.spirit), o = s && SPIRITS.find(x => x.key === s.key); return s && o ? { s, o } : null; };
-const spiritEl = sp => sp.s.element && sp.s.element !== sp.o.el ? sp.s.element : '';   // the copy's own element, if it changed
+const spiritEl = sp => sp.s.element && sp.s.element !== sp.o.el ? sp.s.element : '';
+// the colour of its summon's effect, or null (as the game's): by default the new element's when the element changed
+const summonOf = (s, o) => { const v = s.summon; if (v && v.on === false) return null; if (v && v.color) return v.color;
+  const el = s.element && s.element !== o.el ? s.element : ''; return el ? EL[el] : null; };   // the copy's own element, if it changed
 const moveEl = t => { const sp = spiritOfMove(t); return t.element || (sp && spiritEl(sp)) || (baseOf(t.k) || {}).el; };
 // TP and power of the keshins' and totems' moves: the game uses two steps for them (one above the moves' scale)
 const SPIRIT_TIERS = [[80, [120, 720]], [100, [140, 800]]];
@@ -186,6 +197,8 @@ function replaceAll(d, from, to, end = d.length) {   // in place, same length
 const crcBytes = b => { let c = 0xFFFFFFFF; for (const x of b) c = CRC_TABLE[(c ^ x) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 // a G4PK pack (model .g4pkm, poses, scene animations): the names of its entries, their crc32 and their sorted order
 // (Atelier Inazuma's renommer_paquet, MIT); the bones, meshes and textures inside keep their names
+// every 4-byte little-endian `from` in d (after `start`) becomes `to`
+function swap32(d, from, to, start = 0) { for (let i = start; i + 4 <= d.length; i++) if (u32le(d, i) === from >>> 0) put32(d, i, to >>> 0); return d; }
 function renamePack(src, anc, neuf) {
   const d = new Uint8Array(src), n = u16le(d, 0x20), t = 0x40 + 8 * n;
   const zone = new TextDecoder('latin1').decode(d.subarray(t, t + 0x60 + 32 * n));
@@ -277,6 +290,8 @@ function recolourer(groups, targets) {
   return (r, g, b) => {
     const key = r << 16 | g << 8 | b, hit = cache.get(key); if (hit) return hit;
     const p = toLab(r, g, b), ds = G.map(c => labDist(p, c)), dm = Math.min(...ds);
+    // how far the pixel is from every group, lightness counting little (a group's own shading, lighter or darker, is near it)
+    let near = Math.min(...G.map(c => 0.25 * (p[0] - c[0]) ** 2 + 2 * ((p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2)));
     let res = null;
     // a blend of two groups (a soft edge, a gradient): it becomes the same blend of their new colours
     if (dm > 0.0012) {
@@ -286,7 +301,7 @@ function recolourer(groups, targets) {
         const t = (( p[0] - a[0]) * v[0] + 2 * ((p[1] - a[1]) * v[1] + (p[2] - a[2]) * v[2])) / vv; if (t < 0.04 || t > 0.96) continue;
         const d = labDist(p, [a[0] + t * v[0], a[1] + t * v[1], a[2] + t * v[2]]); if (d < best) { best = d; bi = i; bj = j; bt = t; }
       }
-      if (bi >= 0) { const a = G[bi], A = moved[bi], B = moved[bj];
+      if (bi >= 0) { const a = G[bi], A = moved[bi], B = moved[bj]; near = Math.min(near, best);
         res = [0, 1, 2].map(x => (1 - bt) * A[x] + bt * B[x] + p[x] - ((1 - bt) * a[x] + bt * G[bj][x])); res[0] = Math.max(0, Math.min(1, res[0])); }
     }
     if (!res) {
@@ -294,6 +309,10 @@ function recolourer(groups, targets) {
       ds.forEach((d, j) => { const wgt = Math.exp(-(d - dm) / 0.004); if (wgt < 0.01) return; wsum += wgt; const q = inGroup(p, j); res[0] += wgt * q[0]; res[1] += wgt * q[1]; res[2] += wgt * q[2]; });
       res = res.map(x => x / wsum);
     }
+    // a colour of its own, in no group and no blend of two (a small yellow panel among purple and grey groups): it stays
+    // as it is, fading in between. (Before, it followed the nearest group and its hue turned with it: yellow became pink)
+    const f = Math.max(0, Math.min(1, (0.045 - near) / 0.025));
+    if (f < 1) res = res.map((x, k) => p[k] + f * (x - p[k]));
     const out = fromLab(...res); if (cache.size < 400000) cache.set(key, out); return out;
   };
 }
@@ -302,18 +321,115 @@ function recolourImage(img, fn) {
   for (let i = 0; i < out.length; i += 4) if (out[i + 3]) { const c = fn(out[i], out[i + 1], out[i + 2]); out[i] = c[0]; out[i + 1] = c[1]; out[i + 2] = c[2]; }
   return out;
 }
-// a texture: its main picture (<code>_10, or _20 in the armours)
-async function readTexture(f) {
-  const d = await packBytes(f), { ents } = G4TX.parse(d), e = ents.find(x => /_(10|20)$/.test(x.name)) || ents[0];
-  return { d, e, img: G4TX.decodeEntry(d, e, 0) };
+// a texture's main pictures: <code>_10, and in some keshins also _20 (Sir Rabby: its face in _10, its body in _20), _20 in the
+// armours; not their line / oc / sp / spm maps
+const mainEnts = ents => { const m = ents.filter(x => /_\d0$/.test(x.name)); return m.length ? m : [ents[0]]; };
+// the main pictures side by side, each at a level of at most max px: what the colour groups are taken from and the editor shows
+function texSmall(d, mains, max) {
+  const imgs = mains.map(e => { const info = G4TX.dds(d, e); return G4TX.decodeEntry(d, e, Math.min(info.mips - 1, Math.max(0, Math.ceil(Math.log2(Math.max(info.w, info.h) / max))))); });
+  if (imgs.length === 1) return imgs[0];
+  const w = imgs.reduce((a, i) => a + i.w, 0), h = Math.max(...imgs.map(i => i.h)), data = new Uint8ClampedArray(w * h * 4);
+  let x0 = 0; for (const i of imgs) { for (let y = 0; y < i.h; y++) data.set(i.data.subarray(y * i.w * 4, (y + 1) * i.w * 4), (y * w + x0) * 4); x0 += i.w; }
+  return { data, w, h };
 }
-const smallOf = (img, max) => { const lv = Math.max(0, Math.ceil(Math.log2(Math.max(img.w, img.h) / max))); return lv; };
+// every main picture recoloured (and its rim colours)
+function recolourMains(d, mains, fn) { for (const e of mains) { const img = G4TX.decodeEntry(d, e, 0); G4TX.replaceEntry(d, e, recolourImage(img, fn)); recolourSpm(d, e, img, fn); } }
+async function readTexture(f) {
+  const d = await packBytes(f), { ents } = G4TX.parse(d), mains = mainEnts(ents), e = mains[0];
+  return { d, e, mains, img: G4TX.decodeEntry(d, e, 0) };
+}
+// the texture's rim / specular colours (<name>spm: the same layout as the picture, brighter colours; the game lights the
+// model's edges with them, so a purple one left as it was draws purple lines round a recoloured model). Its areas are flat
+// (no thin lines), so each of its colours follows the picture's colour that covers most of it (or a big share of it), and
+// takes that colour's change: its hue turned, its colourfulness scaled, its lightness kept
+function recolourSpm(d, main, img, fn) {
+  let e, spm;
+  try { e = G4TX.parse(d).ents.find(x => x.name === main.name + 'spm'); if (!e) return; spm = G4TX.decodeEntry(d, e, 0); } catch { return; }
+  if (!spm || spm.w < 16 || spm.h < 16) return;
+  const S = spm.data, P = img.data, sx = img.w / spm.w, sy = img.h / spm.h, n = spm.w * spm.h;
+  const at = new Int32Array(n), keyOf = new Int32Array(n), cnt = new Map(), tot = new Map(), sum = new Map(), best = new Map();
+  for (let y = 0, k = 0; y < spm.h; y++) for (let x = 0; x < spm.w; x++, k++) {
+    const j = ((Math.min(img.h - 1, Math.floor((y + 0.5) * sy)) * img.w) + Math.min(img.w - 1, Math.floor((x + 0.5) * sx))) * 4, i = k * 4;
+    const qs = (S[i] >> 3) << 10 | (S[i + 1] >> 3) << 5 | S[i + 2] >> 3, key = qs * 4096 + ((P[j] >> 4) << 8 | (P[j + 1] >> 4) << 4 | P[j + 2] >> 4);
+    at[k] = j; keyOf[k] = qs;
+    cnt.set(key, (cnt.get(key) || 0) + 1); tot.set(qs, (tot.get(qs) || 0) + 1);
+    const m = sum.get(key) || [0, 0, 0]; m[0] += P[j]; m[1] += P[j + 1]; m[2] += P[j + 2]; sum.set(key, m);
+    const bk = best.get(qs); if (bk === undefined || cnt.get(key) > cnt.get(bk)) best.set(qs, key);
+  }
+  const change = new Map(), hyp = Math.hypot;
+  const changeOf = key => {   // [main colour, its new colour], or null when kept
+    if (change.has(key)) return change.get(key);
+    const m = sum.get(key), c = cnt.get(key), pm = [m[0] / c, m[1] / c, m[2] / c], q = fn(Math.round(pm[0]), Math.round(pm[1]), Math.round(pm[2]));
+    const r = Math.abs(q[0] - pm[0]) + Math.abs(q[1] - pm[1]) + Math.abs(q[2] - pm[2]) < 6 ? null : [toLab(...pm), toLab(q[0], q[1], q[2])];
+    change.set(key, r); return r;
+  };
+  const out = new Uint8ClampedArray(S); let any = false;
+  for (let k = 0; k < n; k++) {
+    const i = k * 4, qs = keyOf[k], j = at[k];
+    const own = qs * 4096 + ((P[j] >> 4) << 8 | (P[j + 1] >> 4) << 4 | P[j + 2] >> 4);
+    const ch = changeOf(cnt.get(own) >= 0.2 * tot.get(qs) ? own : best.get(qs));
+    if (!ch) continue;
+    const [pm, qm] = ch, ps = toLab(S[i], S[i + 1], S[i + 2]);
+    const cm = hyp(pm[1], pm[2]), cq = hyp(qm[1], qm[2]), cs = hyp(ps[1], ps[2]);
+    let C, h;
+    if (cm < 0.03) { C = cq * Math.min(1.5, ps[0] / Math.max(0.05, pm[0])) * 0.8; h = Math.atan2(qm[2], qm[1]); }   // was grey: the new colour's
+    else { C = Math.min(0.4, cs * cq / cm); h = Math.atan2(ps[2], ps[1]) + (Math.atan2(qm[2], qm[1]) - Math.atan2(pm[2], pm[1])); }
+    const c = fromLab(ps[0], C * Math.cos(h), C * Math.sin(h)); out[i] = c[0]; out[i + 1] = c[1]; out[i + 2] = c[2]; any = true;
+  }
+  if (any) try { G4TX.replaceEntry(d, e, out); } catch { /* not a BC7 entry: left as it was */ }
+}
+// THE ARMOUR'S OUTLINE: not in the texture but in the model files (.g4md): u_shaderParam7 of each material = the outline's
+// colour, bright (above 1), w = 0.5 (purple 2.0 / 0.6 / 2.5 for Black Butcher's, orange 4.2 / 1.8 / 0.3 for Firebird's; Inazuma
+// Fantasy sets it in its own armours: «outline_red = [5.0, 0.4, 0.4], the outline of the retail red armour ka002301»).
+// A copy with another outline gets its own copies of the meshes (.g4md + .g4mg, the same files) with that value changed.
+function outlineSlots(md) {
+  try {
+    const v = new DataView(md.buffer, md.byteOffset, md.byteLength), u16 = o => v.getUint16(o, true), base = u16(0x0A) * 4, off = o => base + u16(o) * 4;
+    const nmat = u16(0x22), tMat = off(0x64), tPar = off(0x6A), fPar = off(0x6C), out = [];
+    for (let k = 0; k < nmat; k++) {
+      const at = tPar + 16 * (u16(tMat + 16 * k + 2) + 7);
+      if (at + 16 > fPar || at + 16 > md.length) continue;
+      const c = [0, 1, 2, 3].map(i => v.getFloat32(at + 4 * i, true));
+      if (Math.abs(c[3] - 0.5) < 1e-3 && c.slice(0, 3).every(x => x >= 0 && x < 20) && Math.max(...c.slice(0, 3)) > 0.05) out.push({ at, c });
+    }
+    return out;
+  } catch (e) { return []; }
+}
+const outlineHex = c => { const m = Math.max(c[0], c[1], c[2]); return rgbHex(c.slice(0, 3).map(x => Math.round(255 * x / m))); };
+function setOutline(md, hex) {   // in place: every material's outline takes this colour, as bright as it was
+  const v = new DataView(md.buffer, md.byteOffset, md.byteLength), rgb = hexRgb(hex);
+  for (const { at, c } of outlineSlots(md)) { const m = Math.max(c[0], c[1], c[2]); for (let i = 0; i < 3; i++) v.setFloat32(at + 4 * i, rgb[i] / 255 * m, true); }
+  return md;
+}
+// the outline that follows the armour's new colours: the group nearest to it in colour (lightness aside) gives it its change
+// (hue turned, colourfulness and lightness scaled); a group kept as it was keeps it. The colour is scaled by the game's
+// brightness (its largest component), so a darker colour makes a dimmer outline
+function autoOutline(hex, groups, targets) {
+  const p = toLab(...hexRgb(hex)); let j = -1, best = Infinity;
+  groups.forEach((g, i) => { const d = (p[1] - g.lab[1]) ** 2 + (p[2] - g.lab[2]) ** 2 + 0.1 * (p[0] - g.lab[0]) ** 2; if (d < best) { best = d; j = i; } });
+  if (j < 0 || !targets[j]) return hex;
+  const c = groups[j].lab, t = toLab(...hexRgb(targets[j])), cC = Math.hypot(c[1], c[2]), pC = Math.hypot(p[1], p[2]), tC = Math.hypot(t[1], t[2]);
+  let C, h;
+  if (cC > 0.03) { C = Math.min(0.35, pC * tC / cC); h = Math.atan2(t[2], t[1]) + (Math.atan2(p[2], p[1]) - Math.atan2(c[2], c[1])); }
+  else { C = tC; h = Math.atan2(t[2], t[1]); }
+  const L = Math.max(0.05, Math.min(1, p[0] * t[0] / Math.max(0.05, c[0])));   // a darker new colour: a dimmer outline
+  return rgbHex(fromLab(L, C * Math.cos(h), C * Math.sin(h)));
+}
+// the meshes of an armour's rows: Character Reforged's own (its folder in the mods folder), the game's from the pack
+async function armourMesh(path) {
+  const parts = path.split('/'), name = parts.at(-1);
+  try { const d = await dirAt(['CharacterReforged', 'assets', 'chr', ...parts.slice(0, -1)]); return new Uint8Array(await (await (await d.getFileHandle(name)).getFile()).arrayBuffer()); }
+  catch (e) { const f = packFile(name, /_armd\//); return f ? new Uint8Array(await packBytes(f)) : null; }
+}
+// an armour's texture: the game's (pack), or Character Reforged's own (its armours that the game has not: Black Queen's kaev0380)
+async function armourTexFile(ka) {
+  const f = packFile(ka + '_10.g4tx', /_armd\//); if (f) return f;
+  try { return { path: `CharacterReforged/assets/chr/_armd/${ka}`, h: await (await dirAt(['CharacterReforged', 'assets', 'chr', '_armd', ka])).getFileHandle(ka + '_10.g4tx') }; } catch (e) { return null; }
+}
 const texCache = new Map();
 async function spiritTexture(f, max = 512) {   // a small level of the picture, for the editor
   if (texCache.has(f.path + f.h.name)) return texCache.get(f.path + f.h.name);
-  const d = await packBytes(f), { ents } = G4TX.parse(d), e = ents.find(x => /_(10|20)$/.test(x.name)) || ents[0], info = G4TX.dds(d, e);
-  const lv = Math.min(info.mips - 1, Math.max(0, Math.ceil(Math.log2(Math.max(info.w, info.h) / max))));
-  const r = { small: G4TX.decodeEntry(d, e, lv), lvGroups: G4TX.decodeEntry(d, e, Math.min(info.mips - 1, lv)) };
+  const d = await packBytes(f), r = { small: texSmall(d, mainEnts(G4TX.parse(d).ents), max) };
   texCache.set(f.path + f.h.name, r); return r;
 }
 function paint(canvas, img, data) {
@@ -324,15 +440,18 @@ function paint(canvas, img, data) {
 // ---------- the list and the editor
 let MODE_SPIRIT = null;   // { o: the game's spirit, edit: a copy of state.spirits or null }
 const spiritName = o => o.n[LANG] || o.n.en;
+// in the lists: with its series when two have the same name (Sir Rabby: Chrono Stone's k000760, Victory Road's k002050)
+const spiritLabel = o => spiritName(o) + (o.tag ? ` (${o.tag})` : '');
 const KINDN = k => T(k === 'keshin' ? 'Keshin' : 'Totem');
-const ROLEN = o => T({ s: 'Shot', o: 'Offence', d: 'Defence', k: 'Keeper' }[o.key[2]] || 'Shot');
+// the kind of its move (the aura's key can say otherwise: Cychr is wkk00660, its move who01090 a dribble)
+const ROLEN = o => T({ s: 'Shot', o: 'Offence', d: 'Defence', k: 'Keeper' }[(o.lk || o.key)[2]] || 'Shot');
 function renderSpiritList() {
   const q = $('#search').value.trim().toLowerCase(), list = $('#list'); list.textContent = '';
-  for (const o of SPIRITS.filter(o => !q || Object.values(o.n).concat(o.code).some(x => x && String(x).toLowerCase().includes(q)))) {
+  for (const o of SPIRITS.filter(o => !/_st\d+$/.test(o.key)).filter(o => !q || Object.values(o.n).concat(o.code).some(x => x && String(x).toLowerCase().includes(q)))) {
     const miss = packIndex ? spiritMissing(o) : [];
     const r = document.createElement('div'); r.className = 'row' + (MODE_SPIRIT && !MODE_SPIRIT.edit && MODE_SPIRIT.o === o ? ' on' : '');
     if (miss.length) r.style.opacity = 0.45;
-    r.innerHTML = `<span></span><small></small>`; r.firstChild.textContent = spiritName(o); r.lastChild.textContent = KINDN(o.kind) + ' · ' + ROLEN(o) + ' · ' + o.code;
+    r.innerHTML = `<span></span><small></small>`; r.firstChild.textContent = spiritLabel(o); r.lastChild.textContent = KINDN(o.kind) + ' · ' + ROLEN(o) + ' · ' + o.code;
     r.onclick = () => openSpirit(o, null); list.append(r);
   }
 }
@@ -343,7 +462,7 @@ function renderSpiritChanges() {
   for (const s of mine) {
     const o = SPIRITS.find(x => x.key === s.key); if (!o) continue;
     const r = document.createElement('div'); r.className = 'row' + (MODE_SPIRIT && MODE_SPIRIT.edit === s ? ' on' : ''); r.style.cursor = 'pointer';
-    r.innerHTML = `<span></span><small></small>`; r.firstChild.textContent = s.name; r.lastChild.textContent = T('{price} tokens · copy of {en}', { price: s.price, en: spiritName(o) });
+    r.innerHTML = `<span></span><small></small>`; r.firstChild.textContent = s.name; r.lastChild.textContent = T('{price} tokens · copy of {en}', { price: s.price, en: spiritLabel(o) });
     r.onclick = () => openSpirit(o, s); box.append(r);
   }
 }
@@ -359,39 +478,53 @@ async function openSpirit(o, edit) {
   const ed = $('#editor'), field = 'background:#0b1120;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit';
   ed.innerHTML = `<h3></h3><p class="hint" id="meta"></p>
     <div id="spbody"></div>`;
-  ed.querySelector('h3').textContent = edit ? edit.name : T('New {kind}: {name}', { kind: KINDN(o.kind), name: spiritName(o) });
-  $('#meta').textContent = T('{kind} · copy of {name} ({code})', { kind: KINDN(o.kind) + ' · ' + ROLEN(o), name: spiritName(o), code: o.code });
+  ed.querySelector('h3').textContent = edit ? edit.name : T('New {kind}: {name}', { kind: KINDN(o.kind), name: spiritLabel(o) });
+  $('#meta').textContent = T('{kind} · copy of {name} ({code})', { kind: KINDN(o.kind) + ' · ' + ROLEN(o), name: spiritLabel(o), code: o.code });
   const body = $('#spbody');
   if (!packIndex) { packFlash(); body.innerHTML = `<div class="status err">${T('Connect the folder of the keshin and totem files first (on the left, under the mods folder).')}</div>`; renderSpiritList(); renderSpiritChanges(); return; }
   const miss = spiritMissing(o);
   if (miss.length) { body.innerHTML = `<div class="status err">${T('The files of this one are not in the folder ({missing}).', { missing: miss.join(', ') })}</div>`; renderSpiritList(); renderSpiritChanges(); return; }
   const mv = edit && state.techs.find(t => t.spirit === edit.n);
-  const f = spiritFiles(o), telF = !!spiritTelop(o), armF = o.armed && packFile(o.armed.ka + '_10.g4tx', /_armd\//), armOk = !!(armF && crRows && crRows[o.armed.ka]);
+  const f = spiritFiles(o), telF = !!spiritTelop(o), armF = o.armed && await armourTexFile(o.armed.ka), armOk = !!(armF && crRows && crRows[o.armed.ka]);
   body.innerHTML = `<div class="grid">
       <label>${T('Name in the game')}</label><input id="sname" maxlength="40" style="${field}"><span></span>
       <label>${T('Price (tokens)')}</label><input id="sprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span></span>
       <label>${T('Element')}</label><select id="sel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : T('The original\'s ({el})', { el: ELN(o.el) })}</option>`).join('')}</select><span class="hint">${o.lk ? T('Its move «{m}» takes it too.', { m: o.lnm }) : ''}</span>
-      <label>${T('Name banner')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${telF ? `<input type="checkbox" id="ston" ${p.telop !== false ? 'checked' : ''}><select id="sfont" style="width:auto">${TELOP_FONTS.map(([id, n], i) => `<option value="${id}">${n}${i ? '' : ' ' + T('(default)')}</option>`).join('')}${customFont ? `<option value="custom">${T('Your own font file…')} (${esc(customFont.name)})</option>` : ''}</select>` : `<span class="hint">${T('The files of this one are not in the folder ({missing}).', { missing: 'soccer10_01_' + o.code + '.objbin, telop_waza/' + o.code + '.g4tx' })}</span>`}</span><span></span>
+      <label>${T('Name banner')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${telF ? `<input type="checkbox" id="ston" ${p.telop !== false ? 'checked' : ''}><select id="sfont" style="width:auto">${fontOptions()}</select><input type="file" id="sfontin" accept=".ttf,.otf,.woff,.woff2" hidden>` : `<span class="hint">${T('The files of this one are not in the folder ({missing}).', { missing: 'soccer10_01_' + o.code + '.objbin, telop_waza/' + o.code + '.g4tx' })}</span>`}</span><span></span>
+      ${o.kind === 'keshin' && /^ev80_/.test(o.ev[0] || '') ? `<label>${T('Summon effect')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ssm" style="width:auto"><option value="auto">${T('The new element\'s colour (when it changes)')}</option><option value="keep">${T('As in the game')}</option><option value="new">${T('My colour')}</option></select><input type="color" id="ssc"></span><span class="hint">${T('Its summon keeps its own animation; only the effect around it changes colour.')}</span>` : ''}
     </div>
     ${telF ? `<div class="hint">${T('The name shown when it is summoned (the colours of its element, like the moves\' names):')}</div><canvas id="stelop" width="864" height="176" style="background:#1d2234;max-width:100%"></canvas>` : ''}
     <h3>${T('Colour groups')}</h3><div class="hint">${T('The texture is split into its main colours: give each group a new colour or keep it. The shading stays.')}</div>
-    <label class="hint">${T('Colour groups')}: <select id="bk" style="width:auto">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n === p.body.k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="hint">${T('Colour groups')}: <select id="bk" style="width:auto">${Array.from({ length: 15 }, (_, i) => i + 2).map(n => `<option ${n === p.body.k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div id="bgroups" style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="hint">${T('Texture (before → after) and icon')}</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><canvas id="btex0" style="width:260px"></canvas><span style="color:var(--dim)">→</span><canvas id="btex1" style="width:260px"></canvas><canvas id="bicon" style="width:160px;background:#0b1120"></canvas></div>
-    ${o.armed ? `<h3>${T('Armour (Armed)')}</h3>${armOk ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aon" ${p.armour.on ? 'checked' : ''}>${T('Also make its armour, in colours of its own')}</label><div class="hint">${T('Any player who has the keshin can wear it (with Character Reforged).')}</div>
-      <div id="abox"><label class="hint">${T('Colour groups')}: <select id="ak" style="width:auto">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n === p.armour.k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    ${o.armed ? `<h3>${T('Armour (Armed)')}</h3>${armOk ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aon" ${armourOn(p) ? 'checked' : ''}>${T('Also make its armour, in colours of its own')}</label><div class="hint">${T('Any player who has the keshin can wear it (with Character Reforged).')}</div>
+      <div id="abox"><label class="hint">${T('Colour groups')}: <select id="ak" style="width:auto">${Array.from({ length: 15 }, (_, i) => i + 2).map(n => `<option ${n === p.armour.k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div id="agroups" style="display:flex;flex-direction:column;gap:6px"></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><canvas id="atex0" style="width:260px"></canvas><span style="color:var(--dim)">→</span><canvas id="atex1" style="width:260px"></canvas></div></div>`
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><canvas id="atex0" style="width:260px"></canvas><span style="color:var(--dim)">→</span><canvas id="atex1" style="width:260px"></canvas></div>
+      <div id="aline" hidden><label class="hint">${T('Outline (the coloured lines round the armour)')}:</label>
+      <div style="display:flex;gap:8px;align-items:center"><span id="alorig" title="${T('As in the game')}" style="width:22px;height:22px;border-radius:4px;border:1px solid var(--line)"></span><span style="color:var(--dim)">→</span>
+      <select id="alm" style="width:auto"><option value="auto">${T('Automatic (follows the new colours)')}</option><option value="keep">${T('As in the game')}</option><option value="new">${T('My colour')}</option></select><input type="color" id="alc" style="width:44px"></div></div></div>`
       : `<div class="hint">${!crRows ? T('The armour needs Character Reforged in the mods folder.') : T('The files of this one are not in the folder ({missing}).', { missing: o.armed.ka + '_10.g4tx' })}</div>`}` : ''}
     ${o.lk ? `<h3>${T('Its move')}</h3><div class="hint">${edit ? (mv ? T('«{m}»: its own colours, name, element and TP/power (it comes with the keshin or totem, it is not sold).', { m: esc(mv.name) }) : T('«{m}», as in the game. Give it colours, a name, an element and TP/power of its own (it stays tied to this keshin or totem, it is not sold):', { m: esc(o.lnm) })) : T('Create the copy first; then its move «{m}» can get colours, a name and TP/power of its own.', { m: esc(o.lnm) })}</div>
       ${edit ? `<div><button id="smove">${mv ? T('Edit its move…') : T('Customise its move…')}</button></div>` : ''}` : ''}
     <div style="display:flex;gap:10px"><button id="sapply" class="primary">${edit ? T('Save') : T('Create')}</button>${edit ? `<button id="sdrop" class="danger">${T('Delete')}</button>` : ''}</div>`;
   const telop = () => { if (!telF) return; const f = $('#sfont').value; $('#stelop').style.opacity = $('#ston').checked ? 1 : 0.35;
     document.fonts.load(`400 250px ${fontStack(f)}`).then(() => drawTelopK($('#stelop'), $('#sname').value.trim() || ' ', $('#sel').value || o.el, f)); };
+  // its summon's effect colour
+  if ($('#ssm')) {
+    $('#ssm').value = p.summon && p.summon.on === false ? 'keep' : p.summon && p.summon.color ? 'new' : 'auto';
+    if (p.summon && p.summon.color) $('#ssc').value = p.summon.color;
+    const ss = () => { const m = $('#ssm').value; $('#ssc').disabled = m !== 'new'; if (m !== 'new') $('#ssc').value = EL[($('#sel').value && $('#sel').value !== o.el && m === 'auto') ? $('#sel').value : o.el] || '#888888'; };
+    $('#ssm').onchange = ss; $('#sel').addEventListener('change', ss); ss();
+  }
   const autoName = () => LANG === 'en' ? `New ${spiritName(o)}` : LANG === 'pt' ? `${spiritName(o)} Novo` : `${spiritName(o)} Nuevo`;
   $('#sname').value = edit ? edit.name : autoName();
-  if (telF) { $('#sfont').value = p.font && (p.font !== 'custom' || customFont) ? p.font : 'rum'; for (const id of ['sname', 'sel', 'sfont', 'ston']) $('#' + id).addEventListener('input', telop); $('#ston').addEventListener('change', telop); telop(); }
+  // the font: one of the page's, or a font file of the user's (any number of them, each keshin or totem picks its own);
+  // chosen before the first telop() so the preview of a saved keshin or totem shows its own font
+  if (telF) wireFonts($('#sfont'), $('#sfontin'), p.font || 'rum', () => telop());
+  if (telF) { for (const id of ['sname', 'sel', 'sfont', 'ston']) $('#' + id).addEventListener('input', telop); $('#ston').addEventListener('change', telop); telop(); }
   const tex = await spiritTexture(f.tex), iconT = await spiritTexture(f.icon, 256);
   paint($('#btex0'), tex.small);
   // one part (body or armour): its groups, its colour choices and its preview
@@ -408,19 +541,32 @@ async function openSpirit(o, edit) {
     const update = () => { clearTimeout(tm); tm = setTimeout(() => { const fn = recolourer(groups, read()); draw(fn); }, 60); };
     $(`#${pre}k`).onchange = () => { targets = []; src = null; render(); };
     render();
-    return { read, k: getK, hexes: () => groups.map(g => g.hex) };
+    return { read, k: getK, hexes: () => groups.map(g => g.hex), groups: () => groups };
   };
   const bodyPart = part('b', tex.small, () => +$('#bk').value, p.body.t, p.body.s, fn => { paint($('#btex1'), tex.small, recolourImage(tex.small, fn)); paint($('#bicon'), iconT.small, recolourImage(iconT.small, fn)); });
   let armPart = null;
   if (o.armed && armOk) {
     const at = await spiritTexture(armF); paint($('#atex0'), at.small);
-    armPart = part('a', at.small, () => +$('#ak').value, p.armour.t, p.armour.s, fn => paint($('#atex1'), at.small, recolourImage(at.small, fn)));
+    let lineHex = null, lineSync = () => {};
+    armPart = part('a', at.small, () => +$('#ak').value, p.armour.t, p.armour.s, fn => { paint($('#atex1'), at.small, recolourImage(at.small, fn)); lineSync(); });
     const sync = () => { $('#abox').hidden = !$('#aon').checked; }; $('#aon').onchange = sync; sync();
+    // the outline: its colour in the game (the model file), and what it becomes
+    const md = await armourMesh(crRows[o.armed.ka][0][0]), sl = md ? outlineSlots(md) : [];   // the first mesh of its rows, as in the mod
+    if (sl.length) {
+      lineHex = outlineHex(sl[0].c); $('#aline').hidden = false; $('#alorig').style.background = lineHex;
+      const pl = p.armour.line; $('#alm').value = !pl || pl === 'auto' ? 'auto' : pl === 'keep' ? 'keep' : 'new'; if (/^#/.test(pl || '')) $('#alc').value = pl;
+      lineSync = () => { const m = $('#alm').value; $('#alc').disabled = m !== 'new';
+        if (m === 'auto') $('#alc').value = autoOutline(lineHex, armPart ? armPart.groups() : [], armPart ? armPart.read() : []);
+        else if (m === 'keep') $('#alc').value = lineHex; };
+      $('#alm').onchange = lineSync; lineSync();
+    }
+    armPart.line = () => sl.length ? ($('#alm').value === 'new' ? $('#alc').value : $('#alm').value) : undefined;
   }
   $('#sapply').onclick = () => {
     const name = $('#sname').value.trim(); if (!name) { status(T('Give the move a name.'), 'err'); return; }
-    const v = { name, price: Math.max(0, Math.min(9999, Math.round(+$('#sprice').value || 0))), element: $('#sel').value, telop: telF ? $('#ston').checked : true, font: telF ? $('#sfont').value : (p.font || 'rum'), body: { k: bodyPart.k(), t: bodyPart.read(), s: bodyPart.hexes() },
-      armour: armPart ? { on: $('#aon').checked, k: armPart.k(), t: armPart.read(), s: armPart.hexes() } : { on: false, k: 4, t: [] } };
+    const v = { name, price: Math.max(0, Math.min(9999, Math.round(+$('#sprice').value || 0))), element: $('#sel').value, telop: telF ? $('#ston').checked : true,
+      summon: $('#ssm') ? ($('#ssm').value === 'keep' ? { on: false } : $('#ssm').value === 'new' ? { color: $('#ssc').value } : undefined) : undefined, font: telF ? $('#sfont').value : (p.font || 'rum'), body: { k: bodyPart.k(), t: bodyPart.read(), s: bodyPart.hexes() },
+      armour: armPart ? { on: $('#aon').checked, k: armPart.k(), t: armPart.read(), s: armPart.hexes(), line: armPart.line() } : { on: false, k: 4, t: [] } };
     state.spirits = state.spirits || [];
     if (edit) Object.assign(edit, v);
     else { state.nextSpirit = (state.nextSpirit || 0) + 1; state.spirits.push({ n: state.nextSpirit, key: o.key, ...v }); }
@@ -437,6 +583,8 @@ async function openSpirit(o, edit) {
 
 // ---------- the mod's files for the keshins and totems
 // codes of the copies: the same length as the game's (k000020 -> k6BBNNN, a000020 -> a6BBNNN, ka000201 -> ka6BBNNN)
+// its armour is made: ticked, or a copy saved before its keshin had one in the app (no armour colours kept: Black Queen before 29/11/2026)
+const armourOn = s => !!s.armour && (s.armour.on || !s.armour.s);
 const spiritNum = s => String(600000 + state.block * 250 + s.n % 250);
 const spiritCode = (s, o) => (o.kind === 'keshin' ? 'k' : 'a') + spiritNum(s);
 // scenes of a spirit: every animation pack of its code in the folder (<scene>_<code>_s00_p00_c0010.g4pk)
@@ -444,8 +592,10 @@ const spiritScenes = o => { const M = spiritModel(o), out = new Map();
   const scan = (c, only) => { const re = new RegExp(`^(ev\\d\\d_\\d{5})_${c}_s\\d\\d_p\\d\\d_c\\d{4}\\.g4pk$`), got = new Map();
     for (const [n, fs] of packIndex) { const m = n.match(re); if (m && only(m[1])) { if (!got.has(m[1])) got.set(m[1], []); got.get(m[1]).push({ n, f: fs[0], from: c }); } } return got; };
   for (const [k, v] of scan(M, () => true)) out.set(k, v);
-  // moves it does with another spirit's animations (the game's tag words): those animations, under its own code
-  for (const c of (o.al || []).filter(c => c !== M)) for (const [k, v] of scan(c, sc => /^ev6/.test(sc) && !out.has(sc))) out.set(k, v);
+  // moves (and its own summon and armed scenes) it does with another spirit's animations (the game's tag words): those
+  // animations, under its own code (Black Queen has none of its own: its summon is White Queen's; Pelion Totem's Begiran's)
+  const own = new Set(o.ev.map(e => e.replace(/_\d$/, '')).flatMap(e => o.armed && /^ev80_/.test(e) ? [e, 'ev81' + e.slice(4)] : [e]));
+  for (const c of (o.al || []).filter(c => c !== M)) for (const [k, v] of scan(c, sc => (/^ev6/.test(sc) || own.has(sc)) && !out.has(sc))) out.set(k, v);
   return out; };
 // the [[event_env]] words other mods give the same scenes (VRFW keeps one mod's: ours carries theirs too)
 async function otherEnvWords() {
@@ -470,8 +620,8 @@ async function spiritBuild(progress) {
   let looks = `schema = "VRFW.look/2"\n# the armours of the copies: Character Reforged's meshes of the original armour for every body group, with the copy's texture\n`;
   let trans = `schema = "VRFW.transform/2"\n# the armed forms of the copies: no owner, Character Reforged's armour_wearers = "anyone" gives them to every bearer\n`;
   let rows = `schema = "VRFW.text/2"\ntable = "skill_text"\n`, shop = `schema = "VRFW.shop/2"\n\n[[edit]]\ntarget = "InazumaFantasy.training_shop"\n`;
-  let nArmour = 0, nFixed = 0;
-  const env = {}, addEnv = (ev, code, tagTo, sndTo) => { const e = env[ev] = env[ev] || { tag: {}, snd: {}, sndOk: false }; e.tag[code] = tagTo; if (sndTo) { e.snd[code] = sndTo; e.sndOk = true; } };
+  let nArmour = 0, nFixed = 0, nAnims = 0, nFx = 0;
+  const env = {}, addEnv = (ev, code, tagTo, sndTo, from) => { const e = env[ev] = env[ev] || { tag: {}, snd: {}, sndOk: false }; if (from) e.from = from; e.tag[code] = tagTo; if (sndTo) { e.snd[code] = sndTo; e.sndOk = true; } };
   const other = await otherEnvWords();
   let i = 0;
   for (const { s, o } of mine) {
@@ -487,9 +637,9 @@ async function spiritBuild(progress) {
     const p10 = packFile(M + '_p010.g4pk', /\/chr\//);
     if (p10) { const b = await packBytes(p10); out.bins[`${A}/${code}_p010.g4pk`] = renamePack(b, M, code); out.bins[`${A}/${M}_p010.g4pk`] = b; }
     // its texture, recoloured group by group
-    const tx = await readTexture(f.tex), groups = colourGroups(G4TX.decodeEntry(tx.d, tx.e, smallOf(tx.img, 512) && Math.min(G4TX.dds(tx.d, tx.e).mips - 1, smallOf(tx.img, 512))), s.body.k);
+    const tx = await readTexture(f.tex), groups = colourGroups(texSmall(tx.d, tx.mains, 512), s.body.k);
     const fn = recolourer(groups, alignTargets(groups, s.body.t, s.body.s));
-    if (fn) G4TX.replaceEntry(tx.d, tx.e, recolourImage(tx.img, fn));
+    if (fn) recolourMains(tx.d, tx.mains, fn);
     out.bins[`${A}/${code}.g4tx`] = tx.d;
     // its icon: the same colours, its image names renamed (the game finds it by them)
     const ic = await readTexture(f.icon), iconDir = o.kind === 'keshin' ? 'aura_fs' : 'aura_soul';
@@ -500,7 +650,9 @@ async function spiritBuild(progress) {
     const scenes = spiritScenes(o), moved = {};
     // another element: a keshin is summoned (and armed) in that element's scene; its animations there are another spirit's of
     // the same skeleton that has them, or its own of its old scene (the cut-ins the new scene needs, renamed)
-    if (el && o.kind === 'keshin') for (const pre of ['ev80', 'ev81']) {
+    // (24/11/2026: off. A keshin moved to another element's summon stayed in a T-pose in fire and wind; it keeps its own
+    // element's summon and armed scenes, its summon's effect can be recoloured instead: SUMMON below)
+    if (false && el && o.kind === 'keshin') for (const pre of ['ev80', 'ev81']) {
       const S = `${pre}_${ELEMENT_SCENE[o.el]}`, T = `${pre}_${ELEMENT_SCENE[el]}`;
       const own = scenes.get(pre === 'ev80' && o.ev[0] && o.ev[0].startsWith('ev80') ? o.ev[0] : S) || [...scenes.entries()].find(([k]) => k.startsWith(pre + '_'))?.[1];
       if (scenes.has(T)) { moved[pre] = T; continue; }
@@ -508,24 +660,55 @@ async function spiritBuild(progress) {
       const Sk = own[0].n.slice(0, 10), cutOf = n => n.match(/_(c\d{4})\.g4pk$/)[1], cuts = new Set();
       for (const n of packIndex.keys()) { const m = n.match(new RegExp(`^${T}_(?:k|a)\\d{6}_s00_p00_(c\\d{4})\\.g4pk$`)); if (m) cuts.add(m[1]); }
       if (!cuts.size) own.forEach(x => cuts.add(cutOf(x.n)));
+      // the fire and wind summons show the keshin in a first cut (c0010: it rises, spinning) that the others do not have. In
+      // game, a keshin given a motion of another scene there stays in a T-pose (tested: Surtr fire → wind, with its own fire
+      // c0010 motion, in the game's scene and in a copy of it). Only a keshin of the same skeleton that has that cut there
+      // (the game's tag words: Metis → Athena) works: without one, the keshin keeps the summon of its own element
+      if (pre === 'ev80' && cuts.has('c0010') && !(o.al || []).some(x => packFile(`${T}_${x}_s00_p00_c0010.g4pk`))) continue;
       const list = [];
       for (const c of [...cuts].sort()) {
         const al = (o.al || []).map(x => ({ n: `${T}_${x}_s00_p00_${c}.g4pk`, from: x })).find(x => packFile(x.n));
         if (al) { list.push({ n: al.n, f: packFile(al.n), from: al.from, sc: T }); continue; }
         const mine = own.find(x => cutOf(x.n) === c) || own[own.length - 1];
-        list.push({ n: `${T}_${mine.from}_s00_p00_${c}.g4pk`, f: mine.f, from: mine.from, sc: Sk, src: mine.n });
+        list.push({ n: `${T}_${mine.from}_s00_p00_${c}.g4pk`, f: mine.f, from: mine.from, sc: Sk, src: mine.n, cut: [cutOf(mine.n), c] });
       }
       scenes.delete(Sk); scenes.set(T, list); moved[pre] = T;
     }
-    for (const [scene, packs] of scenes) for (const { n, f: pf, from, sc } of packs) {
-      let b = await packBytes(pf); if (sc && sc !== scene) b = renamePack(renamePack(b, sc, scene), from, code); else b = renamePack(b, from, code);
-      out.bins[`assets/event/${scene.slice(0, 4)}/${scene}/${n.replace('_' + from + '_', '_' + code + '_')}`] = b;
+    for (const [scene, packs] of scenes) for (const { n, f: pf, from, sc, cut } of packs) {
+      let b = await packBytes(pf); if (sc && sc !== scene) b = renamePack(b, sc, scene);
+      // a pack of another cut (the fire and wind summons have two, c0010 and c0020; the others one): its entry is named after
+      // the cut (…_p00_c0020.g4mt) and the motion inside carries the cut's name as a crc32 too: both are changed
+      if (cut && cut[0] !== cut[1]) { b = renamePack(b, 'p00_' + cut[0], 'p00_' + cut[1]); swap32(b, crc32(cut[0]), crc32(cut[1]), 0x40); }
+      out.bins[`assets/event/${scene.slice(0, 4)}/${scene}/${n.replace('_' + from + '_', '_' + code + '_')}`] = renamePack(b, from, code);
     }
     // the scenes take its own animations (and the original's sounds in the summons)
     const summonBase = new Set(o.ev.map(e => e.replace(/_\d$/, '')));
+    // another element's summon (and armed) scene: a copy of that scene with the keshin in it (VRFW.anim `assigned`, as Character
+    // Reforged's team summons do). In the game's own scene its animations are not found (a T-pose): the game takes there
+    // only the packs it has; a copy takes the copy's own (<scene>_<code>_…, written above), as the moves' copies do
+    // SUMMON: the summon's effect (the fire swirl, the wind …: object ev80000N00 of ev80_000N0, loaded in the eff list) in a
+    // colour of its own (by default the new element's): a copy of the keshin's summon scene with the keshin in it (VRFW.anim
+    // `assigned`, as Character Reforged's team summons), that loads a recoloured copy of the object
+    // ARMED (29/11/2026): the same for its armed form's scene (ev81_000N0, object ev81000N00), in the summon's colour
+    const clone = {}, sum = summonOf(s, o), sumScene = o.kind === 'keshin' && o.ev[0] && /^ev80_\d{5}$/.test(o.ev[0]) ? o.ev[0] : null;
+    const armF = o.armed && armourOn(s) && crRows && crRows[o.armed.ka] ? await armourTexFile(o.armed.ka) : null;
+    for (const [pre, scene, what] of [['ev80', sumScene, 'summon'], ['ev81', armF && sumScene && 'ev81' + sumScene.slice(4), 'armed form']]) {
+      if (!sum || !scene || !scenes.has(scene)) continue;
+      const num = String(50000 + state.block * 500 + 300 + s.n % 100), id = `${pre}_${num}`, obj = `${pre}${scene.slice(5)}0`, copy = `${pre}${num}0`;
+      clone[pre] = id; moved[pre] = scene; nAnims++; nFx++;
+      anims += `\n[[event]]\nname = "sp_${state.uid}_${code}_${pre}"    # ${s.name}: its ${what}, the effect recoloured\nfrom = "${scene}"\nid = "${id}"\nassigned = ["${code}"]\n`;
+      const [h] = hexToHsv(sum), ca = colourAmount(sum);
+      fx += `\n# ${s.name}: its ${what}'s effect (${obj}), recoloured\n[[recolor]]\nobject = "${obj}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\nhue = ${h.toFixed(1)}\nmode = "set"\nsaturation = ${(ca).toFixed(3)}\nvalue = 1.000\ncolorize = ${(0.3 * ca).toFixed(3)}\nkeep_whites = 0.92\nmask_saturation = [0.08, 1.0]\n`;
+      fx += `\n[[event_command]]\nevent = "${id}"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${obj}"]\nset = ["${obj}", "common/effect/event/${pre}/${copy}/${copy}.objbin"]\n`;
+    }
     for (const scene of scenes.keys()) {
-      const evs = summonBase.has(scene) ? o.ev : SPIRIT_SPLIT.has(scene) ? [scene + '_1', scene + '_2'] : [scene], summon = /^ev8[0-3]_/.test(scene);
-      for (const ev of evs) addEnv(ev, code, code, summon || SPIRIT_SND.has(ev) ? M : null);
+      const pre = scene.slice(0, 4), cl = moved[pre] === scene ? clone[pre] : null;
+      const evs = cl ? [cl] : summonBase.has(scene) ? o.ev : SPIRIT_SPLIT.has(scene) ? [scene + '_1', scene + '_2'] : [scene], summon = /^ev8[0-3]_/.test(scene);
+      for (const ev of evs) addEnv(ev, code, code, summon || SPIRIT_SND.has(ev) ? M : null, cl ? scene : null);
+      // the copy's own packs under the copy's name too: a copied scene loads <copy id>_<actor>_<cut>.g4pk from its own folder
+      // (as Inazuma Fantasy's copy of the fire summon for its inverted Crystal Rabbit, ev80_90040, ships them)
+      if (cl) for (const [k, b] of Object.entries(Object.assign({}, out.bins))) { const m = k.match(new RegExp(`^assets/event/${pre}/${scene}/${scene}_(${code}_s\\d\\d_p\\d\\d_c\\d{4}\\.g4pk)$`));
+        if (m) out.bins[`assets/event/${pre}/${cl}/${cl}_${m[1]}`] = renamePack(b, scene, cl); }
     }
     // the model row: the game finds a spirit by its name
     chars += `\n[[character]]\nname = "sp_${state.uid}_${code}"    # ${s.name}: copy of ${o.n.en} (${o.code})\nbased_on = "${M}"\nbattle = false\n  [character.base]\n  id = ${hex32(crc32(code))}\n  name = "${code}"\n  [character.new_model]\n  id = ${hex32(crc32('mdl_' + code))}\n  from = ${hex32(crc32('mdl_' + M))}\n  [character.new_model.cells]\n  skeleton_path = "${dir}/${code}/${code}.objbin"\n`;
@@ -556,12 +739,13 @@ async function spiritBuild(progress) {
       tech += `\n[[technique]]\nname = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\n${elLine}description_text = "base"\n` + LANGS.map(l => `  [technique.text.${l}]\n  name = ${tstr((o.ln || {})[l] || o.lnm)}\n`).join('');
       linked = `, linked_skill = ${hex32(crc32(key))}`;
     }
-    if (el) linked += `, "#8" = ${ELEMENT_NUM[el]}${moved.ev80 ? `, event = ${hex32(crc32(moved.ev80))}` : ''}`;   // the spirit's own element (and its summon)
+    if (el) linked += `, "#8" = ${ELEMENT_NUM[el]}`;
+    if (clone.ev80) linked += `, event = ${hex32(crc32(clone.ev80))}`;   // its summon: the copy with the recoloured effect   // the spirit's own element (and its summon)
     // its name banner when it is summoned: the menu object of the original's under its code, the picture drawn here
     const tf = s.telop !== false && spiritTelop(o);
     if (tf) {
       out.telops.add(code);
-      const font = s.font === 'custom' && !customFont ? 'rum' : (s.font || 'rum'), fam = fontStack(font);
+      const font = fontOk(s.font) ? (s.font || 'rum') : 'rum', fam = fontStack(font);
       await document.fonts.load(`400 250px ${fam}`, s.name); await document.fonts.ready;
       const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, s.name, el || o.el, fam, '400', 1);
       const px = c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data;
@@ -575,19 +759,35 @@ async function spiritBuild(progress) {
     tech += `\n# ${s.name}: copy of ${o.n.en} (${o.key})\n[[aura_command]]\nkey = "${key}"\nfrom = "${o.key}"\nmanual = true\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}${linked} }\ncharas = []\n`;
     shop += `\n  [[edit.entry]]\n  item = "${key}"    # ${s.name}\n  price = ${s.price}\n  currency = "tk_bb000001"\n`;
     // its armour (Armed): the original armour's meshes with a recoloured texture, an armed form wearing it, its transform
-    if (o.armed && s.armour && s.armour.on && crRows && crRows[o.armed.ka]) {
-      const af = packFile(o.armed.ka + '_10.g4tx', /_armd\//);
-      if (af) {
+    if (armF) {
+      const af = armF;
+      {
         nArmour++;
         const ka = 'ka' + spiritNum(s), at = await readTexture(af);
-        const ag = colourGroups(G4TX.decodeEntry(at.d, at.e, Math.min(G4TX.dds(at.d, at.e).mips - 1, smallOf(at.img, 512))), s.armour.k), afn = recolourer(ag, alignTargets(ag, s.armour.t, s.armour.s));
-        if (afn) G4TX.replaceEntry(at.d, at.e, recolourImage(at.img, afn));
+        const ag = colourGroups(texSmall(at.d, at.mains, 512), s.armour.k), afn = recolourer(ag, alignTargets(ag, s.armour.t, s.armour.s));
+        if (afn) recolourMains(at.d, at.mains, afn);
         out.bins[`assets/chr/_armd/${ka}/${ka}_10.g4tx`] = at.d; out.codes.add(ka);
-        looks += `\n[[clothes]]\nmodel = "${ka}"    # ${s.name}'s armour (copy of ${o.armed.ka})\nrows = [\n` + crRows[o.armed.ka].map(r => '  [' + [r[0], `_armd/${ka}/${ka}_10.g4tx`, ...r.slice(2)].map(x => typeof x === 'string' ? tstr(x) : String(x)).join(', ') + '],\n').join('') + ']\n';
+        // its outline (in the meshes, not the texture): own copies of the meshes with the new colour, unless it is kept
+        const rowsA = crRows[o.armed.ka], meshOf = {};
+        if (s.armour.line !== 'keep') {
+          const mds = [...new Set(rowsA.map(r => r[0]))], got = {};
+          for (const m of mds) { const md = await armourMesh(m), mg = md && await armourMesh(m.replace(/\.g4md$/, '.g4mg')); if (!md || !mg) break; got[m] = { md, mg }; }
+          const first = got[mds[0]], sl = first ? outlineSlots(first.md) : [];
+          if (Object.keys(got).length === mds.length && sl.length) {
+            const hex = /^#/.test(s.armour.line || '') ? s.armour.line : autoOutline(outlineHex(sl[0].c), ag, alignTargets(ag, s.armour.t, s.armour.s));
+            if (hex.toLowerCase() !== outlineHex(sl[0].c).toLowerCase()) for (const m of mds) {
+              const nm = m.split('/').at(-1).split(o.armed.ka).join(ka);
+              out.bins[`assets/chr/_armd/${ka}/${nm}`] = setOutline(got[m].md, hex);
+              out.bins[`assets/chr/_armd/${ka}/${nm.replace(/\.g4md$/, '.g4mg')}`] = got[m].mg;
+              meshOf[m] = `_armd/${ka}/${nm}`;
+            }
+          }
+        }
+        looks += `\n[[clothes]]\nmodel = "${ka}"    # ${s.name}'s armour (copy of ${o.armed.ka})\nrows = [\n` + rowsA.map(r => '  [' + [meshOf[r[0]] || r[0], `_armd/${ka}/${ka}_10.g4tx`, ...r.slice(2)].map(x => typeof x === 'string' ? tstr(x) : String(x)).join(', ') + '],\n').join('') + ']\n';
         const an = `sp_${state.uid}_${code}_armed`, card = hex32(crc32(`${MOD}.${an}_card`));
         chars += `\n[[character]]\nname = "${an}"    # the armed form of ${s.name}\nbased_on = "${o.armed.chara}"\nbattle = false\n  [character.base]\n  id = ${hex32(crc32(`${MOD}.${an}`))}\n  name = "evt_${ka}"\n  [character.new_model]\n  id = ${hex32(crc32(`${MOD}.${an}_model`))}\n  from = "${o.armed.chara}"\n  [character.new_model.cells]\n  clothes = ${hex32(crc32(ka))}\n  shoes = 0\n  gloves = 0\n  force_kit = 1\n  [[character.cards]]\n  id = ${card}\n`;
         const akey = `was_${state.uid}_${code}`;
-        tech += `\n# ${s.name}'s armed form\n[[aura_command]]\nkey = "${akey}"\nfrom = "${o.armed.key}"\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}, chara_param = ${card}${el ? `, "#8" = ${ELEMENT_NUM[el]}` : ''}${moved.ev81 ? `, event = ${hex32(crc32(moved.ev81))}` : ''} }\ncharas = []\n`;
+        tech += `\n# ${s.name}'s armed form\n[[aura_command]]\nkey = "${akey}"\nfrom = "${o.armed.key}"\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}, chara_param = ${card}${el ? `, "#8" = ${ELEMENT_NUM[el]}` : ''}${clone.ev81 ? `, event = ${hex32(crc32(clone.ev81))}` : ''} }\ncharas = []\n`;
         trans += `\n[[transform]]\nname = "${akey}"    # ${s.name}\nkind = "armour"\nsource = { spirit = "${key}" }\ntechniques = { keep_spirit = true }\ntrigger = { cpu = true }\nstats = { mode = "own" }\nlook = { no_uniform = true }\naudio = { voice = "wearer" }\nui = { plate = "armour" }\ntext = { de = { tag = "Rüstung" }, en = { tag = "Armour" }, es = { tag = "Armadura" }, fr = { tag = "Armure" }, it = { tag = "Armatura" }, ja = { tag = "アームド" }, pt = { tag = "Armadura" }, zh_hans = { tag = "化身武装" }, zh_hant = { tag = "化身武裝" } }\n`;
       }
     }
@@ -596,13 +796,14 @@ async function spiritBuild(progress) {
   tech += `\n# the scenes that show them: their own animations (the other mods' words for the same scenes kept)\n`;
   for (const [ev, e] of Object.entries(env)) {
     const o2 = other[ev] || { tag: {}, snd: {} };
-    tech += `\n[[event_env]]\nevent = "${ev}"\ntag_words = { set = ${words({ ...o2.tag, ...e.tag })} }\n` + (e.sndOk ? `snd_tag_words = { set = ${words({ ...o2.snd, ...e.snd })} }\n` : '');
+    // a copied scene has no environment row of its own: `from` gives it its source scene's (VRFW: «give `from`»)
+    tech += `\n[[event_env]]\nevent = "${ev}"\n${e.from ? `from = "${e.from}"\n` : ''}tag_words = { set = ${words({ ...o2.tag, ...e.tag })} }\n` + (e.sndOk ? `snd_tag_words = { set = ${words({ ...o2.snd, ...e.snd })} }\n` : '');
   }
   const any = mine.length > 0;
   out.files['content/characters/technique_colours_spirits.toml'] = any ? chars : '';
   out.files['content/techniques/technique_colours_spirits.toml'] = any ? tech : '';
-  out.files['content/effects/technique_colours_spirits.toml'] = nFixed ? fx : '';
-  out.files['content/anims/technique_colours_spirits.toml'] = nFixed ? anims : '';
+  out.files['content/effects/technique_colours_spirits.toml'] = nFixed || nFx ? fx : '';
+  out.files['content/anims/technique_colours_spirits.toml'] = nFixed || nAnims ? anims : '';
   out.files['content/looks/technique_colours_spirits.toml'] = nArmour ? looks : '';
   out.files['addons/CharacterReforged/content/transforms/technique_colours_spirits.toml'] = nArmour ? trans : '';
   out.files['text/rows/technique_colours_spirits.toml'] = any ? rows : '';
@@ -610,17 +811,23 @@ async function spiritBuild(progress) {
   return out;
 }
 // the copies' files of earlier runs that are not in the mod any more (their code is not used now)
-async function spiritCleanup(codes, telops = new Set()) {
+async function spiritCleanup(codes, telops = new Set(), written = null) {
   const own = n => /^(k|a|ka)6\d{5}/.test(n);
   const clean = async (parts, test) => { let d; try { d = await dirAt([MOD, ...parts]); } catch (e) { return; }
     const drop = []; for await (const [n] of d.entries()) if (test(n)) drop.push(n); for (const n of drop) await d.removeEntry(n, { recursive: true }); };
   for (const dir of ['_keshin', '_waza', '_armd']) await clean(['assets', 'chr', dir], n => own(n) && !codes.has(n));
+  // in an armour's folder: the mesh copies of an outline now kept as in the game
+  if (written) for (const ka of codes) if (/^ka/.test(ka)) await clean(['assets', 'chr', '_armd', ka], n => /\.g4m[dg]$/.test(n) && !written.has(`assets/chr/_armd/${ka}/${n}`));
   for (const dir of ['aura_fs', 'aura_soul']) await clean(['assets', 'menu', '200_icon', '10_icon_chr', dir], n => own(n) && !codes.has(n.replace(/_l\.g4tx$/, '')));
   await clean(['assets', 'gamedata', 'menu', 'obj'], n => { const m = n.match(/^soccer10_01_((k|a)6\d{5})\.objbin$/); return m && !telops.has(m[1]); });
   for (const l of TELOP_LANGS) await clean(['assets', 'menu', '220_img', 'telop_waza', ...(l ? [l] : [])], n => own(n) && /\.g4tx$/.test(n) && !telops.has(n.slice(0, 7)));
   let ev; try { ev = await dirAt([MOD, 'assets', 'event']); } catch (e) { return; }
   for await (const [g, gh] of ev.entries()) if (gh.kind === 'directory') for await (const [sc, sh] of gh.entries()) if (sh.kind === 'directory') {
-    const drop = []; for await (const [n] of sh.entries()) { const m = n.match(/_((k|a)6\d{5})_s\d\d/); if (m && !codes.has(m[1])) drop.push(n); }
+    // a code no longer used, or a scene it is no longer in (another element: the old element's summon)
+    // (and the original's motion under its own code in another element's summon, no longer written)
+    const drop = []; for await (const [n] of sh.entries()) { const m = n.match(/_((k|a)\d{6})_s\d\d/); if (!m) continue;
+      const own = /^(k|a)6/.test(m[1]), gone = written && !written.has(`assets/event/${g}/${sc}/${n}`);
+      if (own ? !codes.has(m[1]) || gone : gone) drop.push(n); }
     for (const n of drop) await sh.removeEntry(n);
   }
 }

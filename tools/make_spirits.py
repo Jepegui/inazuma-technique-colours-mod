@@ -25,6 +25,18 @@ for k, v in cfgbin.parse(TAGS):
     if k == 'EVENT_ASSIGN_TAG_WORD_REPLACE_TARGET' and (v[0] & 0xffffffff) in codes and codes[v[0] & 0xffffffff] != v[1] and v[1] in codes.values():
         alias.setdefault(codes[v[0] & 0xffffffff], set()).add(v[1])
 # auras whose code has no model of its own in chara_model: the model their scenes show (Plasma Shadow SH/DF/GK show AT's)
+# fields the tables below do not give:
+# - armours the search below misses: the ones the game has not and Character Reforged adds (content/characters and
+#   techniques/black_armours.toml): the white one's armed form and card as the template, Character Reforged's own clothes (its
+#   meshes, a texture in its assets/chr/_armd); and White King's own (wak00230: the search does not find its ka002301)
+# - the two Sir Rabby of the game (both retail): Fei Rune's of Chrono Stone (k000760, c05020110) and of Victory Road (k002050,
+#   c11600020, team Platos, another model). The second has no armour in the game: it gets the first one's, and the first one's
+#   armed motion (ev81_00030: 70 of its 72 bones are in the second's skeleton)
+EXTRA = {'k000380': {'armed': {'key': 'was00220', 'chara': 'c05024910_5100', 'ka': 'kaev0380'}},
+         'k000390': {'armed': {'key': 'wak00230', 'chara': 'c04003210_5000', 'ka': 'kaev0390'}},
+         'k000230': {'armed': {'key': 'wak00230', 'chara': 'c04003210_5000', 'ka': 'ka002301'}},
+         'k000760': {'tag': 'Chrono Stone'},
+         'k002050': {'tag': 'Victory Road', 'armed': {'key': 'was00760', 'chara': 'c05020110_5000', 'ka': 'ka007601'}, 'al': ['k000760']}}
 MODEL_OF = {'k000730': 'k000720', 'k000740': 'k000720', 'k000750': 'k000720'}
 for r in A[1:]:
     if r[3] != 'armed' or not r[17] or r[0] in armed: continue
@@ -49,6 +61,7 @@ for r in A[1:]:
     if lk: d['ln'] = {l: T[lk][3 + i] for i, l in enumerate(L) if T[lk][3 + i] and T[lk][3 + i] != T[lk][3]}   # its name in the other languages
     if lk and T[lk][20]: d['lfail'] = T[lk][20]
     if d['kind'] == 'keshin' and armed.get(r[16]): d['armed'] = armed[r[16]][0]
+    d.update(EXTRA.get(r[16], {}))
     out.append(d)
 json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # the move scenes whose events are <scene>_1 / <scene>_2 (success / failure), next to it
