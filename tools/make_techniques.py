@@ -22,13 +22,24 @@ if len(sys.argv) > 2:
         if (f := re.match(r'data/common/event/ev\d\d/(ev\d\d_\d{5})/(.+)$', p)): evfiles[f[1]].append(f[2])
         if (f := re.match(r'data/common/chr/_waza/([^/]+)/', p)): waza.add(f[1])
 
+# the effect object a cut-in loads when it is not its own stem + 0 (read in the eff lists VRFW writes for copies of the cut-ins,
+# 29/11/2026): variants that play another version's effect
+OBJ_OF = {'whs00940': 'ev60008500', 'whs01420': 'ev60013600', 'whs01440': 'ev60000800', 'whs01450': 'ev60004000',
+          'whs03180': 'ev60031800', 'whk10011': 'ev63100100', 'whs03400': 'ev60009500'}
+OBJ_LIST = {'whs03400': 'evt', 'whs03180': 'evt'}   # loaded in their evt lists: Cross Fire of wind (the fire one's effect), Beyond the Death Zone
+# no cut-in in the game: Fire Tornado TC whs02170 (its scene ev60_02170 does not exist; whs02160 is the working one) and Dynamic
+# Dash (its eff list asks for ev62015000, which the game has not)
+HIDE = {'whs02170', 'whd01500', 'whk01420', 'whk01430',
+        # the second versions, the same move in another element (they play the first one's effect): Fire Blizzard whs00940,
+        # Shadow Ray whs01420, Cross Fire whs03400; and Icy Grace whk10011, the story's (another player's model, no banner)
+        'whs00940', 'whs01420', 'whs03400', 'whk10011'}   # (and Gutsy Grit Punch, Flood of Feels: their scenes do not exist either)
 out, seen = [], set()
 for r in rows:
     if r[ix['source']] != 'retail': continue
     ev = str(r[ix['event']] or ''); m = re.fullmatch(r'ev(\d\d)_(\d{5})(_\d)?', ev)
     if not m: continue
     t = {'k': r[ix['technique']], 'en': r[ix['name_en']], 'pt': r[ix['name_pt']], 'es': r[ix['name_es']], 'cat': r[ix['category']],
-         'el': r[ix['element']], 'obj': f'ev{m[1]}{m[2]}0', 'ev': ev}   # the effect object: the cut-in's stem + 0 (ev60_00650 -> ev60006500)
+         'el': r[ix['element']], 'obj': OBJ_OF.get(r[ix['technique']], f'ev{m[1]}{m[2]}0'), 'ev': ev}   # the effect object: the cut-in's stem + 0 (ev60_00650 -> ev60006500)
     if r[ix['fail_event']]: t['fail'] = str(r[ix['fail_event']])
     if r[ix['power_min']] is not None: t['pw'] = [int(r[ix['power_min']]), int(r[ix['power_max']] or r[ix['power_min']])]
     if r[ix['tp']] is not None: t['tp'] = int(r[ix['tp']])
@@ -37,8 +48,8 @@ for r in rows:
         t['us'] = int(r[ix['users']])
         pa = [CHARS.get(c) or '*' for c in str(r[ix['partners']] or '').split()]
         if pa: t['pa'] = pa
-    if (t['en'], t['obj']) in seen: continue
-    seen.add((t['en'], t['obj']))
+    if (t['en'], ev) in seen: continue   # (by its cut-in: two versions of a move can share an effect object, Fire Blizzard)
+    seen.add((t['en'], ev))
     evs = [ev] + ([t['fail']] if t.get('fail') else [])
     # the cut-ins' other effect objects (ev60100901, ev60004100_wingfire …)
     x = sorted({f for e in evs for f in folders if f.startswith(e[:4] + e[5:10]) and f != t['obj']})
@@ -52,6 +63,9 @@ for r in rows:
     for e in evs:
         if e[:10] in waza and e[:10] not in props: props[e[:10]].add((e, '00'))
     if props: t['pr'] = [[p, sorted(v)] for p, v in sorted(props.items())]
+    # hidden from the list (h), kept for copies made before: the story's own cut-in (ev74: Last Resort of three, while it is learned)
+    if ev.startswith('ev74') or t['k'] in HIDE: t['h'] = 1
+    if t['k'] in OBJ_LIST: t['ol'] = OBJ_LIST[t['k']]
     out.append(t)
 dst = pathlib.Path(__file__).parent.parent / 'src' / 'data' / 'techniques.json'
 dst.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

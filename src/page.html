@@ -266,7 +266,7 @@ $('#lang').addEventListener('change', () => { LANG = $('#lang').value; try { loc
 function renderList() {
   if (MODE === 'spirits') return renderSpiritList();
   const q = $('#search').value.trim().toLowerCase(), c = $('#cat').value, list = $('#list'); list.textContent = '';
-  const hit = TECHS.filter(t => (!c || t.cat === c) && (!q || [t.pt, t.en, t.es, t.k].some(x => x && x.toLowerCase().includes(q)))).slice(0, 300);
+  const hit = TECHS.filter(t => !t.h && (!c || t.cat === c) && (!q || [t.pt, t.en, t.es, t.k].some(x => x && x.toLowerCase().includes(q)))).slice(0, 300);
   for (const t of hit) {
     const r = document.createElement('div'); r.className = 'row' + (cur && !cur.edit && cur.base.k === t.k ? ' on' : '');
     r.innerHTML = `<span><i class="dot" style="background:${EL[t.el] || '#888'}"></i></span>`;
@@ -493,7 +493,10 @@ async function loadModFonts() {
   }
 }
 const drawTelopK = (c, text, element, font) => drawTelop(c, text, element, fontStack(font), '400', 1);
-const telopBlob = async (text, element, font) => { const fam = fontStack(font); await document.fonts.load(`400 250px ${fam}`, text); await document.fonts.ready; const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, text, element, fam, '400', 1); return new Promise(r => c.toBlob(r, 'image/png')); };
+// the picture and its `margins` [left, right]: the transparent px at each side of the name, measured as VRFW measures a picture
+// (alpha > 16); the game places the title and the grade badge (∞…) by them
+const telopMargins = c => { const a = c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data; let l = TELOP_W, r = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 16) { const x = ((i - 3) / 4) % TELOP_W; if (x < l) l = x; if (x >= r) r = x + 1; } return r ? [l, TELOP_W - r] : [0, 0]; };
+const telopPic = async (text, element, font) => { const fam = fontStack(font); await document.fonts.load(`400 250px ${fam}`, text); await document.fonts.ready; const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, text, element, fam, '400', 1); return { margins: telopMargins(c), blob: await new Promise(r => c.toBlob(r, 'image/png')) }; };
 
 // a flame-like sample
 function sample(c) {
@@ -517,6 +520,10 @@ const PROPS_ON = true;
 // dominant hue): k -> [[name, hue, share %, [texture names after the object's]], …], the largest first; only moves with 2-3 groups.
 // Each group takes the move's colour, a colour of its own (per_texture) or keeps the original (left out of `textures`).
 const TEX_GROUPS = /*GROUPS*/{};
+// a move that plays another one's effect takes that one's groups (Clone Death Zone: Death Zone's ev60000800; same texture names)
+for (const t of TECHS) if (!TEX_GROUPS[t.k]) { const o = TECHS.find(x => x.obj === t.obj && TEX_GROUPS[x.k]); if (o) TEX_GROUPS[t.k] = TEX_GROUPS[o.k]; }
+// … and its 3D figure, in its own cut-in (Clone Penguin: Emperor Penguin No. 2's penguin; it plays that one's animations)
+for (const t of TECHS) if (!t.pr) { const o = TECHS.find(x => x !== t && x.obj === t.obj && x.pr); if (o) t.pr = o.pr.map(([p, seats]) => [p, seats.map(([ev, n]) => [ev === o.ev ? t.ev : ev, n])]); }
 const GROUP_NAME = g => T({ red: 'red', orange: 'orange', yellow: 'yellow', green: 'green', cyan: 'cyan', blue: 'blue', purple: 'purple', pink: 'pink' }[g] || g);
 // a move's saved groups: [{ mode: 'move' | 'own' | 'orig', color }] by group (the prototype's [{ on, color }] for the 2nd group on)
 const OLD_GROUP_HUES = { whs00950: [20, 205], whs00650: [285, 225] };
@@ -719,6 +726,9 @@ const tomlError = files => {
 // moves whose banner gives the format instead (ones Inazuma Fantasy uses as `from`)
 const TELOP_NONE = new Set(['whs03410', 'whs00770', 'whs02750', 'whs03290', 'whk00530', 'whk00850']);
 const TELOP_LIKE = { whs: 'whs10160', whd: 'whd10110', whk: 'whk01550', who: 'who00540' };
+// a copy's own skill_telop_info_config row (title and grade badge margins): the original's is shared with the original move, so
+// its margins stayed the original name's and the ∞ of the last grade fell on our letters (Lance of Blood on Gungnir's)
+const telopRow = key => hex32(crc32('tc_telop_' + key));
 const TRAIL_LETTER = { mountain: 'a', wind: 'b', fire: 'c', forest: 'd', void: 'e' };
 const evId = (t, fail) => { const n = 50000 + state.block * 500 + ((t.n * 2 + (fail ? 1 : 0)) % 500); return [t.ev.slice(0, 4), String(n)]; };
 $('#write').onclick = async () => {
@@ -738,6 +748,7 @@ $('#write').onclick = async () => {
     let moveEnv = '';   // the keshins' and totems' own moves: their cut-ins' tag words
     let chars = `schema = "VRFW.character/2"\ndefault_lang = "en"\n# each recoloured 3D figure's model row: the game finds a figure by its name in its model table (chara_model)\n`, nChars = 0;
     for (const t of state.techs) {
+      t.obj = (baseOf(t.k) || t).obj;   // copies made before a move's effect object was corrected in the data (Fire Blizzard …)
       const name = techName(t), evs = [[t.ev, false], ...(t.fail ? [[t.fail, true]] : [])].map(([from, fail]) => { const [pre, id] = evId(t, fail); return { from, fail, id: `${pre}_${id}`, stem: `${pre}${id}0`, name: name + (fail ? '_fail' : '') }; });
       const stem = evs[0].stem, pre = t.ev.slice(0, 4), base = baseOf(t.k) || {};
       // a keshin's or totem's own move: its cut-in keeps the copy of the keshin (assigned, or the fixed one swapped)
@@ -774,7 +785,8 @@ $('#write').onclick = async () => {
         anims += `\n[[event]]\nname = "${e.name}"\nfrom = "${e.from}"\nid = "${e.id}"\n${msp && !mfixed ? `assigned = ["${mcode}"]    # ${msp.s.name}\n` : ''}`;
         if (msp && mfixed) fx += `\n[[event_command]]\nevent = "${e.id}"    # ${msp.s.name} in the cut-in\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${mM}_s00_p<VARIATION>", "${mM}"]\nset = ["${mM}_s00_p<VARIATION>", "${mcode}"]\n`;
         if (msp && !mfixed) moveEnv += `\n[[event_env]]\nevent = "${e.id}"    # ${msp.s.name}\ntag_words = { set = { ${mcode} = "${mcode}" } }\n${SPIRIT_SND.has(e.from) ? `snd_tag_words = { set = { ${mcode} = "${mM}" } }\n` : ''}`;
-        fx += `\n[[event_command]]\nevent = "${e.id}"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${t.obj}"]\nset = ["${t.obj}", "common/effect/event/${pre}/${stem}/${stem}.objbin"]\n`;
+        // (ol = "evt": a cut-in that loads its effect in its evt list, not its eff list: Cross Fire of wind)
+        fx += `\n[[event_command]]\nevent = "${e.id}"\n${(baseOf(t.k) || {}).ol ? `list = "${baseOf(t.k).ol}"\n` : ''}command = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${t.obj}"]\nset = ["${t.obj}", "common/effect/event/${pre}/${stem}/${stem}.objbin"]\n`;
         for (const x of extra) for (const a of [x.o, ...(/^ev\d{8}$/.test(x.o) ? [1, 2, 3, 4, 5, 6].map(k => `${x.o}_${k}`) : [])])
           fx += `\n[[event_command]]\nevent = "${e.id}"\ncommand = "CMD_799A1EBA"\nargs = ["${a}"]\nset = ["${a}", "common/effect/event/${pre}/${x.copy}/${x.copy}.objbin"]\n`;
         // the props are loaded in the cut-in's evt list (its eff list has only the effect objects)
@@ -805,7 +817,7 @@ $('#write').onclick = async () => {
           fx += `\n[[shot_aura]]\nname = "${name}_trail_row"    # keeps the row of ${name}_trail (${msp.s.name}'s move)\nwhen = { techniques = [${keys.map(k => `"${k}"`).join(', ')}] }\naura = "${name}_trail"\nlike = "${like}"\n`;
         }
       }
-      tech += `\n[[technique]]\nname = "${name}"\n${t.key ? `key = "${t.key}"\n` : ''}base = "${t.k}"\nmanual = true\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}description_text = "base"\n` + LANGS.map(l => `  [technique.text.${l}]\n  name = ${tstr(t.name)}\n`).join('');
+      tech += `\n[[technique]]\nname = "${name}"\n${t.key ? `key = "${t.key}"\ncells = { telopInfoId = ${telopRow(t.key)} }\n` : ''}base = "${t.k}"\nmanual = true\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}description_text = "base"\n` + LANGS.map(l => `  [technique.text.${l}]\n  name = ${tstr(t.name)}\n`).join('');
       if (!msp) shop += `\n  [[edit.entry]]\n  technique = "${MOD}.${name}"    # ${t.name}\n  price = ${t.price}\n  currency = "tk_bb000001"\n`;
     }
     tech += moveEnv;
@@ -818,7 +830,8 @@ $('#write').onclick = async () => {
     // VRFW looks for soccer10_01_<from> (Pelion Whip, whs02722: «the game has no menu object soccer10_01_whs02722.objbin»)
     const totemMoves = new Set(SPIRITS.filter(o => o.kind === 'totem').map(o => o.lk));
     const telopFrom = k => TELOP_NONE.has(k) || totemMoves.has(k) ? TELOP_LIKE[k.slice(0, 3)] || 'whs10160' : k;
-    files['content/telops/any/telops.toml'] = withKey.length ? `schema = "VRFW.telop_list/2"\n` + withKey.map(t => `\n[[telop]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\n`).join('') : '';
+    const pics = {}; for (const t of withKey) pics[t.key] = await telopPic(t.name, moveEl(t), t.font);
+    files['content/telops/any/telops.toml'] = withKey.length ? `schema = "VRFW.telop_list/2"\n` + withKey.map(t => `\n[[telop]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\ninfo = ${telopRow(t.key)}\nmargins = [${pics[t.key].margins.join(', ')}]\n`).join('') : '';
     // the keshins and totems: their files are made from the user's folder of the game's files
     let sp = null;
     if (state.spirits.length) {
@@ -838,7 +851,7 @@ $('#write').onclick = async () => {
     state.fonts = (state.fonts || []).filter(f => usedFonts.has(f.id));
     try { await (await dirAt([MOD, 'app_data'])).removeEntry('custom_font'); } catch (e) { /* 1.x's file, gone already */ }
     const noFont = [...withKey, ...(state.spirits || [])].filter(t => !fontOk(t.font));
-    for (const t of withKey) await writeAt(`${MOD}/content/telops/any/${t.key}.png`, await telopBlob(t.name, moveEl(t), t.font));
+    for (const t of withKey) await writeAt(`${MOD}/content/telops/any/${t.key}.png`, pics[t.key].blob);
     try { const d = await dirAt([MOD, 'content', 'telops', 'any']), keep = new Set(withKey.map(t => t.key + '.png')), old = []; for await (const [n] of d.entries()) if (n.endsWith('.png') && !keep.has(n)) old.push(n); for (const n of old) await d.removeEntry(n); } catch (e) { /* none */ }
     for (const [p, text] of Object.entries(files)) {
       if (text && state.techs.length) await writeAt(`${MOD}/${p}`, text);
