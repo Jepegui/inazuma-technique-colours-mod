@@ -47,6 +47,8 @@ h3 { margin:0 0 4px; font-size:15px; }
 .empty { color:var(--dim); text-align:center; margin:auto; }
   a { color: #7cc4ff; }
   .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .tabs button.on { border-color:var(--acc); color:var(--acc); }
+  #linkbar:not([hidden]) { display: flex; flex-direction: column; gap: 4px; }
+  #linkstate.err { color: var(--err); } #linkstate.ok { color: var(--ok); }
   .vwarn { max-width: 760px; padding: 10px 14px; border-radius: 8px; border: 1px solid #f5b301; background: rgba(245, 179, 1, .12); color: #ffd666; font-weight: 600; }
 </style>
 </head>
@@ -56,6 +58,7 @@ h3 { margin:0 0 4px; font-size:15px; }
   <aside class="panel">
     <button id="pick" class="primary"></button>
     <div id="where" class="hint"></div>
+    <div id="linkbar" hidden><p id="linkstate" class="hint" style="margin:0"></p><label class="hint" style="display:grid;gap:4px"><span id="gplbl"></span><span style="display:flex;gap:6px"><input id="gamepathin" style="flex:1;min-width:0;background:#0b1120;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit" placeholder="C:\Program Files (x86)\Steam\steamapps\common\INAZUMA ELEVEN Victory Road\mods"><button id="gamepathsave"></button></span></label></div>
     <div id="packbar" style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;gap:6px;flex-wrap:wrap"><button id="packpick"></button><button id="packother" hidden></button></span><div id="packwhere" class="hint"></div><div id="packwarn" class="vwarn" hidden></div></div>
     <div class="modbar" id="modbar" hidden><label><span id="modlbl"></span><select id="modpick"></select></label><button id="modnew"></button><button id="modren"></button></div>
     <div id="pfwarn" class="vwarn"></div>
@@ -83,6 +86,23 @@ h3 { margin:0 0 4px; font-size:15px; }
 <script>
 // ---------- the interface's languages: English, with Portuguese and Spanish (the key is the English text)
 const PT = {
+  'Minimum in the shop: {x} tokens (a move of power {pw}). Inazuma Fantasy prices moves by their power.': 'Mínimo na loja: {x} fichas (técnica de força {pw}). O Inazuma Fantasy cobra as técnicas pela força.',
+  'Choose the app\'s mods folder…': 'Escolher a pasta «mods» da app…',
+  'Game’s «mods» folder': 'Pasta «mods» do jogo',
+  'Save the folder': 'Guardar a pasta',
+  '⚠ Edge and Chrome cannot open folders inside Program Files (or Windows / AppData). Keep this app, with its «mods» folder, outside them (for example in C:\\Games). The game can stay where it is: the app links its mods into the game\'s «mods» folder.': '⚠ O Edge e o Chrome não conseguem abrir pastas dentro de Program Files (nem de Windows / AppData). Põe esta app, com a pasta «mods», fora delas (por exemplo em C:\\Games). O jogo pode ficar onde está: a app liga os mods dela à pasta «mods» do jogo.',
+  'That is the game’s «mods» folder. Choose the «mods» folder next to technique-colours.html: the app links its mods into the game.': 'Essa é a pasta «mods» do jogo. Escolhe a pasta «mods» ao lado de technique-colours.html: a app liga os mods dela ao jogo.',
+  'Saved. The mods are linked in a few seconds.': 'Guardado. Os mods ficam ligados dentro de alguns segundos.',
+  'The mods are not linked to the game: open the app with «Technique Colours.bat» (while the app is open, it links them).': 'Os mods não estão ligados ao jogo: abre a app com «Technique Colours.bat» (enquanto a app está aberta, liga-os).',
+  'Paste the game’s «mods» folder below (copy it from the address bar of the File Explorer), so the app can link its mods into it.': 'Cola em baixo a pasta «mods» do jogo (copia-a da barra de endereços do Explorador de Ficheiros), para a app lhe ligar os mods.',
+  'That is not the game’s «mods» folder: it must be the «mods» folder next to nie.exe.': 'Essa não é a pasta «mods» do jogo: tem de ser a pasta «mods» ao lado de nie.exe.',
+  '«{mod}» is not linked: the game’s mods folder already has a folder with that name (an older copy). Delete that folder.': '«{mod}» não está ligado: a pasta mods do jogo já tem uma pasta com esse nome (uma cópia antiga). Apaga essa pasta.',
+  '«{mod}» could not be linked: {err}': '«{mod}» não pôde ser ligado: {err}',
+  'Linked to the game: {n} mod(s).': 'Ligado ao jogo: {n} mod(s).',
+  'Updating «{mod}» to the Inazuma Fantasy 0.4.0 layout…': 'A atualizar «{mod}» para o formato do Inazuma Fantasy 0.4.0…',
+  'Could not update «{mod}» to the 0.4.0 layout.': 'Não consegui atualizar «{mod}» para o formato 0.4.0.',
+  'Updated {n} mod(s) to the Inazuma Fantasy 0.4.0 layout.': 'Atualizei {n} mod(s) para o formato do Inazuma Fantasy 0.4.0.',
+  'Their keshins and totems are written when the folder of their files is connected: connect it and click «Generate the mod».': 'As keshins e os totens deles só se escrevem com a pasta dos ficheiros ligada: liga-a e clica em «Gerar o mod».',
   'New special moves in other colours, sold in Inazuma Fantasy\'s Technique Shop (needs VRFW)': 'Técnicas novas com outras cores, à venda na loja de técnicas do Inazuma Fantasy (precisa do VRFW)',
   'Choose the game\'s mods folder…': 'Escolher a pasta mods do jogo…',
   'Search the original move…': 'Procurar a técnica original…',
@@ -91,7 +111,7 @@ const PT = {
   'Fire': 'Fogo', 'Forest': 'Floresta', 'Wind': 'Vento', 'Mountain': 'Montanha', 'Void': 'Vazio',
   'Choose on the left the original move you want in another colour.': 'Escolhe à esquerda a técnica original que queres noutra cor.',
   'Your moves': 'As tuas técnicas', 'Generate the mod': 'Gerar o mod',
-  'Writes <b>mods\\{mod}</b>. Close the game first; then switch the mod on in the launcher.': 'Escreve <b>mods\\{mod}</b>. Fecha o jogo antes; depois liga o mod no launcher.',
+  'Writes <b>mods\\{mod}</b>. Close the game first.': 'Escreve <b>mods\\{mod}</b>. Fecha o jogo antes.',
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica é uma cópia da original (a mesma animação; a força e o TP da original ou do degrau que escolheres) com o efeito noutra cor e um nome teu; a original fica como está. Ficam à venda na loja de técnicas do Inazuma Fantasy. A pré-visualização é uma aproximação: o resultado real só se vê no jogo.',
   'Add a font file…': 'Juntar um ficheiro de letra…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Letra «{name}» juntada: já está na lista de letras de todas as técnicas, keshins e totens deste mod.',
   'Font of the name': 'Letra do nome', '(default)': '(predefinida)', 'Your own font file…': 'Um ficheiro de letra teu…', 'Choose file…': 'Escolher ficheiro…', 'no file chosen yet': 'ainda sem ficheiro',
@@ -100,10 +120,10 @@ const PT = {
   'Mod generated, but your own font file is missing: {names} got the default font. Choose the file again in one of them and generate the mod.': 'Mod gerado, mas falta o teu ficheiro de letra: {names} ficaram com a letra predefinida. Escolhe outra vez o ficheiro numa delas e gera o mod.',
   'Mod': 'Mod', '+ New': '+ Novo', 'Rename': 'Mudar o nome',
   'Working on «{mod}» (mods\\{folder}).': 'A trabalhar em «{mod}» (mods\\{folder}).',
-  'Name of the new mod, as the launcher will show it (for example «Dark Moves»):': 'Nome do novo mod, como o launcher o vai mostrar (por exemplo «Técnicas Sombrias»):',
-  'Mod «{name}» created: its moves go to mods\\{folder} when you click «Generate the mod». Switch it on in the launcher afterwards.': 'Mod «{name}» criado: as técnicas dele vão para mods\\{folder} quando carregares em «Gerar o mod». Depois liga-o no launcher.',
-  'New name of «{name}», as the launcher shows it:': 'Novo nome de «{name}», como o launcher o mostra:',
-  'Renamed (the folder stays mods\\{folder}). Click «Generate the mod» for the launcher to show it.': 'Nome mudado (a pasta continua mods\\{folder}). Carrega em «Gerar o mod» para o launcher o mostrar.',
+  'Name of the new mod, as the game will show it (for example «Dark Moves»):': 'Nome do novo mod, como o jogo o vai mostrar (por exemplo «Técnicas Sombrias»):',
+  'Mod «{name}» created: its moves go to mods\\{folder} when you click «Generate the mod».': 'Mod «{name}» criado: as técnicas dele vão para mods\\{folder} quando carregares em «Gerar o mod».',
+  'New name of «{name}», as the game shows it:': 'Novo nome de «{name}», como o jogo o mostra:',
+  'Renamed (the folder stays mods\\{folder}). Click «Generate the mod» for the game to show it.': 'Nome mudado (a pasta continua mods\\{folder}). Carrega em «Gerar o mod» para o jogo o mostrar.',
   'The {g} parts': 'As partes {g}', 'A colour of their own': 'Cor própria', '(the {g} parts, and the rest)': '(as partes {g} e o resto)',
   'red / orange': 'vermelhas / laranja', 'blue / cyan': 'azuis / ciano', 'purple': 'roxas', 'blue': 'azuis',
   'The move\'s colour': 'A cor da técnica', 'Keep the original': 'Manter a original', '(this move has parts of {n} colours: below, each can keep the original or take another)': '(esta técnica tem partes de {n} cores: em baixo, cada uma pode manter a original ou ter outra)',
@@ -142,14 +162,30 @@ const PT = {
   'Delete «{name}»? If a player has learned it, take it off them in the game first.': 'Apagar «{name}»? Se algum jogador a tiver aprendido, tira-lha primeiro no jogo.',
   'Deleted. Choose another move on the left.': 'Apagada. Escolhe outra técnica à esquerda.',
   'None yet.': 'Ainda nenhuma.', '{price} tokens · {el} · from {en}': '{price} fichas · {el} · de {en}', 'Folder: {name}': 'Pasta: {name}',
-  'This folder has no VRFW: check it is the mods folder of the game you start with the mod launcher.': 'Esta pasta não tem o VRFW: confirma que é a pasta mods do jogo que abres com o launcher de mods.',
   'Folder connected, but it has no Inazuma Fantasy: the moves are made, but without its shop there is nowhere to buy them.': 'Pasta ligada, mas não tem o Inazuma Fantasy: as técnicas são criadas, mas sem a loja não há onde as comprar.',
   'Mods folder connected.': 'Pasta mods ligada.',
-  'Mod generated in mods\\{mod} with {n} move(s). Switch «{name}» on in the launcher; they are sold in Inazuma Fantasy\'s Technique Shop.': 'Mod gerado em mods\\{mod} com {n} técnica(s). Liga «{name}» no launcher; ficam à venda na loja de técnicas do Inazuma Fantasy.',
+  'Mod generated in mods\\{mod} with {n} move(s). Open the app with Technique Colours.bat so it is linked to the game; the moves are sold in the Special Moves shop.': 'Mod gerado em mods\\{mod} com {n} técnica(s). Abre a app com o Technique Colours.bat para ficar ligado ao jogo; as técnicas ficam à venda na loja Special Moves.',
   'Could not write: ': 'Não foi possível escrever: ',
   'Nothing was written: {file} came out wrong ({err}). Please tell the app\'s author.': 'Não se escreveu nada: o {file} saiu com um erro ({err}). Avisa o autor da app, por favor.',
 };
 const ES = {
+  'Minimum in the shop: {x} tokens (a move of power {pw}). Inazuma Fantasy prices moves by their power.': 'Mínimo en la tienda: {x} fichas (técnica de potencia {pw}). Inazuma Fantasy cobra las técnicas por su potencia.',
+  'Choose the app\'s mods folder…': 'Elegir la carpeta «mods» de la app…',
+  'Game’s «mods» folder': 'Carpeta «mods» del juego',
+  'Save the folder': 'Guardar la carpeta',
+  '⚠ Edge and Chrome cannot open folders inside Program Files (or Windows / AppData). Keep this app, with its «mods» folder, outside them (for example in C:\\Games). The game can stay where it is: the app links its mods into the game\'s «mods» folder.': '⚠ Edge y Chrome no pueden abrir carpetas dentro de Program Files (ni de Windows / AppData). Pon esta app, con su carpeta «mods», fuera de ellas (por ejemplo en C:\\Games). El juego puede quedarse donde está: la app enlaza sus mods con la carpeta «mods» del juego.',
+  'That is the game’s «mods» folder. Choose the «mods» folder next to technique-colours.html: the app links its mods into the game.': 'Esa es la carpeta «mods» del juego. Elige la carpeta «mods» junto a technique-colours.html: la app enlaza sus mods con el juego.',
+  'Saved. The mods are linked in a few seconds.': 'Guardado. Los mods se enlazan en unos segundos.',
+  'The mods are not linked to the game: open the app with «Technique Colours.bat» (while the app is open, it links them).': 'Los mods no están enlazados con el juego: abre la app con «Technique Colours.bat» (mientras la app está abierta, los enlaza).',
+  'Paste the game’s «mods» folder below (copy it from the address bar of the File Explorer), so the app can link its mods into it.': 'Pega abajo la carpeta «mods» del juego (cópiala de la barra de direcciones del Explorador de archivos), para que la app le enlace los mods.',
+  'That is not the game’s «mods» folder: it must be the «mods» folder next to nie.exe.': 'Esa no es la carpeta «mods» del juego: debe ser la carpeta «mods» junto a nie.exe.',
+  '«{mod}» is not linked: the game’s mods folder already has a folder with that name (an older copy). Delete that folder.': '«{mod}» no está enlazado: la carpeta mods del juego ya tiene una carpeta con ese nombre (una copia antigua). Bórrala.',
+  '«{mod}» could not be linked: {err}': '«{mod}» no se pudo enlazar: {err}',
+  'Linked to the game: {n} mod(s).': 'Enlazado con el juego: {n} mod(s).',
+  'Updating «{mod}» to the Inazuma Fantasy 0.4.0 layout…': 'Actualizando «{mod}» al formato de Inazuma Fantasy 0.4.0…',
+  'Could not update «{mod}» to the 0.4.0 layout.': 'No pude actualizar «{mod}» al formato 0.4.0.',
+  'Updated {n} mod(s) to the Inazuma Fantasy 0.4.0 layout.': 'Actualicé {n} mod(s) al formato de Inazuma Fantasy 0.4.0.',
+  'Their keshins and totems are written when the folder of their files is connected: connect it and click «Generate the mod».': 'Sus keshins y tótems solo se escriben con la carpeta de sus archivos conectada: conéctala y pulsa «Generar el mod».',
   'New special moves in other colours, sold in Inazuma Fantasy\'s Technique Shop (needs VRFW)': 'Técnicas nuevas con otros colores, a la venta en la tienda de técnicas de Inazuma Fantasy (necesita VRFW)',
   'Choose the game\'s mods folder…': 'Elegir la carpeta mods del juego…',
   'Search the original move…': 'Buscar la técnica original…',
@@ -158,7 +194,7 @@ const ES = {
   'Fire': 'Fuego', 'Forest': 'Bosque', 'Wind': 'Viento', 'Mountain': 'Montaña', 'Void': 'Vacío',
   'Choose on the left the original move you want in another colour.': 'Elige a la izquierda la técnica original que quieres en otro color.',
   'Your moves': 'Tus técnicas', 'Generate the mod': 'Generar el mod',
-  'Writes <b>mods\\{mod}</b>. Close the game first; then switch the mod on in the launcher.': 'Escribe <b>mods\\{mod}</b>. Cierra el juego antes; después activa el mod en el launcher.',
+  'Writes <b>mods\\{mod}</b>. Close the game first.': 'Escribe <b>mods\\{mod}</b>. Cierra el juego antes.',
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica es una copia de la original (la misma animación; la potencia y el TP de la original o del nivel que elijas) con el efecto en otro color y un nombre tuyo; la original queda como está. Se venden en la tienda de técnicas de Inazuma Fantasy. La vista previa es una aproximación: el resultado real solo se ve en el juego.',
   'Add a font file…': 'Añadir un archivo de fuente…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Fuente «{name}» añadida: ya está en la lista de fuentes de todas las técnicas, keshins y tótems de este mod.',
   'Font of the name': 'Fuente del nombre', '(default)': '(predeterminada)', 'Your own font file…': 'Tu propio archivo de fuente…', 'Choose file…': 'Elegir archivo…', 'no file chosen yet': 'aún sin archivo',
@@ -167,10 +203,10 @@ const ES = {
   'Mod generated, but your own font file is missing: {names} got the default font. Choose the file again in one of them and generate the mod.': 'Mod generado, pero falta tu archivo de fuente: {names} se quedaron con la fuente predeterminada. Vuelve a elegir el archivo en una de ellas y genera el mod.',
   'Mod': 'Mod', '+ New': '+ Nuevo', 'Rename': 'Renombrar',
   'Working on «{mod}» (mods\\{folder}).': 'Trabajando en «{mod}» (mods\\{folder}).',
-  'Name of the new mod, as the launcher will show it (for example «Dark Moves»):': 'Nombre del nuevo mod, como lo mostrará el launcher (por ejemplo «Técnicas Oscuras»):',
-  'Mod «{name}» created: its moves go to mods\\{folder} when you click «Generate the mod». Switch it on in the launcher afterwards.': 'Mod «{name}» creado: sus técnicas irán a mods\\{folder} cuando pulses «Generar el mod». Después actívalo en el launcher.',
-  'New name of «{name}», as the launcher shows it:': 'Nuevo nombre de «{name}», como lo muestra el launcher:',
-  'Renamed (the folder stays mods\\{folder}). Click «Generate the mod» for the launcher to show it.': 'Nombre cambiado (la carpeta sigue siendo mods\\{folder}). Pulsa «Generar el mod» para que el launcher lo muestre.',
+  'Name of the new mod, as the game will show it (for example «Dark Moves»):': 'Nombre del nuevo mod, como lo mostrará el juego (por ejemplo «Técnicas Oscuras»):',
+  'Mod «{name}» created: its moves go to mods\\{folder} when you click «Generate the mod».': 'Mod «{name}» creado: sus técnicas irán a mods\\{folder} cuando pulses «Generar el mod».',
+  'New name of «{name}», as the game shows it:': 'Nuevo nombre de «{name}», como lo muestra el juego:',
+  'Renamed (the folder stays mods\\{folder}). Click «Generate the mod» for the game to show it.': 'Nombre cambiado (la carpeta sigue siendo mods\\{folder}). Pulsa «Generar el mod» para que el juego lo muestre.',
   'The {g} parts': 'Las partes {g}', 'A colour of their own': 'Color propio', '(the {g} parts, and the rest)': '(las partes {g} y el resto)',
   'red / orange': 'rojas / naranjas', 'blue / cyan': 'azules / cian', 'purple': 'moradas', 'blue': 'azules',
   'The move\'s colour': 'El color de la técnica', 'Keep the original': 'Mantener el original', '(this move has parts of {n} colours: below, each can keep the original or take another)': '(esta técnica tiene partes de {n} colores: abajo, cada una puede mantener el original o tener otro)',
@@ -209,10 +245,9 @@ const ES = {
   'Delete «{name}»? If a player has learned it, take it off them in the game first.': '¿Borrar «{name}»? Si algún jugador la ha aprendido, quítasela antes en el juego.',
   'Deleted. Choose another move on the left.': 'Borrada. Elige otra técnica a la izquierda.',
   'None yet.': 'Ninguna todavía.', '{price} tokens · {el} · from {en}': '{price} fichas · {el} · de {en}', 'Folder: {name}': 'Carpeta: {name}',
-  'This folder has no VRFW: check it is the mods folder of the game you start with the mod launcher.': 'Esta carpeta no tiene VRFW: comprueba que es la carpeta mods del juego que abres con el launcher de mods.',
   'Folder connected, but it has no Inazuma Fantasy: the moves are made, but without its shop there is nowhere to buy them.': 'Carpeta conectada, pero no tiene Inazuma Fantasy: las técnicas se crean, pero sin su tienda no hay dónde comprarlas.',
   'Mods folder connected.': 'Carpeta mods conectada.',
-  'Mod generated in mods\\{mod} with {n} move(s). Switch «{name}» on in the launcher; they are sold in Inazuma Fantasy\'s Technique Shop.': 'Mod generado en mods\\{mod} con {n} técnica(s). Activa «{name}» en el launcher; se venden en la tienda de técnicas de Inazuma Fantasy.',
+  'Mod generated in mods\\{mod} with {n} move(s). Open the app with Technique Colours.bat so it is linked to the game; the moves are sold in the Special Moves shop.': 'Mod generado en mods\\{mod} con {n} técnica(s). Abre la app con Technique Colours.bat para que quede enlazado con el juego; las técnicas se venden en la tienda Special Moves.',
   'Could not write: ': 'No se pudo escribir: ',
   'Nothing was written: {file} came out wrong ({err}). Please tell the app\'s author.': 'No se escribió nada: {file} salió con un error ({err}). Avisa al autor de la app, por favor.',
 };
@@ -246,14 +281,14 @@ const baseOf = k => TECHS.find(t => t.k === k);
 function applyLang() {
   document.documentElement.lang = LANG; $('#lang').value = LANG;
   $('#sub').textContent = T('New special moves in other colours, sold in Inazuma Fantasy\'s Technique Shop (needs VRFW)');
-  $('#pick').textContent = T('Choose the game\'s mods folder…');
+  $('#pick').textContent = T('Choose the app\'s mods folder…'); $('#gplbl').textContent = T('Game’s «mods» folder'); $('#gamepathsave').textContent = T('Save the folder'); watchLink();
   $('#search').placeholder = MODE === 'spirits' ? T('Search the keshin or totem…') : T('Search the original move…');
   $('#tabmoves').textContent = T('Moves'); $('#tabspirits').textContent = T('Keshins & totems'); $('#cat').hidden = MODE === 'spirits';
   const c = $('#cat').value; $('#cat').innerHTML = [['', 'All'], ['shoot', 'Shots'], ['dribble', 'Dribbles'], ['block', 'Blocks'], ['catch', 'Saves (goalkeeper)']].map(([v, l]) => `<option value="${v}">${T(l)}</option>`).join(''); $('#cat').value = c;
   if (root) $('#where').textContent = T('Folder: {name}', { name: root.name });
-  $('#pfwarn').hidden = !!root; $('#pfwarn').textContent = T('⚠ Edge and Chrome cannot open folders inside Program Files (or Windows / AppData). Keep this app and the game outside them. If the game is in Steam\'s default library (C:\\Program Files (x86)\\Steam), move it in Steam: Properties → Installed Files → Move install folder.');
+  $('#pfwarn').hidden = !!root; $('#pfwarn').textContent = T('⚠ Edge and Chrome cannot open folders inside Program Files (or Windows / AppData). Keep this app, with its «mods» folder, outside them (for example in C:\\Games). The game can stay where it is: the app links its mods into the game\'s «mods» folder.');
   $('#yours').textContent = MODE === 'spirits' ? T('Your keshins and totems') : T('Your moves'); $('#write').textContent = T('Generate the mod');
-  $('#writehint').innerHTML = T('Writes <b>mods\\{mod}</b>. Close the game first; then switch the mod on in the launcher.', { mod: MOD });
+  $('#writehint').innerHTML = T('Writes <b>mods\\{mod}</b>. Close the game first.', { mod: MOD });
   $('#modlbl').textContent = T('Mod'); $('#modnew').textContent = T('+ New'); $('#modren').textContent = T('Rename');
   $('#about').textContent = T('Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.');
   if (typeof packUi === 'function') packUi();
@@ -278,6 +313,11 @@ function renderList() {
 
 // ---------- TP and power: the game's own scale (VRFW ids workbook: TP -> power at level 1 and at the highest level)
 const TIERS = [[50, [50, 300]], [60, [60, 360]], [70, [70, 440]], [80, [85, 540]], [100, [100, 640]], [110, [120, 720]], [120, [140, 800]]];
+// what Victory Road Deluxe's shop charges for a move of this highest power (linear between its anchors; shortcut: the rounding is a guess, check a price in the game)
+const POWER_PRICE = [[300, 3], [360, 6], [440, 10], [540, 18], [640, 32], [720, 40], [800, 48]];
+function powerPrice(pw) { const a = POWER_PRICE; if (pw <= a[0][0]) return a[0][1]; if (pw >= a.at(-1)[0]) return a.at(-1)[1];
+  const i = a.findIndex(([p]) => p >= pw), [p0, c0] = a[i - 1], [p1, c1] = a[i]; return Math.round(c0 + (c1 - c0) * (pw - p0) / (p1 - p0)); }
+console.assert(powerPrice(300) === 3 && powerPrice(540) === 18 && powerPrice(800) === 48 && powerPrice(400) === 8 && powerPrice(900) === 48, 'powerPrice');
 const strengthToml = t => { const tier = t.tier && TIERS.find(([tp]) => tp === t.tier);
   if (tier) return `tp = ${tier[0]}\npower_min = ${tier[1][0]}\npower_max = ${tier[1][1]}\n`;
   return (t.pw ? `power_min = ${t.pw[0]}\npower_max = ${t.pw[1]}\n` : '') + (t.tp != null ? `tp = ${t.tp}\n` : ''); };   // (values of a test build)
@@ -305,7 +345,7 @@ function open(base, edit, forSpirit) {
   ed.innerHTML = `<h3></h3><p class="hint" id="meta"></p>
     <div class="grid">
       <label>${T('Name in the game')}</label><input id="tname" maxlength="40" style="${field}"><span></span>
-      ${sp ? '' : `<label>${T('Price (tokens)')}</label><input id="tprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span></span>`}
+      ${sp ? '' : `<label>${T('Price (tokens)')}</label><input id="tprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span class="hint" id="tpricehint"></span>`}
       <label>${T('TP and power')}</label><select id="tier" style="width:auto"></select><span></span>
       <label>${T('Font of the name')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="tfont" style="width:auto">${fontOptions()}</select><input type="file" id="tfontin" accept=".ttf,.otf,.woff,.woff2" hidden></span><span></span>
       <label>${T('Element')}</label><select id="tel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : sp && spiritEl(sp) ? T('The keshin\'s ({el})', { el: ELN(spiritEl(sp)) }) : T('The original\'s ({el})', { el: ELN(base.el) })}</option>`).join('')}</select><span></span>
@@ -345,6 +385,10 @@ function open(base, edit, forSpirit) {
   var strength = () => { const v = +$('#tier').value;
     if (sp) { const st = v && !(own && own[0] === v) && SPIRIT_TIERS.find(([tp]) => tp === v); return { tier: null, tp: st ? st[0] : null, pw: st ? st[1] : null }; }
     return { tier: v && !(own && own[0] === v) ? v : null, pw: null, tp: null }; };
+  // Victory Road Deluxe's shop prices a move by its highest power (shops.toml price_by_power, [add.price.power] anchors)
+  const priceHint = () => { if (!$('#tpricehint')) return; const v = +$('#tier').value, t = v && TIERS.find(([tp]) => tp === v), pw = t ? t[1][1] : (base.pw || [])[1];
+    $('#tpricehint').textContent = pw ? T('Minimum in the shop: {x} tokens (a move of power {pw}). Inazuma Fantasy prices moves by their power.', { x: powerPrice(pw), pw }) : ''; };
+  $('#tier').addEventListener('change', priceHint); priceHint();
   const autoName = () => LANG === 'en' ? `${colourName($('#col').value)} ${nameOf(base)}` : `${nameOf(base)} ${colourName($('#col').value)}`;
   let named = !!edit;
   $('#tname').value = edit ? edit.name : autoName();
@@ -692,29 +736,68 @@ $('#modpick').addEventListener('change', async () => {
 const folderFor = name => { let f = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join('').slice(0, 40); if (!/^[A-Za-z]/.test(f)) f = 'Moves' + f; return f; };
 $('#modnew').addEventListener('click', async () => {
   if (!root) return;
-  const name = (prompt(T('Name of the new mod, as the launcher will show it (for example «Dark Moves»):')) || '').trim(); if (!name) return;
+  const name = (prompt(T('Name of the new mod, as the game will show it (for example «Dark Moves»):')) || '').trim(); if (!name) return;
   const taken = async f => { if (allMods.some(m => m.folder.toLowerCase() === f.toLowerCase())) return true; try { await dirAt([f]); return true; } catch (e) { return false; } };
   let folder = folderFor(name), i = 2; while (await taken(folder)) folder = folderFor(name) + i++;
   const m = { folder, state: fixState({ next: 0, techs: [], name }) }; allMods.push(m);
   await useMod(m);
-  status(T('Mod «{name}» created: its moves go to mods\\{folder} when you click «Generate the mod». Switch it on in the launcher afterwards.', { name, folder }), 'ok');
+  status(T('Mod «{name}» created: its moves go to mods\\{folder} when you click «Generate the mod».', { name, folder }), 'ok');
 });
 $('#modren').addEventListener('click', () => {
-  const name = (prompt(T('New name of «{name}», as the launcher shows it:', { name: modName() }), modName()) || '').trim();
+  const name = (prompt(T('New name of «{name}», as the game shows it:', { name: modName() }), modName()) || '').trim();
   if (!name || name === modName()) return;
-  state.name = name; renderModPick(); status(T('Renamed (the folder stays mods\\{folder}). Click «Generate the mod» for the launcher to show it.', { folder: MOD }), 'ok');
+  state.name = name; renderModPick(); status(T('Renamed (the folder stays mods\\{folder}). Click «Generate the mod» for the game to show it.', { folder: MOD }), 'ok');
 });
+// the app's own «mods» folder (next to technique-colours.html): Technique Colours.bat links its mods into the game's (an Inazuma Fantasy
+// update deletes the game's mods folder, VRFW 0.4.0 reads no mods from anywhere else)
 $('#pick').onclick = async () => {
-  try { root = await window.showDirectoryPicker({ id: 'techcolours-mods', mode: 'readwrite' }); } catch (e) { return; }
-  let vrfw = true, fantasy = true;
-  try { await root.getDirectoryHandle('VRFW'); } catch (e) { vrfw = false; }
-  try { await root.getDirectoryHandle('InazumaFantasy'); } catch (e) { fantasy = false; }
+  let h; try { h = await window.showDirectoryPicker({ id: 'techcolours-mods', mode: 'readwrite' }); } catch (e) { return; }
+  const isGame = async () => { for (const n of ['VRFW.vrmod', 'VRFW']) { try { await h.getFileHandle(n); return true; } catch (e) { try { await h.getDirectoryHandle(n); return true; } catch (e2) { /* not this one */ } } } return false; };
+  if (await isGame()) { status(T('That is the game’s «mods» folder. Choose the «mods» folder next to technique-colours.html: the app links its mods into the game.'), 'err'); return; }
+  root = h;
   $('#where').textContent = T('Folder: {name}', { name: root.name }); $('#pfwarn').hidden = true;
-  if (!vrfw) status(T('This folder has no VRFW: check it is the mods folder of the game you start with the mod launcher.'), 'err');
-  else if (!fantasy) status(T('Folder connected, but it has no Inazuma Fantasy: the moves are made, but without its shop there is nowhere to buy them.'), 'err');
-  else status(T('Mods folder connected.'), 'ok');
+  status(T('Mods folder connected.'), 'ok');
   await loadMods(); await loadCrRows(); renderChanges(); $('#write').disabled = false;
+  $('#linkbar').hidden = false;
+  try { $('#gamepathin').value = (await (await (await root.getFileHandle('game-path.txt')).getFile()).text()).trim(); } catch (e) { /* not given yet */ }
+  $('#gamepathsave').onclick = async () => { await writeAt('game-path.txt', new TextEncoder().encode($('#gamepathin').value.trim().replace(/^"|"$/g, ''))); status(T('Saved. The mods are linked in a few seconds.'), 'ok'); };
+  watchLink(); if (!linkTimer) linkTimer = setInterval(watchLink, 5000);
+  await migrateAll();
 };
+// tells link-mods.ps1 the app is open, and shows what it last wrote (mods\game-link.txt, every 3 s while it runs)
+let linkTimer = null;
+async function watchLink() {
+  const box = $('#linkstate'); if (!box || !root) return;
+  try { await writeAt('.app-open', String(Date.now())); } catch (e) { /* only a sign of life */ }
+  let f = null; try { f = await (await root.getFileHandle('game-link.txt')).getFile(); } catch (e) { /* the script never ran */ }
+  if (!f || Date.now() - f.lastModified > 20000) { box.className = 'hint err'; box.textContent = T('The mods are not linked to the game: open the app with «Technique Colours.bat» (while the app is open, it links them).'); return; }
+  const lines = (await f.text()).replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean), out = [];
+  let ok = 0;
+  for (const l of lines) {
+    const [what, mod, ...rest] = l.split(' ');
+    if (what === 'nogame') out.push(T('Paste the game’s «mods» folder below (copy it from the address bar of the File Explorer), so the app can link its mods into it.'));
+    else if (what === 'badgame') out.push(T('That is not the game’s «mods» folder: it must be the «mods» folder next to nie.exe.'));
+    else if (what === 'linked') ok++;
+    else if (what === 'exists') out.push(T('«{mod}» is not linked: the game’s mods folder already has a folder with that name (an older copy). Delete that folder.', { mod }));
+    else if (what === 'error') out.push(T('«{mod}» could not be linked: {err}', { mod, err: rest.join(' ') }));
+  }
+  box.className = 'hint ' + (out.length ? 'err' : 'ok');
+  box.textContent = out.length ? out.join(' ') : T('Linked to the game: {n} mod(s).', { n: ok });
+}
+// the mods made by version 2.x or earlier (VRFW 0.3 layout) are written again in the 0.4.0 layout when the folder is connected
+async function migrateAll() {
+  const was = MOD, todo = allMods.filter(m => m.state.filesRev !== FILES_REV && (m.state.techs.length || (m.state.spirits || []).length || m.state.fonts));
+  if (!todo.length) return;
+  let done = 0, later = 0;
+  for (const m of todo) {
+    await useMod(m);
+    status(T('Updating «{mod}» to the Inazuma Fantasy 0.4.0 layout…', { mod: modName() }));
+    if (!await generate(true)) { if (!$('#status').classList.contains('err')) status(T('Could not update «{mod}» to the 0.4.0 layout.', { mod: modName() }), 'err'); return; }
+    done++; if ((m.state.spirits || []).length && !packIndex) later++;
+  }
+  await useMod(allMods.find(m => m.folder === was) || allMods[0]);
+  status(T('Updated {n} mod(s) to the Inazuma Fantasy 0.4.0 layout.', { n: done }) + (later ? ' ' + T('Their keshins and totems are written when the folder of their files is connected: connect it and click «Generate the mod».') : ''), later ? 'err' : 'ok');
+}
 // the first file that is not valid TOML: { file, err }, or null
 const tomlError = files => {
   for (const [file, text] of Object.entries(files)) { if (!text) continue; try { TOML.parse(text); } catch (e) { return { file, err: String(e.message).split('\n')[0] }; } }
@@ -731,22 +814,70 @@ const TELOP_LIKE = { whs: 'whs10160', whd: 'whd10110', whk: 'whk01550', who: 'wh
 const telopRow = key => hex32(crc32('tc_telop_' + key));
 const TRAIL_LETTER = { mountain: 'a', wind: 'b', fire: 'c', forest: 'd', void: 'e' };
 const evId = (t, fail) => { const n = 50000 + state.block * 500 + ((t.n * 2 + (fail ? 1 : 0)) % 500); return [t.ev.slice(0, 4), String(n)]; };
-$('#write').onclick = async () => {
-  if (!root) return;
-  if (state.spirits && state.spirits.length && !packIndex && !confirm(T('The folder of the keshin and totem files is not connected: your {n} keshin(s)/totem(s) will not be written (the ones written before stay as they were). Generate the mod anyway?', { n: state.spirits.length }))) { packFlash(); return; }
+// ---------- the mod's files: layout v2 of VRFW 0.4.0 (Techniques/, Characters/, Items/ and Framework/GameFiles/ for the game's files)
+const FILES_REV = 4;   // raise when generate() writes something new (every mod is written again once, when the mods folder is connected); 4: armours
+const HD = 'Techniques/Hissatsu';
+const GFD = ['Framework', 'GameFiles'];
+// VRFW 0.4.0 does not read folders whose name begins with _ : the game's chr/_keshin, _waza, _armd are kept without it, and the
+// game_file.toml of each folder says its game path
+const noUnder = p => p.split('/').map(x => x.replace(/^_/, '')).join('/');
+const realGamePath = rel => rel.split('/').map((x, i, a) => a[0] === 'chr' && i === 1 && ['keshin', 'waza', 'armd'].includes(x) ? '_' + x : x).join('/');
+const gameFileToml = path => `type = "VRFW.Game.File"\nschema = 1\n\n[[add]]\ngame_path = "${path}"\n`;
+async function rmTree(parts) { try { await (await dirAt(parts.slice(0, -1))).removeEntry(parts[parts.length - 1], { recursive: true }); } catch (e) { /* not there */ } }
+// moves every file below `from` into `to` (merging, what is there stays), then deletes `from`: the folders of a 0.3 mod
+async function moveTree(from, to) {
+  let d; try { d = await dirAt(from); } catch (e) { return; }
+  const list = []; for await (const [n, h] of d.entries()) list.push([n, h]);
+  for (const [n, h] of list) {
+    if (h.kind === 'directory') { await moveTree([...from, n], [...to, n]); continue; }
+    let there = true; try { await (await dirAt(to)).getFileHandle(n); } catch (e) { there = false; }
+    if (!there) await writeBin([...to, n].join('/'), await (await h.getFile()).arrayBuffer());
+  }
+  await rmTree(from);
+}
+// every folder of Framework/GameFiles that holds files gets its game_file.toml (the game path of those files); folders left with
+// nothing but that file go away
+async function syncGameFiles() {
+  let top; try { top = await dirAt([MOD, ...GFD]); } catch (e) { return; }
+  const walk = async (dir, rel) => {
+    const names = []; for await (const [n, h] of dir.entries()) names.push([n, h]);
+    let sub = 0;
+    for (const [n, h] of names) if (h.kind === 'directory') { if (await walk(h, rel ? `${rel}/${n}` : n)) await dir.removeEntry(n, { recursive: true }); else sub++; }
+    const real = names.filter(([n, h]) => h.kind === 'file' && n !== 'game_file.toml').length, has = names.some(([n, h]) => h.kind === 'file' && n === 'game_file.toml');
+    if (rel && real) {
+      const want = gameFileToml(realGamePath(rel));
+      let same = false; if (has) { try { same = (await (await (await dir.getFileHandle('game_file.toml')).getFile()).text()) === want; } catch (e) { /* write it */ } }
+      if (!same) { const w = await (await dir.getFileHandle('game_file.toml', { create: true })).createWritable(); await w.write(want); await w.close(); }
+    } else if (has) await dir.removeEntry('game_file.toml');
+    return !!rel && !real && !sub;
+  };
+  await walk(top, '');
+}
+// a mod made by version 2.x or earlier (VRFW 0.3): its game files move into Framework/GameFiles
+async function migrateLayout() {
+  await moveTree([MOD, 'assets'], [MOD, ...GFD]);
+  for (const d of ['keshin', 'waza', 'armd']) await moveTree([MOD, ...GFD, 'chr', '_' + d], [MOD, ...GFD, 'chr', d]);
+}
+// writes the mod: returns true when it went through
+async function generate(auto) {
+  if (!root) return false;
+  if (!auto && state.spirits && state.spirits.length && !packIndex && !confirm(T('The folder of the keshin and totem files is not connected: your {n} keshin(s)/totem(s) will not be written (the ones written before stay as they were). Generate the mod anyway?', { n: state.spirits.length }))) { packFlash(); return false; }
+  const wasRev = state.filesRev;
   try {
+    state.filesRev = FILES_REV;
+    await migrateLayout();
     const desc = 'Special moves recoloured with the Technique Colours app, sold in the Technique Shop.';
     const date = new Date().toISOString().slice(0, 10), num = x => (+x).toFixed(3);
     const head = {};   // the mod's own files: written with the others, once they are all checked
-    head['mod.toml'] = (`id = "${MOD}"\nname = ${tstr(modName())}\nversion = "1.0.${state.next}"\nauthor = "local"\ndescription = ${tstr(desc)}\npriority = 0\ntype = "content"\ntags = []\nupdated = "${date}"\nprefix = "${MOD}"\nfolder = "${MOD}"\nrequires = ["VRFW>=0.3.0"]\noptional = ["InazumaFantasy", "CharacterReforged"]\nconflicts = []\n# starts switched OFF: turned on in the Mods screen\ndefault_enabled = false\n${TAG}${JSON.stringify(state)}\n`);
-    head['text/keys.toml'] = (`schema = "VRFW.text_key/1"\ndefault_lang = "en"\n` + LANGS.map(l => `\n[${l}.new]\nmod_name = ${tstr(modName())}\nmod_description = ${tstr(desc)}\n`).join(''));
-    head['changelog.toml'] = (`schema = "VRFW.changelog/1"\n\n[[release]]\nicon = "general"\nnotes = [\n    "Recoloured moves: ${state.techs.length}",\n    "Recoloured keshins and totems: ${state.spirits.length}",\n]\n`);
-    let anims = `schema = "VRFW.anim/2"\nowner = "match"\n# each move's own cut-in(s): a copy of the original's\n`;
-    let fx = `schema = "VRFW.effect/1"\n# each move's effect object: a recoloured copy, loaded by its own cut-in(s)\n`;
-    let tech = `schema = "VRFW.technique/3"\n# copies of the game's moves with their effect recoloured (power, TP and element: the original's unless written here)\n`;
-    let shop = `schema = "VRFW.shop/2"\n\n[[edit]]\ntarget = "InazumaFantasy.technique_shop"\n`;
+    // the state line is a TOML comment: the launcher skips it, and mod.toml is never deleted
+    head['mod.toml'] = `id = "${MOD}"\nname = ${tstr(modName())}\nversion = "1.0.${state.next}"\nvrfw = "0.4.0"\nauthor = "local"\ndescription = ${tstr(desc)}\npriority = 0\ntags = ["Gameplay"]\nupdated = "${date}"\nprefix = "${MOD}"\nconflicts = []\n# starts switched OFF: turned on in the Mods screen\ndefault_enabled = false\n${TAG}${JSON.stringify(state)}\n\n[dependencies]\nVRFW = ">=0.4.0"\n\n[dependencies.VictoryRoadDeluxe]\noptional = true\n`;
+    head['changelog.toml'] = `type = "VRFW.Changelog"\nschema = 1\n\n[edit]\nicon = "general"\nnotes.en = [\n    "Recoloured moves: ${state.techs.length}",\n    "Recoloured keshins and totems: ${state.spirits.length}",\n]\n`;
+    let anims = `type = "VRFW.Animation"\nschema = 2\nowner = "match"\n# each move's own cut-in(s): a copy of the original's\n`;
+    let fx = `type = "VRFW.Effect"\nschema = 1\n# each move's effect object: a recoloured copy, loaded by its own cut-in(s)\n`;
+    let tech = `type = "VRFW.Hissatsu"\nschema = 3\n# copies of the game's moves with their effect recoloured (power, TP and element: the original's unless written here)\n`;
+    let shop = `type = "VRFW.Shop"\nif_mod = "VictoryRoadDeluxe"\nread_order = "4VictoryRoadDeluxe"\nschema = 2\n# the moves, sold in Victory Road Deluxe's Special Moves shop (Inazuma Fantasy's Technique Shop)\n\n[[edit]]\nid = "VictoryRoadDeluxe.technique_shop"\n`;
     let moveEnv = '';   // the keshins' and totems' own moves: their cut-ins' tag words
-    let chars = `schema = "VRFW.character/2"\ndefault_lang = "en"\n# each recoloured 3D figure's model row: the game finds a figure by its name in its model table (chara_model)\n`, nChars = 0;
+    let chars = `type = "VRFW.Character"\nschema = 2\nlanguage = "en"\n# each recoloured 3D figure's model row: the game finds a figure by its name in its model table (chara_model)\n`, nChars = 0;
     for (const t of state.techs) {
       t.obj = (baseOf(t.k) || t).obj;   // copies made before a move's effect object was corrected in the data (Fire Blizzard …)
       const name = techName(t), evs = [[t.ev, false], ...(t.fail ? [[t.fail, true]] : [])].map(([from, fail]) => { const [pre, id] = evId(t, fail); return { from, fail, id: `${pre}_${id}`, stem: `${pre}${id}0`, name: name + (fail ? '_fail' : '') }; });
@@ -764,13 +895,13 @@ $('#write').onclick = async () => {
       const tg = TEX_GROUPS[t.k] || [], gm = groupsOf(t), kept = tg.filter((g, i) => gm[i].mode === 'orig');
       const texSel = kept.length ? `[${tg.filter((g, i) => gm[i].mode !== 'orig').flatMap(g => g[3]).map(x => `"${t.obj}_${x}"`).join(', ')}]` : '"all"';
       const mainKept = tg.length && gm[0].mode === 'orig';   // the main group kept: materials, vertex colours and particles (mostly its colour) stay too
-      fx += `\n# ${t.name} (from ${t.en}, ${t.k})\n[[recolor]]\nobject = "${t.obj}"\ncopy = "${stem}"\ntextures = ${texSel}\nmaterials = "${mainKept ? 'none' : 'all'}"\n${mainKept ? '' : 'vertex_colors = "all"\nparticles = true\n'}${colour}`;
+      fx += `\n# ${t.name} (from ${t.en}, ${t.k})\n[[VRFW.EffectRecolor]]\nobject = "${t.obj}"\ncopy = "${stem}"\ntextures = ${texSel}\nmaterials = "${mainKept ? 'none' : 'all'}"\n${mainKept ? '' : 'vertex_colors = "all"\nparticles = true\n'}${colour}`;
       tg.forEach((g, i) => { const own = gm[i]; if (own.mode !== 'own' || !own.color) return;
         const [h] = hexToHsv(own.color), ca = colourAmount(own.color), dv = darkness(own.color);
-        for (const x of g[3]) fx += `  [recolor.per_texture."${t.obj}_${x}"]\n  hue = ${h.toFixed(1)}\n  saturation = ${num(t.sat * ca)}\n  value = ${num(t.val * dv)}\n`; });
+        for (const x of g[3]) fx += `  [VRFW.EffectRecolor.per_texture."${t.obj}_${x}"]\n  hue = ${h.toFixed(1)}\n  saturation = ${num(t.sat * ca)}\n  value = ${num(t.val * dv)}\n`; });
       // the cut-ins' other effect objects (ev60100901, ev60004100_wingfire …): copies named after the move's own stem
       const extra = (xtr.on === false ? [] : base.x || []).map((o, i) => ({ o, copy: `${pre}${String(50000 + state.block * 500 + ((t.n * 4 + i) % 500))}${o.slice(9)}` }));   // the same length and ending
-      for (const x of extra) fx += `\n[[recolor]]\nobject = "${x.o}"\ncopy = "${x.copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\n${extraColour}`;
+      for (const x of extra) fx += `\n[[VRFW.EffectRecolor]]\nobject = "${x.o}"\ncopy = "${x.copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\n${extraColour}`;
       // the 3D props of the cut-ins (dragons, penguins, giants …: chr/_waza models): copies of the same length
       const props = (model.on === false || !PROPS_ON ? [] : base.pr || []).map(([p, seats], i) => {
         const n = 30000 + state.block * 500 + ((t.n * 4 + i) % 500);   // 3xxxx-4xxxx: apart from the cut-ins' own ids (5xxxx-6xxxx) and the game's
@@ -778,24 +909,24 @@ $('#write').onclick = async () => {
       });
       // (a prop is named by its objbin path under common/: VRFW does not find it by its stem)
       // (its textures and materials: the outline colour of some figures, as Majin Merge's, is in their materials; vertex colours stay)
-      for (const x of props) fx += `\n[[recolor]]\nobject = "chr/_waza/${x.p}/${x.p}.objbin"\ncopy = "${x.copy}"\ntextures = "all"\nmaterials = "all"\n${modelColour}`;
+      for (const x of props) fx += `\n[[VRFW.EffectRecolor]]\nobject = "chr/_waza/${x.p}/${x.p}.objbin"\ncopy = "${x.copy}"\ntextures = "all"\nmaterials = "all"\n${modelColour}`;
       // and its row in the model table: the original's, with the copy's skeleton (objbin)
-      for (const x of props) { nChars++; chars += `\n[[character]]\nname = "model_${x.copy}"    # ${t.name}: ${x.p}\nbased_on = "${x.p}"\nbattle = false\n  [character.base]\n  id = ${hex32(crc32(x.copy))}\n  name = "${x.copy}"\n  [character.new_model]\n  id = ${hex32(crc32(x.copy + '_model'))}\n  from = "${x.p}"\n  [character.new_model.cells]\n  skeleton_path = "_waza/${x.copy}/${x.copy}.objbin"\n`; }
+      for (const x of props) { nChars++; chars += `\n[[add]]\nid = "model_${x.copy}"    # ${t.name}: ${x.p}\nbase = "${x.p}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(x.copy))}\nname = "${x.copy}"\nname_text = ${hex32(crc32('name_' + x.copy))}\n[add.new_model]\nid = ${hex32(crc32('mdl_' + x.copy))}\nfrom = ${hex32(crc32('mdl_' + x.p))}    # crc32("mdl_${x.p}")\n[add.new_model.cells]\nskeleton_path = "_waza/${x.copy}/${x.copy}.objbin"\n`; }
       for (const e of evs) {
-        anims += `\n[[event]]\nname = "${e.name}"\nfrom = "${e.from}"\nid = "${e.id}"\n${msp && !mfixed ? `assigned = ["${mcode}"]    # ${msp.s.name}\n` : ''}`;
-        if (msp && mfixed) fx += `\n[[event_command]]\nevent = "${e.id}"    # ${msp.s.name} in the cut-in\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${mM}_s00_p<VARIATION>", "${mM}"]\nset = ["${mM}_s00_p<VARIATION>", "${mcode}"]\n`;
-        if (msp && !mfixed) moveEnv += `\n[[event_env]]\nevent = "${e.id}"    # ${msp.s.name}\ntag_words = { set = { ${mcode} = "${mcode}" } }\n${SPIRIT_SND.has(e.from) ? `snd_tag_words = { set = { ${mcode} = "${mM}" } }\n` : ''}`;
+        anims += `\n[[add]]\nid = "${e.name}"\nbase = "${e.from}"\ngame_id = "${e.id}"\n${msp && !mfixed ? `assigned = ["${mcode}"]    # ${msp.s.name}\n` : ''}`;
+        if (msp && mfixed) fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"    # ${msp.s.name} in the cut-in\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${mM}_s00_p<VARIATION>", "${mM}"]\nset = ["${mM}_s00_p<VARIATION>", "${mcode}"]\n`;
+        if (msp && !mfixed) moveEnv += `\n[[VRFW.HissatsuEventEnv]]\nevent = "${e.id}"    # ${msp.s.name}\ntag_words = { set = { ${mcode} = "${mcode}" } }\n${SPIRIT_SND.has(e.from) ? `snd_tag_words = { set = { ${mcode} = "${mM}" } }\n` : ''}`;
         // (ol = "evt": a cut-in that loads its effect in its evt list, not its eff list: Cross Fire of wind)
-        fx += `\n[[event_command]]\nevent = "${e.id}"\n${(baseOf(t.k) || {}).ol ? `list = "${baseOf(t.k).ol}"\n` : ''}command = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${t.obj}"]\nset = ["${t.obj}", "common/effect/event/${pre}/${stem}/${stem}.objbin"]\n`;
+        fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"\n${(baseOf(t.k) || {}).ol ? `list = "${baseOf(t.k).ol}"\n` : ''}command = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${t.obj}"]\nset = ["${t.obj}", "common/effect/event/${pre}/${stem}/${stem}.objbin"]\n`;
         for (const x of extra) for (const a of [x.o, ...(/^ev\d{8}$/.test(x.o) ? [1, 2, 3, 4, 5, 6].map(k => `${x.o}_${k}`) : [])])
-          fx += `\n[[event_command]]\nevent = "${e.id}"\ncommand = "CMD_799A1EBA"\nargs = ["${a}"]\nset = ["${a}", "common/effect/event/${pre}/${x.copy}/${x.copy}.objbin"]\n`;
+          fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"\ncommand = "CMD_799A1EBA"\nargs = ["${a}"]\nset = ["${a}", "common/effect/event/${pre}/${x.copy}/${x.copy}.objbin"]\n`;
         // the props are loaded in the cut-in's evt list (its eff list has only the effect objects)
         for (const x of props) for (const [ev, seat] of x.seats) if (ev === e.from) {
           const actor = `${x.p}_s${seat}_p<VARIATION>`;
-          fx += `\n[[event_command]]\nevent = "${e.id}"\nlist = "evt"\ncommand = "CMD_799A1EBA"\nargs = ["${actor}", "${x.p}"]\nset = ["${actor}", "${x.copy}"]\n`;
+          fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"\nlist = "evt"\ncommand = "CMD_799A1EBA"\nargs = ["${actor}", "${x.p}"]\nset = ["${actor}", "${x.copy}"]\n`;
         }
         // the copied cut-in loads the original's name banner: its own instead (the telop of the move's key)
-        if (t.key) fx += `\n[[event_command]]\nevent = "${e.id}"\nlist = "evt"\ncommand = "CMD_D23AD08F"                 # TELOP_OBJ_LOAD\nset = ["soccer10_01_${t.key}"]\n`;
+        if (t.key) fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"\nlist = "evt"\ncommand = "CMD_D23AD08F"                 # TELOP_OBJ_LOAD\nset = ["soccer10_01_${t.key}"]\n`;
       }
       // its shot trail: the game's trail of the move's element (pooled effect ega0075<letter>, chosen by the CB_ShootBallAura row)
       // recoloured into a copy, and a [[shot_aura]] rule that gives it to this move only (by its key)
@@ -803,9 +934,9 @@ $('#write').onclick = async () => {
       if (t.key && base.cat === 'shoot' && trl.on !== false) {
         const letter = TRAIL_LETTER[moveEl(t)] || 'e', like = `ega0075${letter}`;
         const copy = `egz${String(state.block * 250 + t.n % 250).padStart(4, '0')}${letter}`;   // the same length (8)
-        fx += `\n# ${t.name}: its shot trail (the game's ${like}), recoloured\n[[recolor]]\nobject = "${like}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\n${colourOf(trl.own && trl.color ? trl.color : t.color)}`;
-        fx += `\n[[effect]]\nname = "${name}_trail"\nfrom = "${like}"\nobject = "${copy}"\n`;
-        fx += `\n[[shot_aura]]\nname = "${name}_trail"\nwhen = { techniques = ["${t.key}"] }\naura = "${name}_trail"\nlike = "${like}"\n`;
+        fx += `\n# ${t.name}: its shot trail (the game's ${like}), recoloured\n[[VRFW.EffectRecolor]]\nobject = "${like}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\n${colourOf(trl.own && trl.color ? trl.color : t.color)}`;
+        fx += `\n[[add]]\nid = "${name}_trail"\nbase = "${like}"\nobject = "${copy}"\n`;
+        fx += `\n[[VRFW.EffectShotAura]]\nid = "${name}_trail"\nwhen = { techniques = ["${t.key}"] }\naura = "${name}_trail"\nlike = "${like}"\n`;
         // a keshin's / totem's move: VRFW writes the ball's trigger rows once, when the match loads, keeping a rule's aura only
         // if its move is one the match's players can use. A keshin on CharacterReforged's plates is listed there by its aura
         // command (log: «… 9 plates» but «0 plates» aura rows), and its move joins the players' moves only once it is lent
@@ -814,14 +945,18 @@ $('#write').onclick = async () => {
         // commands, gets the row kept from the load; it never fires itself (those commands are not shots).
         if (msp) {
           const keys = [`${msp.o.key.slice(0, 3)}_${state.uid}_${mcode}`].concat(msp.o.armed && armourOn(msp.s) ? [`was_${state.uid}_${mcode}`] : []);
-          fx += `\n[[shot_aura]]\nname = "${name}_trail_row"    # keeps the row of ${name}_trail (${msp.s.name}'s move)\nwhen = { techniques = [${keys.map(k => `"${k}"`).join(', ')}] }\naura = "${name}_trail"\nlike = "${like}"\n`;
+          fx += `\n[[VRFW.EffectShotAura]]\nid = "${name}_trail_row"    # keeps the row of ${name}_trail (${msp.s.name}'s move)\nwhen = { techniques = [${keys.map(k => `"${k}"`).join(', ')}] }\naura = "${name}_trail"\nlike = "${like}"\n`;
         }
       }
-      tech += `\n[[technique]]\nname = "${name}"\n${t.key ? `key = "${t.key}"\ncells = { telopInfoId = ${telopRow(t.key)} }\n` : ''}base = "${t.k}"\nmanual = true\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}description_text = "base"\n` + LANGS.map(l => `  [technique.text.${l}]\n  name = ${tstr(t.name)}\n`).join('');
+      tech += `\n[[add]]\nid = "${name}"\n${t.key ? `key = "${t.key}"\ncells = { telopInfoId = ${telopRow(t.key)} }\n` : ''}base = "${t.k}"\nmanual = ${msp ? 'false' : 'true'}\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(t.name)}\n`).join('');
       if (!msp) shop += `\n  [[edit.entry]]\n  technique = "${MOD}.${name}"    # ${t.name}\n  price = ${t.price}\n  currency = "tk_bb000001"\n`;
     }
     tech += moveEnv;
-    const files = { 'content/anims/technique_colours.toml': anims, 'content/effects/technique_colours.toml': fx, 'content/techniques/technique_colours.toml': tech, 'addons/InazumaFantasy/content/shops/technique_colours.toml': state.techs.some(t => !t.spirit) ? shop : '', 'content/characters/technique_colours_models.toml': nChars ? chars : '', 'addons/InazumaStrikers/content/effects/technique_colours_shots.toml': '', 'addons/InazumaStrikers/content/techniques/technique_colours_shots.toml': '' };
+    const files = {
+      [`${HD}/technique_colours.toml`]: tech, [`${HD}/technique_colours.animations.toml`]: anims, [`${HD}/technique_colours.effects.toml`]: fx,
+      'Items/Shop/technique_colours_shop.toml': state.techs.some(t => !t.spirit) ? shop : '',
+      'Characters/technique_colours_models.toml': nChars ? chars : '',
+    };
     // the name banners: one picture per move (in every language), for the moves that have a key
     const withKey = state.techs.filter(t => t.key);
     // (VRFW takes the telop's format from the `from` move's own: a few moves have none in the game, as Meteor Blade A, whose
@@ -831,7 +966,7 @@ $('#write').onclick = async () => {
     const totemMoves = new Set(SPIRITS.filter(o => o.kind === 'totem').map(o => o.lk));
     const telopFrom = k => TELOP_NONE.has(k) || totemMoves.has(k) ? TELOP_LIKE[k.slice(0, 3)] || 'whs10160' : k;
     const pics = {}; for (const t of withKey) pics[t.key] = await telopPic(t.name, moveEl(t), t.font);
-    files['content/telops/any/telops.toml'] = withKey.length ? `schema = "VRFW.telop_list/2"\n` + withKey.map(t => `\n[[telop]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\ninfo = ${telopRow(t.key)}\nmargins = [${pics[t.key].margins.join(', ')}]\n`).join('') : '';
+    files[`${HD}/Telops/telops.toml`] = withKey.length ? `type = "VRFW.Telop"\nschema = 2\n` + withKey.map(t => `\n[[add]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\nimage.any = "${t.key}.png"\ninfo = ${telopRow(t.key)}\nmargins = [${pics[t.key].margins.join(', ')}]\n`).join('') : '';
     // the keshins and totems: their files are made from the user's folder of the game's files
     let sp = null;
     if (state.spirits.length) {
@@ -842,7 +977,7 @@ $('#write').onclick = async () => {
     const spFiles = sp ? sp.files : keepSpirits ? {} : Object.fromEntries(SPIRIT_FILES.map(f => [f, '']));
     // every file is checked before anything is written: one wrong line and VRFW refuses the whole file
     const bad = tomlError({ ...head, ...files, ...spFiles });
-    if (bad) { console.error(bad); status(T('Nothing was written: {file} came out wrong ({err}). Please tell the app\'s author.', bad), 'err'); return; }
+    if (bad) { console.error(bad); state.filesRev = wasRev; status(T('Nothing was written: {file} came out wrong ({err}). Please tell the app\'s author.', bad), 'err'); return false; }
     for (const [p, text] of Object.entries(head)) await writeAt(`${MOD}/${p}`, text);
     // the user's font files: the ones still in use are kept (and written again), the others go
     const usedFonts = new Set([...state.techs, ...(state.spirits || [])].map(x => x.font).filter(isOwnFont));
@@ -851,8 +986,8 @@ $('#write').onclick = async () => {
     state.fonts = (state.fonts || []).filter(f => usedFonts.has(f.id));
     try { await (await dirAt([MOD, 'app_data'])).removeEntry('custom_font'); } catch (e) { /* 1.x's file, gone already */ }
     const noFont = [...withKey, ...(state.spirits || [])].filter(t => !fontOk(t.font));
-    for (const t of withKey) await writeAt(`${MOD}/content/telops/any/${t.key}.png`, pics[t.key].blob);
-    try { const d = await dirAt([MOD, 'content', 'telops', 'any']), keep = new Set(withKey.map(t => t.key + '.png')), old = []; for await (const [n] of d.entries()) if (n.endsWith('.png') && !keep.has(n)) old.push(n); for (const n of old) await d.removeEntry(n); } catch (e) { /* none */ }
+    for (const t of withKey) await writeAt(`${MOD}/${HD}/Telops/${t.key}.png`, pics[t.key].blob);
+    try { const d = await dirAt([MOD, ...HD.split('/'), 'Telops']), keep = new Set(withKey.map(t => t.key + '.png')), old = []; for await (const [n] of d.entries()) if (n.endsWith('.png') && !keep.has(n)) old.push(n); for (const n of old) await d.removeEntry(n); } catch (e) { /* none */ }
     for (const [p, text] of Object.entries(files)) {
       if (text && state.techs.length) await writeAt(`${MOD}/${p}`, text);
       else { try { const parts = p.split('/'); await (await dirAt([MOD, ...parts.slice(0, -1)])).removeEntry(parts.at(-1)); } catch (e) { /* not there */ } }
@@ -861,14 +996,20 @@ $('#write').onclick = async () => {
       if (text) await writeAt(`${MOD}/${p}`, text);
       else { try { const parts = p.split('/'); await (await dirAt([MOD, ...parts.slice(0, -1)])).removeEntry(parts.at(-1)); } catch (e) { /* not there */ } }
     }
-    if (sp) for (const [p, bytes] of Object.entries(sp.bins)) await writeBin(`${MOD}/${p}`, bytes);
+    if (sp) for (const [p, bytes] of Object.entries(sp.bins)) await writeBin(`${MOD}/${GFD.join('/')}/${noUnder(p.replace(/^assets\//, ''))}`, bytes);
     if (!keepSpirits) await spiritCleanup(sp ? sp.codes : new Set(), sp ? sp.telops : new Set(), sp ? new Set(Object.keys(sp.bins)) : null);
+    await syncGameFiles();
+    // what version 2.x wrote and VRFW 0.4.0 does not read any more (the files above replace it)
+    for (const d of ['content', 'addons', 'text']) await rmTree([MOD, d]);
+    if (auto) return true;
     if (keepSpirits) status(T('Moves written. The keshins and totems were left as they were: to write them, connect the folder of their files first (on the left).'), 'err');
-    else if (state.spirits.length) status(T('Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Switch «{name}» on in the launcher; the keshins and totems are sold in Inazuma Fantasy\'s Training Shop.', { mod: MOD, n: state.techs.length, s: state.spirits.length, name: modName() }), 'ok');
-    else status(T('Mod generated in mods\\{mod} with {n} move(s). Switch «{name}» on in the launcher; they are sold in Inazuma Fantasy\'s Technique Shop.', { mod: MOD, n: state.techs.length, name: modName() }), 'ok');
+    else if (state.spirits.length) status(T('Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Open the app with Technique Colours.bat so it is linked to the game; the keshins and totems are sold in the Training Shop.', { mod: MOD, n: state.techs.length, s: state.spirits.length, name: modName() }), 'ok');
+    else status(T('Mod generated in mods\\{mod} with {n} move(s). Open the app with Technique Colours.bat so it is linked to the game; the moves are sold in the Special Moves shop.', { mod: MOD, n: state.techs.length, name: modName() }), 'ok');
     if (noFont.length) status(T('Mod generated, but your own font file is missing: {names} got the default font. Choose the file again in one of them and generate the mod.', { names: noFont.map(t => '«' + t.name + '»').join(', ') }), 'err');
-  } catch (e) { console.error(e); status(T('Could not write: ') + e.message, 'err'); }
-};
+    return true;
+  } catch (e) { console.error(e); state.filesRev = wasRev; status(T('Could not write: ') + e.message, 'err'); return false; }
+}
+$('#write').onclick = () => generate(false);
 $('#search').addEventListener('input', renderList); $('#cat').addEventListener('change', renderList);
 const setMode = m => { MODE = m; $('#tabmoves').classList.toggle('on', m === 'moves'); $('#tabspirits').classList.toggle('on', m === 'spirits'); $('#search').value = ''; applyLang(); };
 $('#tabmoves').onclick = () => setMode('moves'); $('#tabspirits').onclick = () => setMode('spirits');

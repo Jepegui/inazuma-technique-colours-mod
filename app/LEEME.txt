@@ -1,34 +1,39 @@
-TECHNIQUE COLOURS 2.0 - técnicas recoloreadas para Inazuma Fantasy
+TECHNIQUE COLOURS 2.1 - técnicas recoloreadas para Inazuma Fantasy
 
   1. Descomprime todo primero (la aplicación no funciona desde dentro de un zip),
      PERO NO dentro de la carpeta mods del juego (la aplicación no es un mod)
      ni dentro de Program Files (mira abajo).
-  2. Abre "Technique Colours.bat" (Microsoft Edge) o technique-colours.html
-     en Edge o Chrome.
-  3. Elige la carpeta mods del juego (el que abres con el launcher de mods, con
-     VRFW e InazumaFantasy dentro).
+  2. Abre "Technique Colours.bat" (Microsoft Edge). Crea la carpeta "mods" a su
+     lado y, mientras la aplicación está abierta, enlaza los mods que hagas con
+     la carpeta mods del juego (una actualización de Fantasy borra la carpeta
+     mods del juego; los tuyos se quedan aquí). Ábrela con el .bat, no solo el .html.
+  3. En la app, pulsa "Elegir la carpeta «mods» de la app" y elige la carpeta
+     "mods" JUNTO a la app (no la del juego). Luego pega en la casilla que
+     aparece la carpeta "mods" del juego (la que está junto a nie.exe) y pulsa
+     "Guardar la carpeta". Los mods hechos con una versión antigua pasan al
+     formato de Inazuma Fantasy 0.4.0 al elegir la carpeta (cópialos antes a la
+     carpeta mods de la app).
   4. Busca la técnica original, elige el color, el nombre, el precio y el TP /
      potencia y pulsa "Crear técnica". Para ver los colores en el vídeo de la
      técnica, descárgalo de https://zukan.inazuma.jp/en/skill/ y cárgalo en la app.
   5. Con el juego cerrado, pulsa "Generar el mod" y activa "Technique Colours"
      en el launcher. Tus técnicas están en la tienda de técnicas de Inazuma Fantasy.
   6. Keshins y tótems: pulsa "Elegir la carpeta de los archivos de keshins y
-     tótems" (debajo de la carpeta mods) y elige la carpeta "pack" que viene
+     tótems" y elige la carpeta "pack" que viene
      en el zip (los archivos del juego de cada keshin y tótem). Después, en la
      pestaña "Keshins & totems", elige una, los colores, el nombre y el precio
      y pulsa "Crear". "Personalizar la técnica" da a su técnica colores, nombre
-     y PT / potencia propios. Se venden en la Training Shop. La armadura del
-     Armed necesita Character Reforged.
+     y PT / potencia propios. Se venden en la Training Shop. La armadura
+     del Armed tiene colores propios (necesita Victory Road Deluxe; el contorno queda con el color del juego).
 
-  - La aplicación solo escribe dentro de mods\TechniqueColours (y de los mods
-    que crees con "+ Nuevo"). Nada sale de tu ordenador.
+  - La aplicación solo escribe dentro de su carpeta mods (mods\TechniqueColours
+    y los mods que crees con "+ Nuevo"). Nada sale de tu ordenador.
+  - Necesita Inazuma Fantasy 0.4.0 (VRFW 0.4.0) y Victory Road Deluxe (las tiendas).
   - Antes de borrar una técnica en la aplicación, quítasela a los jugadores que la aprendieron.
   - No uses el juego en línea ni cross-save con mods.
   - Program Files: Edge y Chrome no abren carpetas dentro de Program Files,
-    Program Files (x86), Windows o AppData. Mantén la aplicación Y el juego
-    fuera de ellas. Si el juego está en la biblioteca predeterminada de Steam,
-    muévelo en Steam: clic derecho en el juego > Propiedades > Archivos
-    instalados > Mover carpeta de instalación.
+    Program Files (x86), Windows o AppData. Mantén la aplicación (con su carpeta
+    mods) fuera de ellas, por ejemplo en C:\Games. El juego puede quedarse donde está.
 
 Los nombres de las animaciones usan la fuente Rum Raisin por defecto, otra de seis a elegir, o un archivo de fuente tuyo.
 Las fuentes de la app y sus licencias (SIL OFL 1.1 / Apache 2.0): ver FONTS.txt.

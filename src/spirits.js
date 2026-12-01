@@ -45,8 +45,9 @@ Object.assign(PT, {
   'As in the game': 'Como no jogo', 'My colour': 'A minha cor',
   'Summon effect': 'Efeito da invocação', 'The new element\'s colour (when it changes)': 'A cor do elemento novo (se mudar)',
   'Its summon keeps its own animation; only the effect around it changes colour.': 'A invocação mantém a animação dela; só o efeito à volta muda de cor.',
-  'Any player who has the keshin can wear it (with Character Reforged).': 'Qualquer jogador que tenha a keshin a pode vestir (com o Character Reforged).',
-  'The armour needs Character Reforged in the mods folder.': 'A armadura precisa do Character Reforged na pasta mods.',
+  'Any player who has the keshin can wear it (with Victory Road Deluxe).': 'Qualquer jogador que tenha a keshin a pode vestir (com o Victory Road Deluxe).',
+  'Minimum 30: the least Inazuma Fantasy charges for a keshin or totem in the shop.': 'Mínimo 30: é o mínimo que o Inazuma Fantasy cobra por uma keshin ou totem na loja.',
+  'Armours are not available yet with Inazuma Fantasy 0.4.0 (Character Reforged is now inside Victory Road Deluxe).': 'As armaduras ainda não estão disponíveis com o Inazuma Fantasy 0.4.0 (o Character Reforged passou a estar dentro do Victory Road Deluxe).',
   'Create': 'Criar', 'New {kind}: {name}': '{kind} nova: {name}',
   '{kind} · copy of {name} ({code})': '{kind} · cópia de {name} ({code})',
   '{price} tokens · copy of {en}': '{price} fichas · cópia de {en}',
@@ -55,7 +56,7 @@ Object.assign(PT, {
   'Delete «{name}»? Take it off your players in the game first.': 'Apagar «{name}»? Tira-a primeiro aos jogadores no jogo.',
   'Making the copies of the keshins and totems ({i}/{n})…': 'A fazer as cópias das keshins e totens ({i}/{n})…',
   'Moves written. The keshins and totems were left as they were: to write them, connect the folder of their files first (on the left).': 'Técnicas escritas. As keshins e totens ficaram como estavam: para as escrever, escolhe primeiro a pasta dos ficheiros (em «Keshins e totens»).',
-  'Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Switch «{name}» on in the launcher; the keshins and totems are sold in Inazuma Fantasy\'s Training Shop.': 'Mod gerado em mods\\{mod}: {n} técnica(s), {s} keshin(s)/totem(s). Liga «{name}» no launcher; as keshins e totens estão à venda na Training Shop do Inazuma Fantasy.',
+  'Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Open the app with Technique Colours.bat so it is linked to the game; the keshins and totems are sold in the Training Shop.': 'Mod gerado em mods\\{mod}: {n} técnica(s), {s} keshin(s)/totem(s). Abre a app com o Technique Colours.bat para ficar ligado ao jogo; as keshins e totens estão à venda na Training Shop.',
 });
 Object.assign(ES, {
   'Connect the folder of the keshin and totem files first (on the left, under the mods folder).': 'Conecta primero la carpeta de los archivos de las keshins y tótems (a la izquierda, debajo de la carpeta mods).',
@@ -90,8 +91,9 @@ Object.assign(ES, {
   'As in the game': 'Como en el juego', 'My colour': 'Mi color',
   'Summon effect': 'Efecto de la invocación', 'The new element\'s colour (when it changes)': 'El color del elemento nuevo (si cambia)',
   'Its summon keeps its own animation; only the effect around it changes colour.': 'La invocación mantiene su animación; solo cambia de color el efecto que la rodea.',
-  'Any player who has the keshin can wear it (with Character Reforged).': 'Cualquier jugador que tenga el keshin puede llevarla (con Character Reforged).',
-  'The armour needs Character Reforged in the mods folder.': 'La armadura necesita Character Reforged en la carpeta mods.',
+  'Any player who has the keshin can wear it (with Victory Road Deluxe).': 'Cualquier jugador que tenga el keshin puede llevarla (con Victory Road Deluxe).',
+  'Minimum 30: the least Inazuma Fantasy charges for a keshin or totem in the shop.': 'Mínimo 30: es lo mínimo que Inazuma Fantasy cobra por un keshin o tótem en la tienda.',
+  'Armours are not available yet with Inazuma Fantasy 0.4.0 (Character Reforged is now inside Victory Road Deluxe).': 'Las armaduras aún no están disponibles con Inazuma Fantasy 0.4.0 (Character Reforged ahora está dentro de Victory Road Deluxe).',
   'Create': 'Crear', 'New {kind}: {name}': '{kind} nuevo: {name}',
   '{kind} · copy of {name} ({code})': '{kind} · copia de {name} ({code})',
   '{price} tokens · copy of {en}': '{price} fichas · copia de {en}',
@@ -100,7 +102,7 @@ Object.assign(ES, {
   'Delete «{name}»? Take it off your players in the game first.': '¿Borrar «{name}»? Quítaselo antes a tus jugadores en el juego.',
   'Making the copies of the keshins and totems ({i}/{n})…': 'Haciendo las copias de los keshins y tótems ({i}/{n})…',
   'Moves written. The keshins and totems were left as they were: to write them, connect the folder of their files first (on the left).': 'Técnicas escritas. Los keshins y tótems se quedaron como estaban: para escribirlos, elige primero la carpeta de sus archivos (en «Keshins y tótems»).',
-  'Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Switch «{name}» on in the launcher; the keshins and totems are sold in Inazuma Fantasy\'s Training Shop.': 'Mod generado en mods\\{mod}: {n} técnica(s), {s} keshin(s)/tótem(s). Activa «{name}» en el launcher; los keshins y tótems se venden en la Training Shop de Inazuma Fantasy.',
+  'Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Open the app with Technique Colours.bat so it is linked to the game; the keshins and totems are sold in the Training Shop.': 'Mod generado en mods\\{mod}: {n} técnica(s), {s} keshin(s)/tótem(s). Abre la app con Technique Colours.bat para que quede enlazado con el juego; los keshins y tótems se venden en la Training Shop.',
 });
 
 // ---------- the user's folder of files: every file by its name (a spirit's files have its code in their names)
@@ -178,11 +180,12 @@ const SPIRIT_TIERS = [[80, [120, 720]], [100, [140, 800]]];
 const ELEMENT_NUM = { wind: 1, forest: 2, fire: 3, mountain: 4, void: 5 };   // AURA_CMD_INFO cell 8
 const ELEMENT_SCENE = { wind: '00020', forest: '00030', fire: '00040', mountain: '00050', void: '00060' };   // the keshins' summon (ev80_) and armed (ev81_) scenes by element
 const spiritMissing = o => { const f = spiritFiles(o); return Object.entries(f).filter(([, v]) => !v).map(([k]) => ({ pkm: '.g4pkm', mg: '.g4mg', obj: '.objbin', tex: '.g4tx', icon: '_l.g4tx' })[k]); };
+// the body-group rows of every keshin armour (Victory Road Deluxe's armour_clothes.toml, read by tools/make_armour_rows.py:
+// its .vrmod package cannot be read by the app), as { ka: [[mesh, texture, group, …], …] }
+const ARMOUR_ROWS = /*ARMOUR_ROWS*/{};
 async function loadCrRows() {
-  crRows = null; if (!root) return;
-  try { const f = await (await dirAt(['CharacterReforged', 'content', 'looks'])).getFileHandle('armour_clothes.toml');
-    crRows = {}; for (const c of TOML.parse(await (await f.getFile()).text()).clothes || []) if (c.model) crRows[c.model] = c.rows; }
-  catch (e) { crRows = null; }
+  crRows = {};
+  for (const [ka, rows] of Object.entries(ARMOUR_ROWS.rows || {})) crRows[ka] = rows.map(([m, g, r]) => [m, `_armd/${ka}/${ka}_10.g4tx`, g, ...ARMOUR_ROWS.rest[r]]);
 }
 
 // ---------- binary edits (same lengths everywhere: the files keep their layout)
@@ -415,17 +418,18 @@ function autoOutline(hex, groups, targets) {
   const L = Math.max(0.05, Math.min(1, p[0] * t[0] / Math.max(0.05, c[0])));   // a darker new colour: a dimmer outline
   return rgbHex(fromLab(L, C * Math.cos(h), C * Math.sin(h)));
 }
-// the meshes of an armour's rows: Character Reforged's own (its folder in the mods folder), the game's from the pack
-async function armourMesh(path) {
-  const parts = path.split('/'), name = parts.at(-1);
-  try { const d = await dirAt(['CharacterReforged', 'assets', 'chr', ...parts.slice(0, -1)]); return new Uint8Array(await (await (await d.getFileHandle(name)).getFile()).arrayBuffer()); }
-  catch (e) { const f = packFile(name, /_armd\//); return f ? new Uint8Array(await packBytes(f)) : null; }
+// the meshes of an armour's rows, from the pack: { path: { md, mg } } when every one is there, else null (the body-group meshes
+// ka……_g1-g6 are Victory Road Deluxe's, inside its package: without them the outline cannot be changed)
+async function armourMeshes(ka) {
+  const got = {};
+  for (const m of new Set(crRows[ka].map(r => r[0]))) {
+    const f = packFile(m.split('/').at(-1), /_armd\//), g = packFile(m.split('/').at(-1).replace(/\.g4md$/, '.g4mg'), /_armd\//);
+    if (!f || !g) return null; got[m] = { md: new Uint8Array(await packBytes(f)), mg: await packBytes(g) };
+  }
+  return got;
 }
-// an armour's texture: the game's (pack), or Character Reforged's own (its armours that the game has not: Black Queen's kaev0380)
-async function armourTexFile(ka) {
-  const f = packFile(ka + '_10.g4tx', /_armd\//); if (f) return f;
-  try { return { path: `CharacterReforged/assets/chr/_armd/${ka}`, h: await (await dirAt(['CharacterReforged', 'assets', 'chr', '_armd', ka])).getFileHandle(ka + '_10.g4tx') }; } catch (e) { return null; }
-}
+// an armour's texture: the game's (pack); the Black Queen's and King's (kaev0380/0390) are Victory Road Deluxe's: none
+async function armourTexFile(ka) { return packFile(ka + '_10.g4tx', /_armd\//) || null; }
 const texCache = new Map();
 async function spiritTexture(f, max = 512) {   // a small level of the picture, for the editor
   if (texCache.has(f.path + f.h.name)) return texCache.get(f.path + f.h.name);
@@ -488,7 +492,7 @@ async function openSpirit(o, edit) {
   const f = spiritFiles(o), telF = !!spiritTelop(o), armF = o.armed && await armourTexFile(o.armed.ka), armOk = !!(armF && crRows && crRows[o.armed.ka]);
   body.innerHTML = `<div class="grid">
       <label>${T('Name in the game')}</label><input id="sname" maxlength="40" style="${field}"><span></span>
-      <label>${T('Price (tokens)')}</label><input id="sprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span></span>
+      <label>${T('Price (tokens)')}</label><input id="sprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span class="hint">${T('Minimum 30: the least Inazuma Fantasy charges for a keshin or totem in the shop.')}</span>
       <label>${T('Element')}</label><select id="sel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : T('The original\'s ({el})', { el: ELN(o.el) })}</option>`).join('')}</select><span class="hint">${o.lk ? T('Its move «{m}» takes it too.', { m: o.lnm }) : ''}</span>
       <label>${T('Name banner')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${telF ? `<input type="checkbox" id="ston" ${p.telop !== false ? 'checked' : ''}><select id="sfont" style="width:auto">${fontOptions()}</select><input type="file" id="sfontin" accept=".ttf,.otf,.woff,.woff2" hidden>` : `<span class="hint">${T('The files of this one are not in the folder ({missing}).', { missing: 'soccer10_01_' + o.code + '.objbin, telop_waza/' + o.code + '.g4tx' })}</span>`}</span><span></span>
       ${o.kind === 'keshin' && /^ev80_/.test(o.ev[0] || '') ? `<label>${T('Summon effect')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ssm" style="width:auto"><option value="auto">${T('The new element\'s colour (when it changes)')}</option><option value="keep">${T('As in the game')}</option><option value="new">${T('My colour')}</option></select><input type="color" id="ssc"></span><span class="hint">${T('Its summon keeps its own animation; only the effect around it changes colour.')}</span>` : ''}
@@ -499,14 +503,14 @@ async function openSpirit(o, edit) {
     <div id="bgroups" style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="hint">${T('Texture (before → after) and icon')}</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><canvas id="btex0" style="width:260px"></canvas><span style="color:var(--dim)">→</span><canvas id="btex1" style="width:260px"></canvas><canvas id="bicon" style="width:160px;background:#0b1120"></canvas></div>
-    ${o.armed ? `<h3>${T('Armour (Armed)')}</h3>${armOk ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aon" ${armourOn(p) ? 'checked' : ''}>${T('Also make its armour, in colours of its own')}</label><div class="hint">${T('Any player who has the keshin can wear it (with Character Reforged).')}</div>
+    ${o.armed ? `<h3>${T('Armour (Armed)')}</h3>${armOk ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aon" ${armourOn(p) ? 'checked' : ''}>${T('Also make its armour, in colours of its own')}</label><div class="hint">${T('Any player who has the keshin can wear it (with Victory Road Deluxe).')}</div>
       <div id="abox"><label class="hint">${T('Colour groups')}: <select id="ak" style="width:auto">${Array.from({ length: 15 }, (_, i) => i + 2).map(n => `<option ${n === p.armour.k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <div id="agroups" style="display:flex;flex-direction:column;gap:6px"></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><canvas id="atex0" style="width:260px"></canvas><span style="color:var(--dim)">→</span><canvas id="atex1" style="width:260px"></canvas></div>
       <div id="aline" hidden><label class="hint">${T('Outline (the coloured lines round the armour)')}:</label>
       <div style="display:flex;gap:8px;align-items:center"><span id="alorig" title="${T('As in the game')}" style="width:22px;height:22px;border-radius:4px;border:1px solid var(--line)"></span><span style="color:var(--dim)">→</span>
       <select id="alm" style="width:auto"><option value="auto">${T('Automatic (follows the new colours)')}</option><option value="keep">${T('As in the game')}</option><option value="new">${T('My colour')}</option></select><input type="color" id="alc" style="width:44px"></div></div></div>`
-      : `<div class="hint">${!crRows ? T('The armour needs Character Reforged in the mods folder.') : T('The files of this one are not in the folder ({missing}).', { missing: o.armed.ka + '_10.g4tx' })}</div>`}` : ''}
+      : `<div class="hint">${!crRows ? T('Armours are not available yet with Inazuma Fantasy 0.4.0 (Character Reforged is now inside Victory Road Deluxe).') : T('The files of this one are not in the folder ({missing}).', { missing: o.armed.ka + '_10.g4tx' })}</div>`}` : ''}
     ${o.lk ? `<h3>${T('Its move')}</h3><div class="hint">${edit ? (mv ? T('«{m}»: its own colours, name, element and TP/power (it comes with the keshin or totem, it is not sold).', { m: esc(mv.name) }) : T('«{m}», as in the game. Give it colours, a name, an element and TP/power of its own (it stays tied to this keshin or totem, it is not sold):', { m: esc(o.lnm) })) : T('Create the copy first; then its move «{m}» can get colours, a name and TP/power of its own.', { m: esc(o.lnm) })}</div>
       ${edit ? `<div><button id="smove">${mv ? T('Edit its move…') : T('Customise its move…')}</button></div>` : ''}` : ''}
     <div style="display:flex;gap:10px"><button id="sapply" class="primary">${edit ? T('Save') : T('Create')}</button>${edit ? `<button id="sdrop" class="danger">${T('Delete')}</button>` : ''}</div>`;
@@ -551,7 +555,7 @@ async function openSpirit(o, edit) {
     armPart = part('a', at.small, () => +$('#ak').value, p.armour.t, p.armour.s, fn => { paint($('#atex1'), at.small, recolourImage(at.small, fn)); lineSync(); });
     const sync = () => { $('#abox').hidden = !$('#aon').checked; }; $('#aon').onchange = sync; sync();
     // the outline: its colour in the game (the model file), and what it becomes
-    const md = await armourMesh(crRows[o.armed.ka][0][0]), sl = md ? outlineSlots(md) : [];   // the first mesh of its rows, as in the mod
+    const ms = await armourMeshes(o.armed.ka), sl = ms ? outlineSlots(ms[crRows[o.armed.ka][0][0]].md) : [];   // the first mesh of its rows, as in the mod
     if (sl.length) {
       lineHex = outlineHex(sl[0].c); $('#aline').hidden = false; $('#alorig').style.background = lineHex;
       const pl = p.armour.line; $('#alm').value = !pl || pl === 'auto' ? 'auto' : pl === 'keep' ? 'keep' : 'new'; if (/^#/.test(pl || '')) $('#alc').value = pl;
@@ -597,15 +601,19 @@ const spiritScenes = o => { const M = spiritModel(o), out = new Map();
   const own = new Set(o.ev.map(e => e.replace(/_\d$/, '')).flatMap(e => o.armed && /^ev80_/.test(e) ? [e, 'ev81' + e.slice(4)] : [e]));
   for (const c of (o.al || []).filter(c => c !== M)) for (const [k, v] of scan(c, sc => (/^ev6/.test(sc) || own.has(sc)) && !out.has(sc))) out.set(k, v);
   return out; };
-// the [[event_env]] words other mods give the same scenes (VRFW keeps one mod's: ours carries theirs too)
+// the event_env words (VRFW.HissatsuEventEnv) other mods of the app give the same scenes (VRFW keeps one mod's: ours carries theirs too)
+// the event_env words Victory Road Deluxe and Inazuma Fantasy 0.4.0 give scenes (read from their files; their .vrmod packages
+// cannot be read by the app): VRFW keeps one mod's group per scene, so ours carries theirs (Devoramentes me000010, the
+// Fantasy totems a9000N0)
+const PACK_ENV_WORDS = {"ev80_00020":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00030":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00040":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00050":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00020":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00030":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00040":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00050":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev60_92710":{"tag":{"a900050":"a900050"},"snd":{"a900050":"a000050"}},"ev61_91340":{"tag":{"a900010":"a900010"},"snd":{"a900010":"a000180"}},"ev61_91350":{"tag":{"a900030":"a900030"},"snd":{"a900030":"a000150"}},"ev61_91360":{"tag":{"a900040":"a900040"},"snd":{"a900040":"a000140"}},"ev62_91450":{"tag":{"a900020":"a900020"},"snd":{"a900020":"a000190"}},"ev80_90040":{"tag":{},"snd":{"k902020":"k002020"}},"ev83_00010_1":{"tag":{},"snd":{"a900010":"a000180","a900020":"a000190","a900030":"a000150","a900040":"a000140","a900050":"a000050"}}};
 async function otherEnvWords() {
-  const words = {};
+  const words = JSON.parse(JSON.stringify(PACK_ENV_WORDS));
   for await (const [folder, h] of root.entries()) {
     if (h.kind !== 'directory' || folder === MOD) continue;
-    let d; try { d = await h.getDirectoryHandle('content').then(c => c.getDirectoryHandle('techniques')); } catch (e) { continue; }
+    let d; try { d = await h.getDirectoryHandle('Techniques').then(c => c.getDirectoryHandle('Hissatsu')); } catch (e) { continue; }
     for await (const [n, fh] of d.entries()) if (fh.kind === 'file' && n.endsWith('.toml')) {
       let doc; try { doc = TOML.parse(await (await fh.getFile()).text()); } catch (e) { continue; }
-      for (const e of doc.event_env || []) { if (!e.event) continue; const w = words[e.event] = words[e.event] || { tag: {}, snd: {} };
+      for (const e of (doc.VRFW || {}).HissatsuEventEnv || []) { if (!e.event) continue; const w = words[e.event] = words[e.event] || { tag: {}, snd: {} };
         Object.assign(w.tag, (e.tag_words || {}).set || {}); Object.assign(w.snd, (e.snd_tag_words || {}).set || {}); }
     }
   }
@@ -614,14 +622,15 @@ async function otherEnvWords() {
 async function spiritBuild(progress) {
   const out = { files: {}, bins: {}, codes: new Set(), telops: new Set() };
   const mine = (state.spirits || []).map(s => ({ s, o: SPIRITS.find(x => x.key === s.key) })).filter(x => x.o);
-  let chars = `schema = "VRFW.character/2"\ndefault_lang = "en"\n# the keshin and totem copies (their own model, files in assets/chr) and the armed forms of their armours\n`;
-  let tech = `schema = "VRFW.technique/3"\n# keshin and totem copies: an aura command each (sold in the Training Shop), the scenes that show them\n`;
-  let fx = `schema = "VRFW.effect/1"\n# the keshin of a move that shows a fixed keshin: the copy in the move's own copy\n`, anims = `schema = "VRFW.anim/2"\nowner = "match"\n`;
-  let looks = `schema = "VRFW.look/2"\n# the armours of the copies: Character Reforged's meshes of the original armour for every body group, with the copy's texture\n`;
-  let trans = `schema = "VRFW.transform/2"\n# the armed forms of the copies: no owner, Character Reforged's armour_wearers = "anyone" gives them to every bearer\n`;
-  let rows = `schema = "VRFW.text/2"\ntable = "skill_text"\n`, shop = `schema = "VRFW.shop/2"\n\n[[edit]]\ntarget = "InazumaFantasy.training_shop"\n`;
+  let chars = `type = "VRFW.Character"\nschema = 2\nlanguage = "en"\n# the keshin and totem copies (their own model, files in Framework/GameFiles/chr)\n`;
+  let tech = `type = "VRFW.Hissatsu"\nschema = 3\n# keshin and totem copies: an aura command each (sold in the Training Shop), the scenes that show them\n`;
+  let fx = `type = "VRFW.Effect"\nschema = 1\n# the keshin of a move that shows a fixed keshin: the copy in the move's own copy\n`, anims = `type = "VRFW.Animation"\nschema = 2\nowner = "match"\n`;
+  let looks = '', trans = '';   // armours: see loadCrRows
+  let rows = `type = "VRFW.Game.Text"\nschema = 2\ntable = "skill_text"\n`;
+  const sold = [];   // the Training Shop's rows: { item, price }
   let nArmour = 0, nFixed = 0, nAnims = 0, nFx = 0;
-  const env = {}, addEnv = (ev, code, tagTo, sndTo, from) => { const e = env[ev] = env[ev] || { tag: {}, snd: {}, sndOk: false }; if (from) e.from = from; e.tag[code] = tagTo; if (sndTo) { e.snd[code] = sndTo; e.sndOk = true; } };
+  // only the match scenes (ev6x moves, ev8x summons, ev9x): the story scenes (ev0x, event_env_config_soccer_demo) take no new row
+  const env = {}, addEnv = (ev, code, tagTo, sndTo, from) => { if (!/^ev[6-9]/.test(ev)) return; const e = env[ev] = env[ev] || { tag: {}, snd: {}, sndOk: false }; if (from) e.from = from; e.tag[code] = tagTo; if (sndTo) { e.snd[code] = sndTo; e.sndOk = true; } };
   const other = await otherEnvWords();
   let i = 0;
   for (const { s, o } of mine) {
@@ -696,10 +705,10 @@ async function spiritBuild(progress) {
       if (!sum || !scene || !scenes.has(scene)) continue;
       const num = String(50000 + state.block * 500 + 300 + s.n % 100), id = `${pre}_${num}`, obj = `${pre}${scene.slice(5)}0`, copy = `${pre}${num}0`;
       clone[pre] = id; moved[pre] = scene; nAnims++; nFx++;
-      anims += `\n[[event]]\nname = "sp_${state.uid}_${code}_${pre}"    # ${s.name}: its ${what}, the effect recoloured\nfrom = "${scene}"\nid = "${id}"\nassigned = ["${code}"]\n`;
+      anims += `\n[[add]]\nid = "sp_${state.uid}_${code}_${pre}"    # ${s.name}: its ${what}, the effect recoloured\nbase = "${scene}"\ngame_id = "${id}"\nassigned = ["${code}"]\n`;
       const [h] = hexToHsv(sum), ca = colourAmount(sum);
-      fx += `\n# ${s.name}: its ${what}'s effect (${obj}), recoloured\n[[recolor]]\nobject = "${obj}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\nhue = ${h.toFixed(1)}\nmode = "set"\nsaturation = ${(ca).toFixed(3)}\nvalue = 1.000\ncolorize = ${(0.3 * ca).toFixed(3)}\nkeep_whites = 0.92\nmask_saturation = [0.08, 1.0]\n`;
-      fx += `\n[[event_command]]\nevent = "${id}"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${obj}"]\nset = ["${obj}", "common/effect/event/${pre}/${copy}/${copy}.objbin"]\n`;
+      fx += `\n# ${s.name}: its ${what}'s effect (${obj}), recoloured\n[[VRFW.EffectRecolor]]\nobject = "${obj}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\nhue = ${h.toFixed(1)}\nmode = "set"\nsaturation = ${(ca).toFixed(3)}\nvalue = 1.000\ncolorize = ${(0.3 * ca).toFixed(3)}\nkeep_whites = 0.92\nmask_saturation = [0.08, 1.0]\n`;
+      fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${obj}"]\nset = ["${obj}", "common/effect/event/${pre}/${copy}/${copy}.objbin"]\n`;
     }
     for (const scene of scenes.keys()) {
       const pre = scene.slice(0, 4), cl = moved[pre] === scene ? clone[pre] : null;
@@ -711,16 +720,17 @@ async function spiritBuild(progress) {
         if (m) out.bins[`assets/event/${pre}/${cl}/${cl}_${m[1]}`] = renamePack(b, scene, cl); }
     }
     // the model row: the game finds a spirit by its name
-    chars += `\n[[character]]\nname = "sp_${state.uid}_${code}"    # ${s.name}: copy of ${o.n.en} (${o.code})\nbased_on = "${M}"\nbattle = false\n  [character.base]\n  id = ${hex32(crc32(code))}\n  name = "${code}"\n  [character.new_model]\n  id = ${hex32(crc32('mdl_' + code))}\n  from = ${hex32(crc32('mdl_' + M))}\n  [character.new_model.cells]\n  skeleton_path = "${dir}/${code}/${code}.objbin"\n`;
+    chars += `\n[[add]]\nid = "sp_${state.uid}_${code}"    # ${s.name}: copy of ${o.n.en} (${o.code})\nbase = "${M}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(code))}\nname = "${code}"\nname_text = ${hex32(crc32('name_' + code))}\n[add.new_model]\nid = ${hex32(crc32('mdl_' + code))}\nfrom = ${hex32(crc32('mdl_' + M))}    # crc32("mdl_${M}")\n[add.new_model.cells]\nskeleton_path = "${dir}/${code}/${code}.objbin"\n`;
     // its texts
-    const nameId = hex32(crc32(`${MOD}.${code}_name`)), descId = hex32(crc32(`${MOD}.${code}_desc`));
+    const nameId = hex32(crc32(`${MOD}.${code}_name`)), descId = hex32(crc32(`${MOD}.${code}_desc`));   // (the rows' ids below)
     const desc = l => (l === 'pt' ? PT : l === 'es' ? ES : {})['A recoloured copy of {name}.'] || 'A recoloured copy of {name}.';
-    for (const v of [null, 11]) rows += `\n[[row]]\nid = ${nameId}\nkind = "noun"\n${v ? `variant = ${v}\n` : ''}` + LANGS.map(l => `${l} = ${tstr(s.name)}\n`).join('');
-    rows += `\n[[row]]\nid = ${descId}\nkind = "text"\n` + LANGS.map(l => `${l} = ${tstr(desc(l).replace('{name}', o.n[l] || o.n.en))}\n`).join('');
+    const nameTxt = `${MOD}.${code}_name`, descTxt = `${MOD}.${code}_desc`;   // the cells' name_text / desc_text are the crc32 of these
+    for (const v of [null, 11]) rows += `\n[[add]]\nid = "${nameTxt}"\nkind = "noun"\n${v ? `variant = ${v}\n` : ''}` + LANGS.map(l => `text.${l} = ${tstr(s.name)}\n`).join('');
+    rows += `\n[[add]]\nid = "${descTxt}"\nkind = "text"\n` + LANGS.map(l => `text.${l} = ${tstr(desc(l).replace('{name}', o.n[l] || o.n.en))}\n`).join('');
     // its move: the original's, or a copy of it when the move's scene shows a fixed spirit
-    let linked = '';
+    let linkId = '';   // the id of the move the command fires (a VRFW.HissatsuAura row), if it is not the original's
     const own = state.techs.find(t => t.spirit === s.n && t.key);
-    if (own) linked = `, linked_skill = ${hex32(crc32(own.key))}`;   // its own move (made with the moves: its cut-in shows this copy)
+    if (own) linkId = techName(own);   // its own move (made with the moves: its cut-in shows this copy)
     else if (o.lk && SPIRIT_FIXED.has(o.lk) && scenes.has(o.lev.replace(/_\d$/, ''))) {
       nFixed++;
       // the move's cut-in (and its failure, for the keeper moves) copied, the spirit in them swapped for the copy
@@ -728,19 +738,20 @@ async function spiritBuild(progress) {
       const cuts = [['', o.lev], ...(o.lfail ? [['_fail', o.lfail]] : [])];
       cuts.forEach(([suf, from], i) => {
         const id = `${from.slice(0, 4)}_${String(50000 + state.block * 500 + 400 + (s.n % 50) * 2 + i)}`;
-        anims += `\n[[event]]\nname = "${mv}${suf}"\nfrom = "${from}"\nid = "${id}"\n`;
-        fx += `\n[[event_command]]\nevent = "${id}"    # ${s.name}: ${o.lnm}${suf ? ' (failure)' : ''}\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${M}_s00_p<VARIATION>", "${M}"]\nset = ["${M}_s00_p<VARIATION>", "${code}"]\n`;
+        anims += `\n[[add]]\nid = "${mv}${suf}"\nbase = "${from}"\ngame_id = "${id}"\n`;
+        fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"    # ${s.name}: ${o.lnm}${suf ? ' (failure)' : ''}\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${M}_s00_p<VARIATION>", "${M}"]\nset = ["${M}_s00_p<VARIATION>", "${code}"]\n`;
       });
-      tech += `\n[[technique]]\nname = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}description_text = "base"\n` + LANGS.map(l => `  [technique.text.${l}]\n  name = ${tstr(o.lnm + ' (' + s.name + ')')}\n`).join('');
-      linked = `, linked_skill = ${hex32(crc32(key))}`;
+      tech += `\n[[add]]\nid = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\nmanual = false\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(o.lnm + ' (' + s.name + ')')}\n`).join('');
+      linkId = mv;
     } else if (o.lk && el) {
       // another element: its move too (the same cut-in, a move of its own in that element)
       const mv = `sp_${state.uid}_${code}_move`, key = o.lk.slice(0, 3) + String(60000 + state.block * 500 + 400 + s.n % 100);
-      tech += `\n[[technique]]\nname = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\n${elLine}description_text = "base"\n` + LANGS.map(l => `  [technique.text.${l}]\n  name = ${tstr((o.ln || {})[l] || o.lnm)}\n`).join('');
-      linked = `, linked_skill = ${hex32(crc32(key))}`;
+      tech += `\n[[add]]\nid = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\nmanual = false\n${elLine}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr((o.ln || {})[l] || o.lnm)}\n`).join('');
+      linkId = mv;
     }
-    if (el) linked += `, "#8" = ${ELEMENT_NUM[el]}`;
-    if (clone.ev80) linked += `, event = ${hex32(crc32(clone.ev80))}`;   // its summon: the copy with the recoloured effect   // the spirit's own element (and its summon)
+    let extra = '';   // more cells of the command: its element (when changed) and its summon (the copy with the recoloured effect)
+    if (el) extra += `, element = ${ELEMENT_NUM[el]}`;
+    if (clone.ev80) extra += `, event = ${hex32(crc32(clone.ev80))}`;   // its summon: the copy with the recoloured effect   // the spirit's own element (and its summon)
     // its name banner when it is summoned: the menu object of the original's under its code, the picture drawn here
     const tf = s.telop !== false && spiritTelop(o);
     if (tf) {
@@ -756,8 +767,8 @@ async function spiritBuild(progress) {
       for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = pic;
     }
     const key = `${o.key.slice(0, 3)}_${state.uid}_${code}`;
-    tech += `\n# ${s.name}: copy of ${o.n.en} (${o.key})\n[[aura_command]]\nkey = "${key}"\nfrom = "${o.key}"\nmanual = true\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}${linked} }\ncharas = []\n`;
-    shop += `\n  [[edit.entry]]\n  item = "${key}"    # ${s.name}\n  price = ${s.price}\n  currency = "tk_bb000001"\n`;
+    tech += `\n# ${s.name}: copy of ${o.n.en} (${o.key})\n[[VRFW.HissatsuAuraCommand]]\nid = "${key}"\nfrom = "${o.key}"\nmanual = true\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}${extra} }\ncharas = []\n` + (linkId ? `\n[[VRFW.HissatsuAura]]\naura = "${key}"\ntechnique = "${linkId}"\n` : '');
+    sold.push(`  { item = "${key}", price = ${s.price} },    # ${s.name}`);
     // its armour (Armed): the original armour's meshes with a recoloured texture, an armed form wearing it, its transform
     if (armF) {
       const af = armF;
@@ -770,10 +781,8 @@ async function spiritBuild(progress) {
         // its outline (in the meshes, not the texture): own copies of the meshes with the new colour, unless it is kept
         const rowsA = crRows[o.armed.ka], meshOf = {};
         if (s.armour.line !== 'keep') {
-          const mds = [...new Set(rowsA.map(r => r[0]))], got = {};
-          for (const m of mds) { const md = await armourMesh(m), mg = md && await armourMesh(m.replace(/\.g4md$/, '.g4mg')); if (!md || !mg) break; got[m] = { md, mg }; }
-          const first = got[mds[0]], sl = first ? outlineSlots(first.md) : [];
-          if (Object.keys(got).length === mds.length && sl.length) {
+          const got = await armourMeshes(o.armed.ka), mds = Object.keys(got || {}), sl = got ? outlineSlots(got[rowsA[0][0]].md) : [];
+          if (sl.length) {
             const hex = /^#/.test(s.armour.line || '') ? s.armour.line : autoOutline(outlineHex(sl[0].c), ag, alignTargets(ag, s.armour.t, s.armour.s));
             if (hex.toLowerCase() !== outlineHex(sl[0].c).toLowerCase()) for (const m of mds) {
               const nm = m.split('/').at(-1).split(o.armed.ka).join(ka);
@@ -783,12 +792,12 @@ async function spiritBuild(progress) {
             }
           }
         }
-        looks += `\n[[clothes]]\nmodel = "${ka}"    # ${s.name}'s armour (copy of ${o.armed.ka})\nrows = [\n` + rowsA.map(r => '  [' + [meshOf[r[0]] || r[0], `_armd/${ka}/${ka}_10.g4tx`, ...r.slice(2)].map(x => typeof x === 'string' ? tstr(x) : String(x)).join(', ') + '],\n').join('') + ']\n';
+        looks += `\n[[VRFW.LookClothes]]\nid = "${ka}"    # ${s.name}'s armour (copy of ${o.armed.ka})\nrows = [\n` + rowsA.map(r => '  [' + [meshOf[r[0]] || r[0], `_armd/${ka}/${ka}_10.g4tx`, ...r.slice(2)].map(x => typeof x === 'string' ? tstr(x) : String(x)).join(', ') + '],\n').join('') + ']\n';
         const an = `sp_${state.uid}_${code}_armed`, card = hex32(crc32(`${MOD}.${an}_card`));
-        chars += `\n[[character]]\nname = "${an}"    # the armed form of ${s.name}\nbased_on = "${o.armed.chara}"\nbattle = false\n  [character.base]\n  id = ${hex32(crc32(`${MOD}.${an}`))}\n  name = "evt_${ka}"\n  [character.new_model]\n  id = ${hex32(crc32(`${MOD}.${an}_model`))}\n  from = "${o.armed.chara}"\n  [character.new_model.cells]\n  clothes = ${hex32(crc32(ka))}\n  shoes = 0\n  gloves = 0\n  force_kit = 1\n  [[character.cards]]\n  id = ${card}\n`;
+        chars += `\n[[add]]\nid = "${an}"    # the armed form of ${s.name}\nbase = "${o.armed.chara}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(`${MOD}.${an}`))}\nname = "evt_${ka}"\n[add.new_model]\nid = ${hex32(crc32(`${MOD}.${an}_model`))}\nfrom = "${o.armed.chara}"\n[add.new_model.cells]\nclothes = ${hex32(crc32(ka))}\nshoes = 0\ngloves = 0\nforce_kit = 1\n[[add.cards]]\nid = ${card}\n`;
         const akey = `was_${state.uid}_${code}`;
-        tech += `\n# ${s.name}'s armed form\n[[aura_command]]\nkey = "${akey}"\nfrom = "${o.armed.key}"\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}, chara_param = ${card}${el ? `, "#8" = ${ELEMENT_NUM[el]}` : ''}${clone.ev81 ? `, event = ${hex32(crc32(clone.ev81))}` : ''} }\ncharas = []\n`;
-        trans += `\n[[transform]]\nname = "${akey}"    # ${s.name}\nkind = "armour"\nsource = { spirit = "${key}" }\ntechniques = { keep_spirit = true }\ntrigger = { cpu = true }\nstats = { mode = "own" }\nlook = { no_uniform = true }\naudio = { voice = "wearer" }\nui = { plate = "armour" }\ntext = { de = { tag = "Rüstung" }, en = { tag = "Armour" }, es = { tag = "Armadura" }, fr = { tag = "Armure" }, it = { tag = "Armatura" }, ja = { tag = "アームド" }, pt = { tag = "Armadura" }, zh_hans = { tag = "化身武装" }, zh_hant = { tag = "化身武裝" } }\n`;
+        tech += `\n# ${s.name}'s armed form\n[[VRFW.HissatsuAuraCommand]]\nid = "${akey}"\nfrom = "${o.armed.key}"\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}, chara_param = ${card}${el ? `, element = ${ELEMENT_NUM[el]}` : ''}${clone.ev81 ? `, event = ${hex32(crc32(clone.ev81))}` : ''} }\ncharas = []\n`;
+        trans += `\n[[add]]\nid = "${akey}"    # ${s.name}\nkind = "armour"\nsource = { spirit = "${key}" }\ntechniques = { keep_spirit = true }\ntrigger = { cpu = true }\nstats = { mode = "own" }\nlook = { no_uniform = true }\naudio = { voice = "wearer" }\nui = { plate = "armour" }\n` + Object.entries({ de: 'Rüstung', en: 'Armour', es: 'Armadura', fr: 'Armure', it: 'Armatura', ja: 'アームド', pt: 'Armadura', zh_hans: '化身武装', zh_hant: '化身武裝' }).map(([l, t]) => `tag.${l} = "${t}"\n`).join('');
       }
     }
   }
@@ -797,31 +806,32 @@ async function spiritBuild(progress) {
   for (const [ev, e] of Object.entries(env)) {
     const o2 = other[ev] || { tag: {}, snd: {} };
     // a copied scene has no environment row of its own: `from` gives it its source scene's (VRFW: «give `from`»)
-    tech += `\n[[event_env]]\nevent = "${ev}"\n${e.from ? `from = "${e.from}"\n` : ''}tag_words = { set = ${words({ ...o2.tag, ...e.tag })} }\n` + (e.sndOk ? `snd_tag_words = { set = ${words({ ...o2.snd, ...e.snd })} }\n` : '');
+    tech += `\n[[VRFW.HissatsuEventEnv]]\nevent = "${ev}"\n${e.from ? `from = "${e.from}"\n` : ''}tag_words = { set = ${words({ ...o2.tag, ...e.tag })} }\n` + (e.sndOk ? `snd_tag_words = { set = ${words({ ...o2.snd, ...e.snd })} }\n` : '');
   }
   const any = mine.length > 0;
-  out.files['content/characters/technique_colours_spirits.toml'] = any ? chars : '';
-  out.files['content/techniques/technique_colours_spirits.toml'] = any ? tech : '';
-  out.files['content/effects/technique_colours_spirits.toml'] = nFixed || nFx ? fx : '';
-  out.files['content/anims/technique_colours_spirits.toml'] = nFixed || nAnims ? anims : '';
-  out.files['content/looks/technique_colours_spirits.toml'] = nArmour ? looks : '';
-  out.files['addons/CharacterReforged/content/transforms/technique_colours_spirits.toml'] = nArmour ? trans : '';
-  out.files['text/rows/technique_colours_spirits.toml'] = any ? rows : '';
-  out.files['addons/InazumaFantasy/content/shops/technique_colours_spirits.toml'] = any ? shop : '';
+  out.files[`${HD}/technique_colours_spirits.toml`] = any ? tech : '';
+  out.files[`${HD}/technique_colours_spirits.effects.toml`] = nFixed || nFx ? fx : '';
+  out.files[`${HD}/technique_colours_spirits.animations.toml`] = nFixed || nAnims ? anims : '';
+  out.files[`${HD}/technique_colours_spirits.texts.toml`] = any ? rows : '';
+  out.files['Characters/technique_colours_spirits_models.toml'] = any ? chars : '';
+  // the armours (Armed): their looks, and the transforms (Victory Road Deluxe's armour_wearers gives them to every bearer)
+  out.files[`${HD}/technique_colours_spirits.looks.toml`] = nArmour ? `type = "VRFW.Look"\nschema = 2\n# each armour copy: one row per body group, the copy's recoloured texture\n${looks}` : '';
+  out.files['Techniques/Transforms/technique_colours_armours.toml'] = nArmour ? `type = "VRFW.Transform"\nif_mod = "VictoryRoadDeluxe"\nread_order = "4VictoryRoadDeluxe"\nschema = 2\n# the armed form of each keshin copy (its armed command is in technique_colours_spirits.toml)\n${trans}` : '';
+  out.files['Items/Shop/Merges/technique_colours_spirits.toml'] = any ? `type = "VRFW.Shop.Merge"\nif_mod = "VictoryRoadDeluxe"\nread_order = "4VictoryRoadDeluxe"\nschema = 1\n# the keshins and totems, sold in Victory Road Deluxe's Training Shop (the shop merge charges its section's price when the price is below the section's minimum)\n\n[[add]]\nid = "technique_colours_spirits"\nmerge = "VictoryRoadDeluxe.shops"\nextra_items = [\n${sold.join('\n')}\n]\n` : '';
   return out;
 }
 // the copies' files of earlier runs that are not in the mod any more (their code is not used now)
 async function spiritCleanup(codes, telops = new Set(), written = null) {
-  const own = n => /^(k|a|ka)6\d{5}/.test(n);
+  const own = n => /^(k|a|ka)6\d{5}/.test(n), gf = (...parts) => [...GFD, ...parts.map(p => p.replace(/^_/, ''))];
   const clean = async (parts, test) => { let d; try { d = await dirAt([MOD, ...parts]); } catch (e) { return; }
     const drop = []; for await (const [n] of d.entries()) if (test(n)) drop.push(n); for (const n of drop) await d.removeEntry(n, { recursive: true }); };
-  for (const dir of ['_keshin', '_waza', '_armd']) await clean(['assets', 'chr', dir], n => own(n) && !codes.has(n));
+  for (const dir of ['_keshin', '_waza', '_armd']) await clean(gf('chr', dir), n => own(n) && !codes.has(n));
   // in an armour's folder: the mesh copies of an outline now kept as in the game
-  if (written) for (const ka of codes) if (/^ka/.test(ka)) await clean(['assets', 'chr', '_armd', ka], n => /\.g4m[dg]$/.test(n) && !written.has(`assets/chr/_armd/${ka}/${n}`));
-  for (const dir of ['aura_fs', 'aura_soul']) await clean(['assets', 'menu', '200_icon', '10_icon_chr', dir], n => own(n) && !codes.has(n.replace(/_l\.g4tx$/, '')));
-  await clean(['assets', 'gamedata', 'menu', 'obj'], n => { const m = n.match(/^soccer10_01_((k|a)6\d{5})\.objbin$/); return m && !telops.has(m[1]); });
-  for (const l of TELOP_LANGS) await clean(['assets', 'menu', '220_img', 'telop_waza', ...(l ? [l] : [])], n => own(n) && /\.g4tx$/.test(n) && !telops.has(n.slice(0, 7)));
-  let ev; try { ev = await dirAt([MOD, 'assets', 'event']); } catch (e) { return; }
+  if (written) for (const ka of codes) if (/^ka/.test(ka)) await clean(gf('chr', '_armd', ka), n => /\.g4m[dg]$/.test(n) && !written.has(`assets/chr/_armd/${ka}/${n}`));
+  for (const dir of ['aura_fs', 'aura_soul']) await clean(gf('menu', '200_icon', '10_icon_chr', dir), n => own(n) && !codes.has(n.replace(/_l\.g4tx$/, '')));
+  await clean(gf('gamedata', 'menu', 'obj'), n => { const m = n.match(/^soccer10_01_((k|a)6\d{5})\.objbin$/); return m && !telops.has(m[1]); });
+  for (const l of TELOP_LANGS) await clean(gf('menu', '220_img', 'telop_waza', ...(l ? [l] : [])), n => own(n) && /\.g4tx$/.test(n) && !telops.has(n.slice(0, 7)));
+  let ev; try { ev = await dirAt([MOD, ...gf('event')]); } catch (e) { return; }
   for await (const [g, gh] of ev.entries()) if (gh.kind === 'directory') for await (const [sc, sh] of gh.entries()) if (sh.kind === 'directory') {
     // a code no longer used, or a scene it is no longer in (another element: the old element's summon)
     // (and the original's motion under its own code in another element's summon, no longer written)
@@ -831,6 +841,6 @@ async function spiritCleanup(codes, telops = new Set(), written = null) {
     for (const n of drop) await sh.removeEntry(n);
   }
 }
-const SPIRIT_FILES = ['content/characters/technique_colours_spirits.toml', 'content/techniques/technique_colours_spirits.toml', 'content/effects/technique_colours_spirits.toml', 'content/anims/technique_colours_spirits.toml', 'content/looks/technique_colours_spirits.toml', 'addons/CharacterReforged/content/transforms/technique_colours_spirits.toml', 'text/rows/technique_colours_spirits.toml', 'addons/InazumaFantasy/content/shops/technique_colours_spirits.toml'];
+const SPIRIT_FILES = [`${HD}/technique_colours_spirits.toml`, `${HD}/technique_colours_spirits.effects.toml`, `${HD}/technique_colours_spirits.animations.toml`, `${HD}/technique_colours_spirits.texts.toml`, 'Characters/technique_colours_spirits_models.toml', 'Items/Shop/Merges/technique_colours_spirits.toml', `${HD}/technique_colours_spirits.looks.toml`, 'Techniques/Transforms/technique_colours_armours.toml'];
 async function writeBin(path, bytes) { const parts = path.split('/'), d = await dirAt(parts.slice(0, -1), true), f = await d.getFileHandle(parts.at(-1), { create: true }), w = await f.createWritable(); await w.write(bytes); await w.close(); }
 applyLang();

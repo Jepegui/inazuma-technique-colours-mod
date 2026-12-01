@@ -35,6 +35,10 @@ for k, v in cfgbin.parse(TAGS):
 EXTRA = {'k000380': {'armed': {'key': 'was00220', 'chara': 'c05024910_5100', 'ka': 'kaev0380'}},
          'k000390': {'armed': {'key': 'wak00230', 'chara': 'c04003210_5000', 'ka': 'kaev0390'}},
          'k000230': {'armed': {'key': 'wak00230', 'chara': 'c04003210_5000', 'ka': 'ka002301'}},
+         # Victory Road Deluxe's new armours (Techniques/Hypertechniques/Keshin/wko02030_Entertainer, wkd02040_Warborg): its armed
+         # commands and armoured cards, the meshes and texture in its Keshin/Armours/kaev20N0
+         'k002030': {'armed': {'key': 'wao02030', 'chara': 'c05020350_5000', 'ka': 'kaev2030'}},
+         'k002040': {'armed': {'key': 'wad02040', 'chara': 'c04003230_5100', 'ka': 'kaev2040'}},
          'k000760': {'tag': 'Chrono Stone'},
          'k002050': {'tag': 'Victory Road', 'armed': {'key': 'was00760', 'chara': 'c05020110_5000', 'ka': 'ka007601'}, 'al': ['k000760']}}
 MODEL_OF = {'k000730': 'k000720', 'k000740': 'k000720', 'k000750': 'k000720'}
