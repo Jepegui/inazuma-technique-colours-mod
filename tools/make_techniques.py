@@ -27,6 +27,9 @@ if len(sys.argv) > 2:
 OBJ_OF = {'whs00940': 'ev60008500', 'whs01420': 'ev60013600', 'whs01440': 'ev60000800', 'whs01450': 'ev60004000',
           'whs03180': 'ev60031800', 'whk10011': 'ev63100100', 'whs03400': 'ev60009500'}
 OBJ_LIST = {'whs03400': 'evt', 'whs03180': 'evt'}   # loaded in their evt lists: Cross Fire of wind (the fire one's effect), Beyond the Death Zone
+# the glow auras a cut-in puts on its actors (effect_status_define rows, command CMD_C3FB5CC5 in its eff list: [actor, aura]):
+# src/data/auras.json, written by tools/survey_auras.py from the lists VRFW writes for copies of every cut-in (05/12/2026)
+AURAS = json.loads((pathlib.Path(__file__).parent.parent / 'src' / 'data' / 'auras.json').read_text(encoding='utf-8'))
 # no cut-in in the game: Fire Tornado TC whs02170 (its scene ev60_02170 does not exist; whs02160 is the working one) and Dynamic
 # Dash (its eff list asks for ev62015000, which the game has not)
 HIDE = {'whs02170', 'whd01500', 'whk01420', 'whk01430',
@@ -66,6 +69,7 @@ for r in rows:
     # hidden from the list (h), kept for copies made before: the story's own cut-in (ev74: Last Resort of three, while it is learned)
     if ev.startswith('ev74') or t['k'] in HIDE: t['h'] = 1
     if t['k'] in OBJ_LIST: t['ol'] = OBJ_LIST[t['k']]
+    if t['k'] in AURAS: t['au'] = AURAS[t['k']]
     out.append(t)
 dst = pathlib.Path(__file__).parent.parent / 'src' / 'data' / 'techniques.json'
 dst.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.1 - técnicas recoloreadas para Inazuma Fantasy
+TECHNIQUE COLOURS 2.2 - técnicas recoloreadas para Inazuma Fantasy
 
   1. Descomprime todo primero (la aplicación no funciona desde dentro de un zip),
      PERO NO dentro de la carpeta mods del juego (la aplicación no es un mod)
@@ -17,7 +17,8 @@ TECHNIQUE COLOURS 2.1 - técnicas recoloreadas para Inazuma Fantasy
      potencia y pulsa "Crear técnica". Para ver los colores en el vídeo de la
      técnica, descárgalo de https://zukan.inazuma.jp/en/skill/ y cárgalo en la app.
   5. Con el juego cerrado, pulsa "Generar el mod" y activa "Technique Colours"
-     en el launcher. Tus técnicas están en la tienda de técnicas de Inazuma Fantasy.
+     en el launcher. Tus técnicas están en la tienda de técnicas de Inazuma Fantasy,
+     juntas en una pestaña con el nombre de tu mod.
   6. Keshins y tótems: pulsa "Elegir la carpeta de los archivos de keshins y
      tótems" y elige la carpeta "pack" que viene
      en el zip (los archivos del juego de cada keshin y tótem). Después, en la
@@ -28,7 +29,7 @@ TECHNIQUE COLOURS 2.1 - técnicas recoloreadas para Inazuma Fantasy
 
   - La aplicación solo escribe dentro de su carpeta mods (mods\TechniqueColours
     y los mods que crees con "+ Nuevo"). Nada sale de tu ordenador.
-  - Necesita Inazuma Fantasy 0.4.0 (VRFW 0.4.0) y Victory Road Deluxe (las tiendas).
+  - Necesita Inazuma Fantasy 0.4.3 (VRFW 0.4.3) o más reciente y Victory Road Deluxe (las tiendas).
   - Antes de borrar una técnica en la aplicación, quítasela a los jugadores que la aprendieron.
   - No uses el juego en línea ni cross-save con mods.
   - Program Files: Edge y Chrome no abren carpetas dentro de Program Files,

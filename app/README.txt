@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.1 - recoloured special moves for Inazuma Fantasy
+TECHNIQUE COLOURS 2.2 - recoloured special moves for Inazuma Fantasy
 
   1. Unzip everything first (the app does not work from inside a zip),
      NOT inside the game's mods folder (the app is not a mod), nor inside
@@ -18,7 +18,7 @@ TECHNIQUE COLOURS 2.1 - recoloured special moves for Inazuma Fantasy
      download it from https://zukan.inazuma.jp/en/skill/ and load it in the app.
   5. With the game closed, click "Generate the mod", then switch on
      "Technique Colours" in the launcher. Your moves are in Inazuma Fantasy's
-     Technique Shop.
+     Technique Shop, together in a tab named after your mod.
   6. Keshins and totems: click "Choose the folder of the keshin and totem
      files" and choose the "pack" folder that came in the zip (the game's
      files of each keshin and totem). Then, in the "Keshins & totems" tab,
@@ -29,7 +29,7 @@ TECHNIQUE COLOURS 2.1 - recoloured special moves for Inazuma Fantasy
 
   - The app only writes inside its own mods folder (mods\TechniqueColours and
     the mods you make with "+ New"). Nothing leaves your computer.
-  - Needs Inazuma Fantasy 0.4.0 (VRFW 0.4.0) and Victory Road Deluxe (the shops).
+  - Needs Inazuma Fantasy 0.4.3 (VRFW 0.4.3) or newer and Victory Road Deluxe (the shops).
   - Before you delete a move in the app, take it off the players who learned it.
   - Do not use online play or cross-save with mods.
   - Program Files: Edge and Chrome cannot open folders inside Program Files,

@@ -86,7 +86,6 @@ h3 { margin:0 0 4px; font-size:15px; }
 <script>
 // ---------- the interface's languages: English, with Portuguese and Spanish (the key is the English text)
 const PT = {
-  'Minimum in the shop: {x} tokens (a move of power {pw}). Inazuma Fantasy prices moves by their power.': 'Mínimo na loja: {x} fichas (técnica de força {pw}). O Inazuma Fantasy cobra as técnicas pela força.',
   'Choose the app\'s mods folder…': 'Escolher a pasta «mods» da app…',
   'Game’s «mods» folder': 'Pasta «mods» do jogo',
   'Save the folder': 'Guardar a pasta',
@@ -128,7 +127,7 @@ const PT = {
   'red / orange': 'vermelhas / laranja', 'blue / cyan': 'azuis / ciano', 'purple': 'roxas', 'blue': 'azuis',
   'The move\'s colour': 'A cor da técnica', 'Keep the original': 'Manter a original', '(this move has parts of {n} colours: below, each can keep the original or take another)': '(esta técnica tem partes de {n} cores: em baixo, cada uma pode manter a original ou ter outra)',
   'red': 'vermelhas', 'orange': 'laranja', 'yellow': 'amarelas', 'green': 'verdes', 'cyan': 'ciano', 'pink': 'rosa',
-  'Name in the game': 'Nome no jogo', 'Price (tokens)': 'Preço (fichas)', 'Element': 'Elemento', 'The original\'s ({el})': 'O da original ({el})',
+  'Name in the game': 'Nome no jogo', 'Price (tokens)': 'Preço (fichas)', "Suggested price: {x} tokens (what the shop asks for the game's moves of power {pw}). You can set any price.": 'Preço sugerido: {x} fichas (o que a loja pede pelas técnicas do jogo de força {pw}). Podes pôr o preço que quiseres.', 'Element': 'Elemento', 'The original\'s ({el})': 'O da original ({el})',
   'Colour': 'Cor', 'Saturation ×': 'Saturação ×', 'Brightness ×': 'Brilho ×', 'Tint whites': 'Tingir brancos', 'Keep whites': 'Manter brancos', 'Keep warm colours': 'Manter cores quentes', 'Shot trail': 'Rasto do remate',
   'The effect around the ball while the shot flies (the game\'s one of its element).': 'O efeito à volta da bola enquanto o remate voa (o do jogo, do elemento da técnica).',
   'Gold, yellow, orange and red parts keep their colour (golden glows, sparks); whites are not tinted then.': 'As partes douradas, amarelas, laranja e vermelhas ficam com a cor original (brilhos dourados, faíscas); os brancos deixam de ser tingidos.',
@@ -153,9 +152,9 @@ const PT = {
   'Save': 'Guardar', 'Create move': 'Criar técnica', 'Delete': 'Apagar',
   'New version of {name}': 'Nova versão de {name}',
   '{cat} · based on {name} ({en}, {k})': '{cat} · baseada em {name} ({en}, {k})',
-  'TP and power': 'TP e força', 'The original\'s ({tp} TP, power {pw})': 'A da original ({tp} TP, força {pw})', '{tp} TP · power {pw}': '{tp} TP · força {pw}', '(the original\'s)': '(a da original)',
+  'TP and power': 'TP e força', 'The original\'s (as in your game, with its mods)': 'A da original (como está no teu jogo, com os mods)', '{tp} TP · power {pw}': '{tp} TP · força {pw}',
   'Give the move a name.': 'Dá um nome à técnica.',
-  'Saved. Click «Generate the mod» for the game to see the changes.': 'Guardado. Carrega em «Gerar o mod» para o jogo ver as mudanças.',
+  'Saved in the app only: click «Generate the mod» to keep it (and for the game to see it).': 'Guardado só na app: carrega em «Gerar o mod» para ficar gravado (e o jogo o ver).',
   '«{name}» created. Click «Generate the mod» when you are done.': '«{name}» criada. Carrega em «Gerar o mod» quando acabares.',
   'Give it its own name in the cut-in? The game sees it as another move: if you bought it, take it off your players first and buy it again afterwards.': 'Dar-lhe o nome próprio na animação? Para o jogo passa a ser outra técnica: se já a compraste, tira-a aos jogadores antes e volta a comprá-la depois.',
   'Done. Click «Generate the mod».': 'Feito. Carrega em «Gerar o mod».',
@@ -169,7 +168,6 @@ const PT = {
   'Nothing was written: {file} came out wrong ({err}). Please tell the app\'s author.': 'Não se escreveu nada: o {file} saiu com um erro ({err}). Avisa o autor da app, por favor.',
 };
 const ES = {
-  'Minimum in the shop: {x} tokens (a move of power {pw}). Inazuma Fantasy prices moves by their power.': 'Mínimo en la tienda: {x} fichas (técnica de potencia {pw}). Inazuma Fantasy cobra las técnicas por su potencia.',
   'Choose the app\'s mods folder…': 'Elegir la carpeta «mods» de la app…',
   'Game’s «mods» folder': 'Carpeta «mods» del juego',
   'Save the folder': 'Guardar la carpeta',
@@ -211,7 +209,7 @@ const ES = {
   'red / orange': 'rojas / naranjas', 'blue / cyan': 'azules / cian', 'purple': 'moradas', 'blue': 'azules',
   'The move\'s colour': 'El color de la técnica', 'Keep the original': 'Mantener el original', '(this move has parts of {n} colours: below, each can keep the original or take another)': '(esta técnica tiene partes de {n} colores: abajo, cada una puede mantener el original o tener otro)',
   'red': 'rojas', 'orange': 'naranjas', 'yellow': 'amarillas', 'green': 'verdes', 'cyan': 'cian', 'pink': 'rosas',
-  'Name in the game': 'Nombre en el juego', 'Price (tokens)': 'Precio (fichas)', 'Element': 'Elemento', 'The original\'s ({el})': 'El de la original ({el})',
+  'Name in the game': 'Nombre en el juego', 'Price (tokens)': 'Precio (fichas)', "Suggested price: {x} tokens (what the shop asks for the game's moves of power {pw}). You can set any price.": 'Precio sugerido: {x} fichas (lo que la tienda pide por las técnicas del juego de potencia {pw}). Puedes poner el precio que quieras.', 'Element': 'Elemento', 'The original\'s ({el})': 'El de la original ({el})',
   'Colour': 'Color', 'Saturation ×': 'Saturación ×', 'Brightness ×': 'Brillo ×', 'Tint whites': 'Teñir blancos', 'Keep whites': 'Mantener blancos', 'Keep warm colours': 'Mantener colores cálidos', 'Shot trail': 'Estela del tiro',
   'The effect around the ball while the shot flies (the game\'s one of its element).': 'El efecto alrededor del balón mientras vuela el tiro (el del juego, del elemento de la técnica).',
   'Gold, yellow, orange and red parts keep their colour (golden glows, sparks); whites are not tinted then.': 'Las partes doradas, amarillas, naranjas y rojas mantienen su color (brillos dorados, chispas); los blancos dejan de teñirse.',
@@ -236,9 +234,9 @@ const ES = {
   'Save': 'Guardar', 'Create move': 'Crear técnica', 'Delete': 'Borrar',
   'New version of {name}': 'Nueva versión de {name}',
   '{cat} · based on {name} ({en}, {k})': '{cat} · basada en {name} ({en}, {k})',
-  'TP and power': 'TP y potencia', 'The original\'s ({tp} TP, power {pw})': 'La de la original ({tp} TP, potencia {pw})', '{tp} TP · power {pw}': '{tp} TP · potencia {pw}', '(the original\'s)': '(la de la original)',
+  'TP and power': 'TP y potencia', 'The original\'s (as in your game, with its mods)': 'La de la original (como está en tu juego, con sus mods)', '{tp} TP · power {pw}': '{tp} TP · potencia {pw}',
   'Give the move a name.': 'Ponle un nombre a la técnica.',
-  'Saved. Click «Generate the mod» for the game to see the changes.': 'Guardado. Pulsa «Generar el mod» para que el juego vea los cambios.',
+  'Saved in the app only: click «Generate the mod» to keep it (and for the game to see it).': 'Guardado solo en la app: pulsa «Generar el mod» para que quede grabado (y el juego lo vea).',
   '«{name}» created. Click «Generate the mod» when you are done.': '«{name}» creada. Pulsa «Generar el mod» cuando termines.',
   'Give it its own name in the cut-in? The game sees it as another move: if you bought it, take it off your players first and buy it again afterwards.': '¿Darle su propio nombre en la animación? El juego la ve como otra técnica: si ya la compraste, quítasela antes a tus jugadores y vuelve a comprarla después.',
   'Done. Click «Generate the mod».': 'Hecho. Pulsa «Generar el mod».',
@@ -312,12 +310,14 @@ function renderList() {
 }
 
 // ---------- TP and power: the game's own scale (VRFW ids workbook: TP -> power at level 1 and at the highest level)
-const TIERS = [[50, [50, 300]], [60, [60, 360]], [70, [70, 440]], [80, [85, 540]], [100, [100, 640]], [110, [120, 720]], [120, [140, 800]]];
-// what Victory Road Deluxe's shop charges for a move of this highest power (linear between its anchors; shortcut: the rounding is a guess, check a price in the game)
-const POWER_PRICE = [[300, 3], [360, 6], [440, 10], [540, 18], [640, 32], [720, 40], [800, 48]];
+// Victory Road Deluxe prices the game's moves in the shop by their highest power (shops.toml price_by_power anchors); ours
+// keep the price chosen in the app, so this is only a suggestion
+const POWER_PRICE = [[60, 1], [190, 2], [260, 3], [320, 4], [380, 7], [480, 12], [580, 20], [640, 30], [770, 45], [960, 64], [1600, 100]];   // Victory Road Deluxe 0.4.3
 function powerPrice(pw) { const a = POWER_PRICE; if (pw <= a[0][0]) return a[0][1]; if (pw >= a.at(-1)[0]) return a.at(-1)[1];
   const i = a.findIndex(([p]) => p >= pw), [p0, c0] = a[i - 1], [p1, c1] = a[i]; return Math.round(c0 + (c1 - c0) * (pw - p0) / (p1 - p0)); }
-console.assert(powerPrice(300) === 3 && powerPrice(540) === 18 && powerPrice(800) === 48 && powerPrice(400) === 8 && powerPrice(900) === 48, 'powerPrice');
+console.assert(powerPrice(260) === 3 && powerPrice(640) === 30 && powerPrice(705) === 38 && powerPrice(50) === 1 && powerPrice(2000) === 100, 'powerPrice');
+const TIERS = [[50, [50, 300]], [60, [60, 360]], [70, [70, 440]], [80, [85, 540]], [100, [100, 640]], [110, [120, 720]], [120, [140, 800]]];
+// what Victory Road Deluxe's shop charges for a move of this highest power (linear between its anchors; shortcut: the rounding is a guess, check a price in the game)
 const strengthToml = t => { const tier = t.tier && TIERS.find(([tp]) => tp === t.tier);
   if (tier) return `tp = ${tier[0]}\npower_min = ${tier[1][0]}\npower_max = ${tier[1][1]}\n`;
   return (t.pw ? `power_min = ${t.pw[0]}\npower_max = ${t.pw[1]}\n` : '') + (t.tp != null ? `tp = ${t.tp}\n` : ''); };   // (values of a test build)
@@ -376,18 +376,18 @@ function open(base, edit, forSpirit) {
   ed.querySelector('h3').textContent = edit ? edit.name : T('New version of {name}', { name: nameOf(base) });
   $('#meta').textContent = T('{cat} · based on {name} ({en}, {k})', { cat: CATN(base.cat), name: nameOf(base), en: base.en, k: base.k })
     + (sp ? ' · ' + T('the move of «{s}» (not sold: it comes with the keshin or totem)', { s: sp.s.name }) : '');
-  // TP and power: the original's, or one step of the game's own scale (TP -> power at level 1, the highest level follows)
+  // TP and power: the original's as the game has it (nothing written: mods can rebalance moves, so the retail values
+  // in techniques.json may be wrong), or one step of the game's scale, always written
   const tiers = sp ? SPIRIT_TIERS : TIERS;
-  const own = tiers.find(([tp, pw]) => tp === base.tp && pw[0] === (base.pw || [])[0]);
-  $('#tier').innerHTML = (own ? '' : `<option value="">${T('The original\'s ({tp} TP, power {pw})', { tp: base.tp ?? '?', pw: (base.pw || ['?'])[0] })}</option>`)
-    + tiers.map(([tp, pw]) => `<option value="${tp}">${T('{tp} TP · power {pw}', { tp, pw: pw[0] })}${own && own[0] === tp ? ' ' + T('(the original\'s)') : ''}</option>`).join('');
-  $('#tier').value = sp ? (p.tp ? String(p.tp) : own ? String(own[0]) : '') : p.tier ? String(p.tier) : own ? String(own[0]) : '';
+  $('#tier').innerHTML = `<option value="">${T('The original\'s (as in your game, with its mods)')}</option>`
+    + tiers.map(([tp, pw]) => `<option value="${tp}">${T('{tp} TP · power {pw}', { tp, pw: pw[0] })}</option>`).join('');
+  $('#tier').value = String((sp ? p.tp : p.tier) || '');
   var strength = () => { const v = +$('#tier').value;
-    if (sp) { const st = v && !(own && own[0] === v) && SPIRIT_TIERS.find(([tp]) => tp === v); return { tier: null, tp: st ? st[0] : null, pw: st ? st[1] : null }; }
-    return { tier: v && !(own && own[0] === v) ? v : null, pw: null, tp: null }; };
-  // Victory Road Deluxe's shop prices a move by its highest power (shops.toml price_by_power, [add.price.power] anchors)
-  const priceHint = () => { if (!$('#tpricehint')) return; const v = +$('#tier').value, t = v && TIERS.find(([tp]) => tp === v), pw = t ? t[1][1] : (base.pw || [])[1];
-    $('#tpricehint').textContent = pw ? T('Minimum in the shop: {x} tokens (a move of power {pw}). Inazuma Fantasy prices moves by their power.', { x: powerPrice(pw), pw }) : ''; };
+    if (sp) { const st = v && SPIRIT_TIERS.find(([tp]) => tp === v); return { tier: null, tp: st ? st[0] : null, pw: st ? st[1] : null }; }
+    return { tier: v || null, pw: null, tp: null }; };
+  // the original's power is the retail one (a mod may have changed it)
+  const priceHint = () => { if (!$('#tpricehint')) return; const t = TIERS.find(([tp]) => tp === +$('#tier').value), pw = t ? t[1][1] : (base.pw || [])[1];
+    $('#tpricehint').textContent = pw ? T("Suggested price: {x} tokens (what the shop asks for the game's moves of power {pw}). You can set any price.", { x: powerPrice(pw), pw }) : ''; };
   $('#tier').addEventListener('change', priceHint); priceHint();
   const autoName = () => LANG === 'en' ? `${colourName($('#col').value)} ${nameOf(base)}` : `${nameOf(base)} ${colourName($('#col').value)}`;
   let named = !!edit;
@@ -414,7 +414,7 @@ function open(base, edit, forSpirit) {
     if (edit) Object.assign(edit, v);
     else { state.next++; state.techs.push({ n: state.next, id: `tc_${state.uid}_${state.next}`, key: base.k.slice(0, 3) + String(60000 + state.block * 500 + state.next % 500), k: base.k, en: base.en, obj: base.obj, ev: base.ev, fail: base.fail || null, ...(sp ? { spirit: sp.s.n } : {}), ...v }); }
     renderChanges(); open(base, edit || state.techs.at(-1)); $('#write').disabled = !root;
-    status(edit ? T('Saved. Click «Generate the mod» for the game to see the changes.') : T('«{name}» created. Click «Generate the mod» when you are done.', { name }), 'ok');
+    status(edit ? T('Saved in the app only: click «Generate the mod» to keep it (and for the game to see it).') : T('«{name}» created. Click «Generate the mod» when you are done.', { name }), 'ok');
   };
   if (edit && !edit.key) $('#givekey').onclick = () => {
     if (!confirm(T('Give it its own name in the cut-in? The game sees it as another move: if you bought it, take it off your players first and buy it again afterwards.'))) return;
@@ -445,39 +445,59 @@ const TELOP_STYLE = {
   forest:   { g: ['#4ba202', '#bff723'], line: '#f4ffc4', edge: '#0b2806' },
   void:     { g: ['#3f0161', '#bb44ee'], line: '#f8eeff', edge: '#16042c' },
 };
+// a long name goes on two lines, as the game's own long ones (Wise Monarch / White King): when one line would have to shrink below
+// TELOP_TWO (split at the space nearest the middle)
+const TELOP_TWO = 200, TELOP_TWO_MAX = 170;
+function telopLayout(l, text, weight, family, squash) {
+  const fit = (lines, max) => { let size = max; const f = () => `${weight} ${size}px ${family}`;
+    l.font = f(); while (Math.max(...lines.map(t => l.measureText(t).width)) * squash > 1480 && size > 60) { size -= 5; l.font = f(); } return size; };
+  const one = fit([text], 250), sp = [...text.matchAll(/ /g)].map(m => m.index);
+  if (one >= TELOP_TWO || !sp.length) return { lines: [text], size: one };
+  const cut = sp.reduce((a, b) => Math.abs(b - text.length / 2) < Math.abs(a - text.length / 2) ? b : a);   // the space nearest the middle
+  const lines = [text.slice(0, cut), text.slice(cut + 1)], two = fit(lines, TELOP_TWO_MAX);
+  return two >= 100 ? { lines, size: two } : { lines: [text], size: one };
+}
 function drawTelop(c, text, element, family, weight = '400', squash = 0.9) {
   const st = TELOP_STYLE[element] || TELOP_STYLE.fire;
   const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   const k = c.width / TELOP_W;
   // the letters alone (gradient + streaks), on their own canvas
   const L = document.createElement('canvas'); L.width = TELOP_W; L.height = TELOP_H; const l = L.getContext('2d');
-  let size = 250; const font = () => `${weight} ${size}px ${family}`;
-  l.font = font(); while (l.measureText(text).width * squash > 1480 && size > 60) { size -= 5; l.font = font(); }
-  const m = l.measureText(text), w = m.width, x = (TELOP_W - w) / 2, y = TELOP_H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-  const SX = squash, SK = -0.12;
-  const slant = t => t.setTransform(SX, 0, SK, 1, (TELOP_W - TELOP_W * SX) / 2 - SK * y, 0);
+  const { lines, size } = telopLayout(l, text, weight, family, squash), font = () => `${weight} ${size}px ${family}`;
+  l.font = font();
+  // each line centred; two lines one capital height apart (as the game's), the pair centred
+  const cap = l.measureText('H').actualBoundingBoxAscent, step = cap * 1.15, y0 = TELOP_H / 2;
+  const L2 = lines.map((t, i) => { const m = l.measureText(t); return { t, m, w: m.width, x: (TELOP_W - m.width) / 2,
+    y: y0 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 + (i - (lines.length - 1) / 2) * step }; });
+  const SX = squash, SK = -0.12, ys = lines.length === 1 ? L2[0].y : y0;   // the slant turns round the baseline (one line, as before) or the middle
+  const slant = t => t.setTransform(SX, 0, SK, 1, (TELOP_W - TELOP_W * SX) / 2 - SK * ys, 0);
   slant(l); l.font = font(); l.textBaseline = 'alphabetic';
-  const top = y - m.actualBoundingBoxAscent, bot = y + m.actualBoundingBoxDescent;
-  const gr = l.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, st.g[0]); gr.addColorStop(1, st.g[1]);   // dark at the top, light at the bottom (the game's)
-  l.fillStyle = gr; l.fillText(text, x, y);
+  for (const { t, m, x, y } of L2) {
+    const top = y - m.actualBoundingBoxAscent, bot = y + m.actualBoundingBoxDescent;
+    const gr = l.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, st.g[0]); gr.addColorStop(1, st.g[1]);   // dark at the top, light at the bottom (the game's)
+    l.fillStyle = gr; l.fillText(t, x, y);
+  }
   // a light brushed texture inside the letters: thin streaks, lighter and darker
   l.globalCompositeOperation = 'source-atop'; l.setTransform(1, 0, 0, 1, 0, 0);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 70; i++) {
-    const sx = x - 100 + rnd() * (w + 200), sy = top + rnd() * (bot - top), len = 40 + rnd() * 160;
-    l.strokeStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)'; l.lineWidth = 2 + rnd() * 5;
-    l.beginPath(); l.moveTo(sx, sy); l.lineTo(sx + len, sy - len * 0.35); l.stroke();
+  for (const { m, w, x, y } of L2) {
+    const top = y - m.actualBoundingBoxAscent, bot = y + m.actualBoundingBoxDescent;
+    for (let i = 0; i < 70; i++) {
+      const sx = x - 100 + rnd() * (w + 200), sy = top + rnd() * (bot - top), len = 40 + rnd() * 160;
+      l.strokeStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)'; l.lineWidth = 2 + rnd() * 5;
+      l.beginPath(); l.moveTo(sx, sy); l.lineTo(sx + len, sy - len * 0.35); l.stroke();
+    }
   }
   // the banner: soft dark glow, the 3D edge, the outline, the letters
   g.scale(k, k); g.lineJoin = 'round'; g.miterLimit = 2;
   const lw = size * 0.07, depth = Math.max(4, size * 0.07);
-  g.save(); g.setTransform(SX * k, 0, SK * k, k, ((TELOP_W - TELOP_W * SX) / 2 - SK * y) * k, 0); g.font = font();
+  g.save(); g.setTransform(SX * k, 0, SK * k, k, ((TELOP_W - TELOP_W * SX) / 2 - SK * ys) * k, 0); g.font = font();
   g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 22 * k; g.shadowOffsetX = 6 * k; g.shadowOffsetY = 8 * k;
   g.fillStyle = st.edge; g.strokeStyle = st.edge; g.lineWidth = lw;
-  g.strokeText(text, x + depth * 0.8, y + depth); g.fillText(text, x + depth * 0.8, y + depth);
+  for (const { t, x, y } of L2) { g.strokeText(t, x + depth * 0.8, y + depth); g.fillText(t, x + depth * 0.8, y + depth); }
   g.shadowColor = 'transparent';
-  for (let i = 1; i < depth; i++) { g.strokeText(text, x + i * 0.8, y + i); }
-  g.strokeStyle = st.line; g.lineWidth = lw; g.strokeText(text, x, y);
+  for (const { t, x, y } of L2) for (let i = 1; i < depth; i++) g.strokeText(t, x + i * 0.8, y + i);
+  g.strokeStyle = st.line; g.lineWidth = lw; for (const { t, x, y } of L2) g.strokeText(t, x, y);
   g.restore();
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(L, 0, 0, c.width, c.height);
 }
@@ -585,17 +605,28 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k 
 const crc32 = str => { let c = 0xFFFFFFFF; for (const b of new TextEncoder().encode(str)) c = CRC_TABLE[(c ^ b) & 0xFF] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0); };
 const hex32 = v => '0x' + v.toString(16).toUpperCase().padStart(8, '0');
 // a dark colour (navy, black …) darkens what it colours: a texture of its own has no «brightness», only hue / saturation / value
+// (the move's own colour too, since 05/12/2026: a dark slate gave Sunshine Splitter a light blue sky)
 const darkness = hex => { const v = hexToHsv(hex)[2]; return v >= 0.8 ? 1 : Math.max(0.12, v / 0.8); };
 // «keep warm colours»: VRFW's mask_hue = [70, 330] changes only the hues from 70° to 330° (greys count as 0°: kept too)
 const WARM = [70, 330];
 const warmChanges = (r, g, b) => { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); if (d <= 0) return false;
   let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; return h >= WARM[0] && h <= WARM[1]; };
+// the hues to recolour when some groups keep their colour: the recoloured groups' hues ± 35°, unless that reaches a kept one
+// shortcut: one range without wrapping past 0°/360° (VRFW's mask_hue = [from, to]); else null (only the groups' textures change)
+function keptMask(rec, keep, warm) {
+  let lo = Math.max(0, Math.min(...rec) - 35), hi = Math.min(360, Math.max(...rec) + 35);
+  if (!rec.length || hi - lo > 180 || keep.some(h => h >= lo && h <= hi)) return null;
+  if (warm) { lo = Math.max(lo, WARM[0]); hi = Math.min(hi, WARM[1]); if (lo >= hi) return null; }
+  return [Math.round(lo), Math.round(hi)];
+}
+console.assert(darkness('#ffffff') === 1 && Math.abs(darkness('#3a4550') - 0.392) < 0.01, 'darkness');
+console.assert(String(keptMask([59], [197])) === '24,94' && keptMask([197], [59]) + '' === '162,232' && keptMask([10, 200], [100]) === null && keptMask([59], [80]) === null, 'keptMask');
 const colourAmount = hex => Math.min(1, hexToHsv(hex)[1] / 0.6);
 const effective = () => { const ca = colourAmount($('#col').value);
-  return { H: hexToHsv($('#col').value)[0], sat: +$('#sat').value * ca, val: +$('#val').value, colorize: +$('#colz').value * ca, kw: $('#kw').checked, kg: $('#kg').checked, light: +$('#light').value }; };
+  return { H: hexToHsv($('#col').value)[0], sat: +$('#sat').value * ca, val: +$('#val').value * darkness($('#col').value), colorize: +$('#colz').value * ca, kw: $('#kw').checked, kg: $('#kg').checked, light: +$('#light').value }; };
 function preview() {
   const v = { color: $('#col').value, ...effective() };
-  $('#satv').textContent = (+$('#sat').value).toFixed(2); $('#valv').textContent = v.val.toFixed(2); $('#colzv').textContent = (+$('#colz').value).toFixed(2); $('#lightv').textContent = v.light.toFixed(2);
+  $('#satv').textContent = (+$('#sat').value).toFixed(2); $('#valv').textContent = (+$('#val').value).toFixed(2); $('#colzv').textContent = (+$('#colz').value).toFixed(2); $('#lightv').textContent = v.light.toFixed(2);
   const b = $('#before'), a = $('#after'); sample(b); sample(a);
   const g = a.getContext('2d'), img = g.getImageData(0, 0, a.width, a.height), d = img.data, H = hexToHsv(v.color)[0];
   for (let i = 0; i < d.length; i += 4) {
@@ -708,12 +739,16 @@ function fixState(st) {
   if (st.block == null) st.block = freeBlock();
   return st;
 }
+// the state of each mod as its mod.toml has it: «Save» changes only the app's copy, «Generate the mod» writes it; closing the app
+// with changes not written asks first
+const writtenState = new Map();
+window.addEventListener('beforeunload', e => { if (allMods.some(m => writtenState.get(m.folder) !== JSON.stringify(m.state))) { e.preventDefault(); e.returnValue = ''; } });
 async function loadMods() {
   allMods = [];
   const folders = []; for await (const [name, h] of root.entries()) if (h.kind === 'directory') folders.push(name);
   for (const f of folders.sort()) { const st = await readState(f); if (st) allMods.push({ folder: f, state: st }); }
   if (!allMods.length) allMods.push({ folder: FIRST_MOD, state: { next: 0, techs: [] } });
-  for (const m of allMods) fixState(m.state);
+  for (const m of allMods) { fixState(m.state); writtenState.set(m.folder, JSON.stringify(m.state)); }
   let want = null; try { want = localStorage.getItem('techcolours-mod'); } catch (e) { /* none */ }
   await useMod(allMods.find(m => m.folder === want) || allMods.find(m => m.folder === FIRST_MOD) || allMods[0]);
 }
@@ -800,7 +835,7 @@ async function migrateAll() {
 }
 // the first file that is not valid TOML: { file, err }, or null
 const tomlError = files => {
-  for (const [file, text] of Object.entries(files)) { if (!text) continue; try { TOML.parse(text); } catch (e) { return { file, err: String(e.message).split('\n')[0] }; } }
+  for (const [file, text] of Object.entries(files)) { if (!text || !file.endsWith('.toml')) continue; try { TOML.parse(text); } catch (e) { return { file, err: String(e.message).split('\n')[0] }; } }
   return null;
 };
 // the ids of a move's own cut-ins: ev<NN>_<5 digits> in the mod's block of 500 (50000-69999; the Fantasy uses 70000+ and 80000+)
@@ -813,9 +848,32 @@ const TELOP_LIKE = { whs: 'whs10160', whd: 'whd10110', whk: 'whk01550', who: 'wh
 // its margins stayed the original name's and the ∞ of the last grade fell on our letters (Lance of Blood on Gungnir's)
 const telopRow = key => hex32(crc32('tc_telop_' + key));
 const TRAIL_LETTER = { mountain: 'a', wind: 'b', fire: 'c', forest: 'd', void: 'e' };
+// the mod's own tab in Victory Road Deluxe's Special Moves shop (as its Talents tab): the moves' books get a sub-kind of
+// this mod per kind of move (a number of its id block, so two mods of the app never share one), drawn with our own books
+// (tools/make_icons.py), listed in a tab named after the mod
+const BOOK_KINDS = ['shoot', 'dribble', 'block', 'catch'];   // (manual.cells: item_config by column index, 6 = skill_kind)
+const bookKind = cat => 20000 + state.block * 4 + Math.max(0, BOOK_KINDS.indexOf(cat));
+const SHOP_IMAGES = /*IMAGES*/{};
+const pngBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+function shopTabFiles(on) {
+  const D = 'Items/ShopTab', low = MOD.toLowerCase(), atlas = `#/menu/200_icon/${low}_own/${low}_books.g4tx`, f = {};
+  const names = ['sub_kinds', 'sprites', 'books', 'tab_icon', 'tab', 'texts'].map(n => `${D}/technique_colours_${n}.toml`);
+  if (!on) { for (const n of names) f[n] = ''; for (const n of [...BOOK_KINDS.map(k => 'book_' + k), 'tab', 'tab_off']) f[`${D}/${n}.png`] = ''; return f; }
+  f[names[0]] = `type = "VRFW.Item.SubKind"\nschema = 1\n# the books of this mod's moves, one sub-kind per kind of move: they list in the mod's own tab of the Special Moves shop\n`
+    + BOOK_KINDS.map((k, i) => `\n[[add]]\nid = "book_${k}"\nvalue = ${bookKind(k)}\nitem_category = 160\nshop_slot = 16\nshop_card_as = ${161 + i}\n`).join('');
+  f[names[1]] = `type = "VRFW.Item.Sprite"\nschema = 1\n` + BOOK_KINDS.map(k => `\n[[add]]\nid = "book_${k}"\nitem_category = 160\nitem_sub = "${MOD}.book_${k}"\nsprite = "${low}_book_${k}"\n`).join('');
+  f[names[2]] = `type = "VRFW.Game.SpriteRedirect"\nschema = 1\n# the books (pictures of the app, tools/make_icons.py) in an atlas of this mod beside the game's item icons\n\n[[add]]\nid = "books"\natlas = "#/menu/200_icon/15_icon_common/icon_common.g4tx"\nown_atlas = "${atlas}"\nsprites = [${BOOK_KINDS.map(k => `"${low}_book_${k}"`).join(', ')}]\n\n[[add.embed]]\ntype = "VRFW.Image"\nschema = 1\n`
+    + BOOK_KINDS.map(k => `\n[[add.embed.VRFW.ImageRecipe]]\nid = "book_${k}"\npng = "book_${k}.png"\nops = [{ op = "resize", size = [128, 128] }]\n\n[[add.embed.VRFW.ImageTexture]]\natlas = "${atlas}"\nid = "${low}_book_${k}"\nrecipe = "book_${k}"\nsize = [128, 128]\n`).join('');
+  f[names[3]] = `type = "VRFW.Image"\nschema = 1\n# the tab's icon (a palette), lit and off, in the game's tab icon format\n\n[[VRFW.Icon]]\nName = "tab"\nKind = "tab_icon"\nPng = "tab.png"\n\n[[VRFW.Icon]]\nName = "tab_off"\nKind = "tab_icon"\nPng = "tab_off.png"\n`;
+  f[names[4]] = `type = "VRFW.Shop.Tab"\nif_mod = "VictoryRoadDeluxe"\nschema = 1\n\n[[add]]\nid = "moves"\nshop = "VictoryRoadDeluxe.technique_shop"\nsplit = 16\norder = 50\nitem_subs = [${BOOK_KINDS.map(k => `"${MOD}.book_${k}"`).join(', ')}]\nicon = "${MOD}.tab"\ntext = "${MOD}.tab_name"\n`;
+  f[names[5]] = `type = "VRFW.Game.Text"\ntable = "shop_text"\nschema = 2\n\n[[add]]\nid = "${MOD}.tab_name"\nkind = "noun"\n` + LANGS.map(l => `text.${l} = ${tstr(modName())}\n`).join('');
+  for (const k of BOOK_KINDS) f[`${D}/book_${k}.png`] = pngBytes(SHOP_IMAGES['book_' + k]);
+  for (const n of ['tab', 'tab_off']) f[`${D}/${n}.png`] = pngBytes(SHOP_IMAGES[n]);
+  return f;
+}
 const evId = (t, fail) => { const n = 50000 + state.block * 500 + ((t.n * 2 + (fail ? 1 : 0)) % 500); return [t.ev.slice(0, 4), String(n)]; };
 // ---------- the mod's files: layout v2 of VRFW 0.4.0 (Techniques/, Characters/, Items/ and Framework/GameFiles/ for the game's files)
-const FILES_REV = 4;   // raise when generate() writes something new (every mod is written again once, when the mods folder is connected); 4: armours
+const FILES_REV = 8;   // raise when generate() writes something new (every mod is written again once, when the mods folder is connected); 5: VRFW 0.4.1 (VRFW.Character schema 3); 6: VRFW 0.4.3 (an animation's base is a move's or aura command's key); 7-8: the mod's own tab in the Special Moves shop
 const HD = 'Techniques/Hissatsu';
 const GFD = ['Framework', 'GameFiles'];
 // VRFW 0.4.0 does not read folders whose name begins with _ : the game's chr/_keshin, _waza, _armd are kept without it, and the
@@ -870,14 +928,14 @@ async function generate(auto) {
     const date = new Date().toISOString().slice(0, 10), num = x => (+x).toFixed(3);
     const head = {};   // the mod's own files: written with the others, once they are all checked
     // the state line is a TOML comment: the launcher skips it, and mod.toml is never deleted
-    head['mod.toml'] = `id = "${MOD}"\nname = ${tstr(modName())}\nversion = "1.0.${state.next}"\nvrfw = "0.4.0"\nauthor = "local"\ndescription = ${tstr(desc)}\npriority = 0\ntags = ["Gameplay"]\nupdated = "${date}"\nprefix = "${MOD}"\nconflicts = []\n# starts switched OFF: turned on in the Mods screen\ndefault_enabled = false\n${TAG}${JSON.stringify(state)}\n\n[dependencies]\nVRFW = ">=0.4.0"\n\n[dependencies.VictoryRoadDeluxe]\noptional = true\n`;
+    head['mod.toml'] = `id = "${MOD}"\nname = ${tstr(modName())}\nversion = "1.0.${state.next}"\nvrfw = "0.4.3"\nauthor = "local"\ndescription = ${tstr(desc)}\npriority = 0\ntags = ["Gameplay"]\nupdated = "${date}"\nprefix = "${MOD}"\nconflicts = []\n# starts switched OFF: turned on in the Mods screen\ndefault_enabled = false\n${TAG}${JSON.stringify(state)}\n\n[dependencies]\nVRFW = ">=0.4.3"\n\n[dependencies.VictoryRoadDeluxe]\noptional = true\n`;
     head['changelog.toml'] = `type = "VRFW.Changelog"\nschema = 1\n\n[edit]\nicon = "general"\nnotes.en = [\n    "Recoloured moves: ${state.techs.length}",\n    "Recoloured keshins and totems: ${state.spirits.length}",\n]\n`;
     let anims = `type = "VRFW.Animation"\nschema = 2\nowner = "match"\n# each move's own cut-in(s): a copy of the original's\n`;
     let fx = `type = "VRFW.Effect"\nschema = 1\n# each move's effect object: a recoloured copy, loaded by its own cut-in(s)\n`;
     let tech = `type = "VRFW.Hissatsu"\nschema = 3\n# copies of the game's moves with their effect recoloured (power, TP and element: the original's unless written here)\n`;
     let shop = `type = "VRFW.Shop"\nif_mod = "VictoryRoadDeluxe"\nread_order = "4VictoryRoadDeluxe"\nschema = 2\n# the moves, sold in Victory Road Deluxe's Special Moves shop (Inazuma Fantasy's Technique Shop)\n\n[[edit]]\nid = "VictoryRoadDeluxe.technique_shop"\n`;
     let moveEnv = '';   // the keshins' and totems' own moves: their cut-ins' tag words
-    let chars = `type = "VRFW.Character"\nschema = 2\nlanguage = "en"\n# each recoloured 3D figure's model row: the game finds a figure by its name in its model table (chara_model)\n`, nChars = 0;
+    let chars = `type = "VRFW.Character"\nschema = 3\nlanguage = "en"\n# each recoloured 3D figure's model row: the game finds a figure by its name in its model table (chara_model)\n`, nChars = 0;
     for (const t of state.techs) {
       t.obj = (baseOf(t.k) || t).obj;   // copies made before a move's effect object was corrected in the data (Fire Blizzard …)
       const name = techName(t), evs = [[t.ev, false], ...(t.fail ? [[t.fail, true]] : [])].map(([from, fail]) => { const [pre, id] = evId(t, fail); return { from, fail, id: `${pre}_${id}`, stem: `${pre}${id}0`, name: name + (fail ? '_fail' : '') }; });
@@ -888,14 +946,17 @@ async function generate(auto) {
       // the effects' grey pixels stay as they are (mask_saturation): many effects use grey (and some coloured) textures as masks,
       // not colours (the «ThresholdGrd» materials read a value there to pick a colour from a gradient: Royal Shield's walls got
       // short or vanished when their grey noise was tinted); the 3D figures' grey parts take the colour as before
-      const colourOf = (hex, greys) => `hue = ${hexToHsv(hex)[0].toFixed(1)}\nmode = "set"\nsaturation = ${num(t.sat * colourAmount(hex))}\nvalue = ${num(t.val)}\ncolorize = ${num(t.colorize * colourAmount(hex))}\n${t.light ? `brightness = ${num(t.light)}\n` : ''}${t.keepWhites !== false ? 'keep_whites = 0.92\n' : ''}${t.keepGold ? `mask_hue = [${WARM[0]}.0, ${WARM[1]}.0]\n` : ''}${greys ? '' : 'mask_saturation = [0.08, 1.0]\n'}`;
+      const colourOf = (hex, greys, hm) => `hue = ${hexToHsv(hex)[0].toFixed(1)}\nmode = "set"\nsaturation = ${num(t.sat * colourAmount(hex))}\nvalue = ${num(t.val * darkness(hex))}\ncolorize = ${num(t.colorize * colourAmount(hex))}\n${t.light ? `brightness = ${num(t.light)}\n` : ''}${t.keepWhites !== false ? 'keep_whites = 0.92\n' : ''}${hm ? `mask_hue = [${hm[0]}.0, ${hm[1]}.0]\n` : t.keepGold ? `mask_hue = [${WARM[0]}.0, ${WARM[1]}.0]\n` : ''}${greys ? '' : 'mask_saturation = [0.08, 1.0]\n'}`;
       const colour = colourOf(t.color), model = t.model || {}, xtr = t.extra || {};
       const modelColour = colourOf(model.own && model.color ? model.color : t.color, true), extraColour = colourOf(xtr.own && xtr.color ? xtr.color : t.color);
       // its colour groups: the textures of a group kept original are left out; a group of its own colour: per_texture
       const tg = TEX_GROUPS[t.k] || [], gm = groupsOf(t), kept = tg.filter((g, i) => gm[i].mode === 'orig');
       const texSel = kept.length ? `[${tg.filter((g, i) => gm[i].mode !== 'orig').flatMap(g => g[3]).map(x => `"${t.obj}_${x}"`).join(', ')}]` : '"all"';
-      const mainKept = tg.length && gm[0].mode === 'orig';   // the main group kept: materials, vertex colours and particles (mostly its colour) stay too
-      fx += `\n# ${t.name} (from ${t.en}, ${t.k})\n[[VRFW.EffectRecolor]]\nobject = "${t.obj}"\ncopy = "${stem}"\ntextures = ${texSel}\nmaterials = "${mainKept ? 'none' : 'all'}"\n${mainKept ? '' : 'vertex_colors = "all"\nparticles = true\n'}${colour}`;
+      // a group kept: everything is recoloured but only within the other groups' hues (mask_hue), so their colour in materials,
+      // vertex colours, particles and mixed textures changes too (Odin Sword: the sword's lower half stayed yellow)
+      const hm = kept.length ? keptMask(tg.filter((g, i) => gm[i].mode !== 'orig').map(g => g[1]), kept.map(g => g[1]), t.keepGold) : null;
+      const mainKept = !hm && tg.length && gm[0].mode === 'orig';   // no mask possible: the main group's materials, vertex colours and particles stay
+      fx += `\n# ${t.name} (from ${t.en}, ${t.k})\n[[VRFW.EffectRecolor]]\nobject = "${t.obj}"\ncopy = "${stem}"\ntextures = ${hm ? '"all"' : texSel}\nmaterials = "${mainKept ? 'none' : 'all'}"\n${mainKept ? '' : 'vertex_colors = "all"\nparticles = true\n'}${hm ? colourOf(t.color, false, hm) : colour}`;
       tg.forEach((g, i) => { const own = gm[i]; if (own.mode !== 'own' || !own.color) return;
         const [h] = hexToHsv(own.color), ca = colourAmount(own.color), dv = darkness(own.color);
         for (const x of g[3]) fx += `  [VRFW.EffectRecolor.per_texture."${t.obj}_${x}"]\n  hue = ${h.toFixed(1)}\n  saturation = ${num(t.sat * ca)}\n  value = ${num(t.val * dv)}\n`; });
@@ -911,9 +972,19 @@ async function generate(auto) {
       // (its textures and materials: the outline colour of some figures, as Majin Merge's, is in their materials; vertex colours stay)
       for (const x of props) fx += `\n[[VRFW.EffectRecolor]]\nobject = "chr/_waza/${x.p}/${x.p}.objbin"\ncopy = "${x.copy}"\ntextures = "all"\nmaterials = "all"\n${modelColour}`;
       // and its row in the model table: the original's, with the copy's skeleton (objbin)
-      for (const x of props) { nChars++; chars += `\n[[add]]\nid = "model_${x.copy}"    # ${t.name}: ${x.p}\nbase = "${x.p}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(x.copy))}\nname = "${x.copy}"\nname_text = ${hex32(crc32('name_' + x.copy))}\n[add.new_model]\nid = ${hex32(crc32('mdl_' + x.copy))}\nfrom = ${hex32(crc32('mdl_' + x.p))}    # crc32("mdl_${x.p}")\n[add.new_model.cells]\nskeleton_path = "_waza/${x.copy}/${x.copy}.objbin"\n`; }
+      for (const x of props) { nChars++; chars += `\n[[add]]\nid = "model_${x.copy}"    # ${t.name}: ${x.p}\ntemplate = "${x.p}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(x.copy))}\nname = "${x.copy}"\nname_text = ${hex32(crc32('name_' + x.copy))}\n[add.new_model]\nid = ${hex32(crc32('mdl_' + x.copy))}\nfrom = ${hex32(crc32('mdl_' + x.p))}    # crc32("mdl_${x.p}")\n[add.new_model.cells]\nskeleton_path = "_waza/${x.copy}/${x.copy}.objbin"\n`; }
+      // the glow auras the cut-in puts on its actors (the jaws' and the ball's red glow of Double Jaw): recoloured copies
+      // (effect_status_define rows), the cut-in's aura commands swapped to them. An aura on a 3D prop follows the prop
+      const onProp = actor => (base.pr || []).some(([p]) => actor.startsWith(p + '_'));
+      const auras = (base.au || []).filter(([actor]) => !onProp(actor) || props.length).map(([actor, a]) => ({ actor, a }));
+      // one copy per aura (an aura on several actors is copied once); the five element tints (<BALL_AURA>) keep the word
+      const auraCopy = new Map();
+      for (const x of auras) if (!auraCopy.has(x.a)) auraCopy.set(x.a, `${x.a.split('_').slice(0, 2).join('_')}_tc_${state.uid}_${t.n}_${auraCopy.size}${x.a.includes('<BALL_AURA>') ? '_<BALL_AURA>' : ''}`);
+      for (const x of auras) x.copy = auraCopy.get(x.a);
+      // (an aura is a colour animation, not a texture: no grey mask)
+      for (const [a, copy] of auraCopy) fx += `\n[[VRFW.EffectRecolor]]\naura = "${a}"\ncopy = "${copy}"\n${auras.some(x => x.a === a && onProp(x.actor)) ? modelColour : colourOf(t.color, true)}`;
       for (const e of evs) {
-        anims += `\n[[add]]\nid = "${e.name}"\nbase = "${e.from}"\ngame_id = "${e.id}"\n${msp && !mfixed ? `assigned = ["${mcode}"]    # ${msp.s.name}\n` : ''}`;
+        anims += `\n[[add]]\nid = "${e.name}"\nbase = "${t.k}"\n${e.fail ? 'base_event = "fail"\n' : ''}game_id = "${e.id}"\n${msp && !mfixed ? `assigned = ["${mcode}"]    # ${msp.s.name}\n` : ''}`;
         if (msp && mfixed) fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"    # ${msp.s.name} in the cut-in\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${mM}_s00_p<VARIATION>", "${mM}"]\nset = ["${mM}_s00_p<VARIATION>", "${mcode}"]\n`;
         if (msp && !mfixed) moveEnv += `\n[[VRFW.HissatsuEventEnv]]\nevent = "${e.id}"    # ${msp.s.name}\ntag_words = { set = { ${mcode} = "${mcode}" } }\n${SPIRIT_SND.has(e.from) ? `snd_tag_words = { set = { ${mcode} = "${mM}" } }\n` : ''}`;
         // (ol = "evt": a cut-in that loads its effect in its evt list, not its eff list: Cross Fire of wind)
@@ -925,6 +996,7 @@ async function generate(auto) {
           const actor = `${x.p}_s${seat}_p<VARIATION>`;
           fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"\nlist = "evt"\ncommand = "CMD_799A1EBA"\nargs = ["${actor}", "${x.p}"]\nset = ["${actor}", "${x.copy}"]\n`;
         }
+        for (const x of auras) fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"\ncommand = "CMD_C3FB5CC5"                 # the actor's glow aura\nargs = ["${x.actor}", "${x.a}"]\nset = ["${x.actor}", "${x.copy}"]\n`;
         // the copied cut-in loads the original's name banner: its own instead (the telop of the move's key)
         if (t.key) fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${e.id}"\nlist = "evt"\ncommand = "CMD_D23AD08F"                 # TELOP_OBJ_LOAD\nset = ["soccer10_01_${t.key}"]\n`;
       }
@@ -948,7 +1020,7 @@ async function generate(auto) {
           fx += `\n[[VRFW.EffectShotAura]]\nid = "${name}_trail_row"    # keeps the row of ${name}_trail (${msp.s.name}'s move)\nwhen = { techniques = [${keys.map(k => `"${k}"`).join(', ')}] }\naura = "${name}_trail"\nlike = "${like}"\n`;
         }
       }
-      tech += `\n[[add]]\nid = "${name}"\n${t.key ? `key = "${t.key}"\ncells = { telopInfoId = ${telopRow(t.key)} }\n` : ''}base = "${t.k}"\nmanual = ${msp ? 'false' : 'true'}\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(t.name)}\n`).join('');
+      tech += `\n[[add]]\nid = "${name}"\n${t.key ? `key = "${t.key}"\ncells = { telopInfoId = ${telopRow(t.key)} }\n` : ''}base = "${t.k}"\nmanual = ${msp ? 'false' : `{ cells = { 6 = ${bookKind(base.cat)} } }`}\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(t.name)}\n`).join('');
       if (!msp) shop += `\n  [[edit.entry]]\n  technique = "${MOD}.${name}"    # ${t.name}\n  price = ${t.price}\n  currency = "tk_bb000001"\n`;
     }
     tech += moveEnv;
@@ -956,6 +1028,7 @@ async function generate(auto) {
       [`${HD}/technique_colours.toml`]: tech, [`${HD}/technique_colours.animations.toml`]: anims, [`${HD}/technique_colours.effects.toml`]: fx,
       'Items/Shop/technique_colours_shop.toml': state.techs.some(t => !t.spirit) ? shop : '',
       'Characters/technique_colours_models.toml': nChars ? chars : '',
+      ...shopTabFiles(state.techs.some(t => !t.spirit)),
     };
     // the name banners: one picture per move (in every language), for the moves that have a key
     const withKey = state.techs.filter(t => t.key);
@@ -1001,6 +1074,7 @@ async function generate(auto) {
     await syncGameFiles();
     // what version 2.x wrote and VRFW 0.4.0 does not read any more (the files above replace it)
     for (const d of ['content', 'addons', 'text']) await rmTree([MOD, d]);
+    writtenState.set(MOD, JSON.stringify(state));
     if (auto) return true;
     if (keepSpirits) status(T('Moves written. The keshins and totems were left as they were: to write them, connect the folder of their files first (on the left).'), 'err');
     else if (state.spirits.length) status(T('Mod generated in mods\\{mod}: {n} move(s), {s} keshin(s)/totem(s). Open the app with Technique Colours.bat so it is linked to the game; the keshins and totems are sold in the Training Shop.', { mod: MOD, n: state.techs.length, s: state.spirits.length, name: modName() }), 'ok');

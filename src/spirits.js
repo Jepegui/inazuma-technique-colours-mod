@@ -336,7 +336,16 @@ function texSmall(d, mains, max) {
   return { data, w, h };
 }
 // every main picture recoloured (and its rim colours)
-function recolourMains(d, mains, fn) { for (const e of mains) { const img = G4TX.decodeEntry(d, e, 0); G4TX.replaceEntry(d, e, recolourImage(img, fn)); recolourSpm(d, e, img, fn); } }
+function recolourMains(d, mains, fn) { for (const e of mains) { const img = G4TX.decodeEntry(d, e, 0); G4TX.replaceEntry(d, e, recolourImage(img, fn)); recolourSpm(d, e, img, fn); recolourRim(d, e, fn); } }
+// the texture's light ramp (<name>rim, uncompressed B8G8R8A8; Plasma Shadow AT: black to red): the game shades the body with
+// it, so left as it was the keshin keeps its original black and red (05/12/2026). Its colours are the picture's, so each
+// pixel takes the same change
+function recolourRim(d, main, fn) {
+  const e = G4TX.parse(d).ents.find(x => x.name === main.name + 'rim'); if (!e) return;
+  const o = e.off, u32 = k => (d[k] | d[k + 1] << 8 | d[k + 2] << 16 | d[k + 3] << 24) >>> 0;
+  if (u32(o + 0x58) !== 32 || u32(o + 0x5c) !== 0xff0000 || u32(o + 0x60) !== 0xff00 || u32(o + 0x64) !== 0xff) return;   // other formats: as they were
+  for (let i = o + 0x80; i + 4 <= o + e.size; i += 4) { const c = fn(d[i + 2], d[i + 1], d[i]); d[i + 2] = c[0]; d[i + 1] = c[1]; d[i] = c[2]; }
+}
 async function readTexture(f) {
   const d = await packBytes(f), { ents } = G4TX.parse(d), mains = mainEnts(ents), e = mains[0];
   return { d, e, mains, img: G4TX.decodeEntry(d, e, 0) };
@@ -575,7 +584,7 @@ async function openSpirit(o, edit) {
     if (edit) Object.assign(edit, v);
     else { state.nextSpirit = (state.nextSpirit || 0) + 1; state.spirits.push({ n: state.nextSpirit, key: o.key, ...v }); }
     renderSpiritChanges(); openSpirit(o, edit || state.spirits.at(-1)); $('#write').disabled = !root;
-    status(edit ? T('Saved. Click «Generate the mod» for the game to see the changes.') : T('«{name}» created. Click «Generate the mod» when you are done.', { name }), 'ok');
+    status(edit ? T('Saved in the app only: click «Generate the mod» to keep it (and for the game to see it).') : T('«{name}» created. Click «Generate the mod» when you are done.', { name }), 'ok');
   };
   if (edit && o.lk) $('#smove').onclick = () => { const b = baseOf(o.lk); if (!b) return; MODE_SPIRIT = null; open(b, mv || null, mv ? null : { s: edit, o }); };
   if (edit) $('#sdrop').onclick = () => {
@@ -622,7 +631,7 @@ async function otherEnvWords() {
 async function spiritBuild(progress) {
   const out = { files: {}, bins: {}, codes: new Set(), telops: new Set() };
   const mine = (state.spirits || []).map(s => ({ s, o: SPIRITS.find(x => x.key === s.key) })).filter(x => x.o);
-  let chars = `type = "VRFW.Character"\nschema = 2\nlanguage = "en"\n# the keshin and totem copies (their own model, files in Framework/GameFiles/chr)\n`;
+  let chars = `type = "VRFW.Character"\nschema = 3\nlanguage = "en"\n# the keshin and totem copies (their own model, files in Framework/GameFiles/chr)\n`;
   let tech = `type = "VRFW.Hissatsu"\nschema = 3\n# keshin and totem copies: an aura command each (sold in the Training Shop), the scenes that show them\n`;
   let fx = `type = "VRFW.Effect"\nschema = 1\n# the keshin of a move that shows a fixed keshin: the copy in the move's own copy\n`, anims = `type = "VRFW.Animation"\nschema = 2\nowner = "match"\n`;
   let looks = '', trans = '';   // armours: see loadCrRows
@@ -705,7 +714,7 @@ async function spiritBuild(progress) {
       if (!sum || !scene || !scenes.has(scene)) continue;
       const num = String(50000 + state.block * 500 + 300 + s.n % 100), id = `${pre}_${num}`, obj = `${pre}${scene.slice(5)}0`, copy = `${pre}${num}0`;
       clone[pre] = id; moved[pre] = scene; nAnims++; nFx++;
-      anims += `\n[[add]]\nid = "sp_${state.uid}_${code}_${pre}"    # ${s.name}: its ${what}, the effect recoloured\nbase = "${scene}"\ngame_id = "${id}"\nassigned = ["${code}"]\n`;
+      anims += `\n[[add]]\nid = "sp_${state.uid}_${code}_${pre}"    # ${s.name}: its ${what}, the effect recoloured\nbase = "${pre === 'ev80' ? o.key : o.armed.key}"\ngame_id = "${id}"\nassigned = ["${code}"]\n`;
       const [h] = hexToHsv(sum), ca = colourAmount(sum);
       fx += `\n# ${s.name}: its ${what}'s effect (${obj}), recoloured\n[[VRFW.EffectRecolor]]\nobject = "${obj}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\nhue = ${h.toFixed(1)}\nmode = "set"\nsaturation = ${(ca).toFixed(3)}\nvalue = 1.000\ncolorize = ${(0.3 * ca).toFixed(3)}\nkeep_whites = 0.92\nmask_saturation = [0.08, 1.0]\n`;
       fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${obj}"]\nset = ["${obj}", "common/effect/event/${pre}/${copy}/${copy}.objbin"]\n`;
@@ -720,7 +729,7 @@ async function spiritBuild(progress) {
         if (m) out.bins[`assets/event/${pre}/${cl}/${cl}_${m[1]}`] = renamePack(b, scene, cl); }
     }
     // the model row: the game finds a spirit by its name
-    chars += `\n[[add]]\nid = "sp_${state.uid}_${code}"    # ${s.name}: copy of ${o.n.en} (${o.code})\nbase = "${M}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(code))}\nname = "${code}"\nname_text = ${hex32(crc32('name_' + code))}\n[add.new_model]\nid = ${hex32(crc32('mdl_' + code))}\nfrom = ${hex32(crc32('mdl_' + M))}    # crc32("mdl_${M}")\n[add.new_model.cells]\nskeleton_path = "${dir}/${code}/${code}.objbin"\n`;
+    chars += `\n[[add]]\nid = "sp_${state.uid}_${code}"    # ${s.name}: copy of ${o.n.en} (${o.code})\ntemplate = "${M}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(code))}\nname = "${code}"\nname_text = ${hex32(crc32('name_' + code))}\n[add.new_model]\nid = ${hex32(crc32('mdl_' + code))}\nfrom = ${hex32(crc32('mdl_' + M))}    # crc32("mdl_${M}")\n[add.new_model.cells]\nskeleton_path = "${dir}/${code}/${code}.objbin"\n`;
     // its texts
     const nameId = hex32(crc32(`${MOD}.${code}_name`)), descId = hex32(crc32(`${MOD}.${code}_desc`));   // (the rows' ids below)
     const desc = l => (l === 'pt' ? PT : l === 'es' ? ES : {})['A recoloured copy of {name}.'] || 'A recoloured copy of {name}.';
@@ -738,7 +747,7 @@ async function spiritBuild(progress) {
       const cuts = [['', o.lev], ...(o.lfail ? [['_fail', o.lfail]] : [])];
       cuts.forEach(([suf, from], i) => {
         const id = `${from.slice(0, 4)}_${String(50000 + state.block * 500 + 400 + (s.n % 50) * 2 + i)}`;
-        anims += `\n[[add]]\nid = "${mv}${suf}"\nbase = "${from}"\ngame_id = "${id}"\n`;
+        anims += `\n[[add]]\nid = "${mv}${suf}"\nbase = "${o.lk}"\n${suf ? 'base_event = "fail"\n' : ''}game_id = "${id}"\n`;
         fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"    # ${s.name}: ${o.lnm}${suf ? ' (failure)' : ''}\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${M}_s00_p<VARIATION>", "${M}"]\nset = ["${M}_s00_p<VARIATION>", "${code}"]\n`;
       });
       tech += `\n[[add]]\nid = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\nmanual = false\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(o.lnm + ' (' + s.name + ')')}\n`).join('');
@@ -794,7 +803,7 @@ async function spiritBuild(progress) {
         }
         looks += `\n[[VRFW.LookClothes]]\nid = "${ka}"    # ${s.name}'s armour (copy of ${o.armed.ka})\nrows = [\n` + rowsA.map(r => '  [' + [meshOf[r[0]] || r[0], `_armd/${ka}/${ka}_10.g4tx`, ...r.slice(2)].map(x => typeof x === 'string' ? tstr(x) : String(x)).join(', ') + '],\n').join('') + ']\n';
         const an = `sp_${state.uid}_${code}_armed`, card = hex32(crc32(`${MOD}.${an}_card`));
-        chars += `\n[[add]]\nid = "${an}"    # the armed form of ${s.name}\nbase = "${o.armed.chara}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(`${MOD}.${an}`))}\nname = "evt_${ka}"\n[add.new_model]\nid = ${hex32(crc32(`${MOD}.${an}_model`))}\nfrom = "${o.armed.chara}"\n[add.new_model.cells]\nclothes = ${hex32(crc32(ka))}\nshoes = 0\ngloves = 0\nforce_kit = 1\n[[add.cards]]\nid = ${card}\n`;
+        chars += `\n[[add]]\nid = "${an}"    # the armed form of ${s.name}\ntemplate = "${o.armed.chara}"\nbattle = false\n[add.base_row]\nid = ${hex32(crc32(`${MOD}.${an}`))}\nname = "evt_${ka}"\n[add.new_model]\nid = ${hex32(crc32(`${MOD}.${an}_model`))}\nfrom = "${o.armed.chara}"\n[add.new_model.cells]\nclothes = ${hex32(crc32(ka))}\nshoes = 0\ngloves = 0\nforce_kit = 1\n[[add.cards]]\nid = ${card}\n`;
         const akey = `was_${state.uid}_${code}`;
         tech += `\n# ${s.name}'s armed form\n[[VRFW.HissatsuAuraCommand]]\nid = "${akey}"\nfrom = "${o.armed.key}"\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}, chara_param = ${card}${el ? `, element = ${ELEMENT_NUM[el]}` : ''}${clone.ev81 ? `, event = ${hex32(crc32(clone.ev81))}` : ''} }\ncharas = []\n`;
         trans += `\n[[add]]\nid = "${akey}"    # ${s.name}\nkind = "armour"\nsource = { spirit = "${key}" }\ntechniques = { keep_spirit = true }\ntrigger = { cpu = true }\nstats = { mode = "own" }\nlook = { no_uniform = true }\naudio = { voice = "wearer" }\nui = { plate = "armour" }\n` + Object.entries({ de: 'Rüstung', en: 'Armour', es: 'Armadura', fr: 'Armure', it: 'Armatura', ja: 'アームド', pt: 'Armadura', zh_hans: '化身武装', zh_hant: '化身武裝' }).map(([l, t]) => `tag.${l} = "${t}"\n`).join('');
