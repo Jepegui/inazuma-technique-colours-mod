@@ -629,14 +629,14 @@ async function otherEnvWords() {
   return words;
 }
 async function spiritBuild(progress) {
-  const out = { files: {}, bins: {}, codes: new Set(), telops: new Set() };
+  const out = { files: {}, bins: {}, codes: new Set(), telops: new Set(), pins: [] };
   const mine = (state.spirits || []).map(s => ({ s, o: SPIRITS.find(x => x.key === s.key) })).filter(x => x.o);
   let chars = `type = "VRFW.Character"\nschema = 3\nlanguage = "en"\n# the keshin and totem copies (their own model, files in Framework/GameFiles/chr)\n`;
   let tech = `type = "VRFW.Hissatsu"\nschema = 3\n# keshin and totem copies: an aura command each (sold in the Training Shop), the scenes that show them\n`;
   let fx = `type = "VRFW.Effect"\nschema = 1\n# the keshin of a move that shows a fixed keshin: the copy in the move's own copy\n`, anims = `type = "VRFW.Animation"\nschema = 2\nowner = "match"\n`;
   let looks = '', trans = '';   // armours: see loadCrRows
   let rows = `type = "VRFW.Game.Text"\nschema = 2\ntable = "skill_text"\n`;
-  const sold = [];   // the Training Shop's rows: { item, price }
+  const sold = [];   // the Training Shop's rows
   let nArmour = 0, nFixed = 0, nAnims = 0, nFx = 0;
   // only the match scenes (ev6x moves, ev8x summons, ev9x): the story scenes (ev0x, event_env_config_soccer_demo) take no new row
   const env = {}, addEnv = (ev, code, tagTo, sndTo, from) => { if (!/^ev[6-9]/.test(ev)) return; const e = env[ev] = env[ev] || { tag: {}, snd: {}, sndOk: false }; if (from) e.from = from; e.tag[code] = tagTo; if (sndTo) { e.snd[code] = sndTo; e.sndOk = true; } };
@@ -716,7 +716,7 @@ async function spiritBuild(progress) {
       clone[pre] = id; moved[pre] = scene; nAnims++; nFx++;
       anims += `\n[[add]]\nid = "sp_${state.uid}_${code}_${pre}"    # ${s.name}: its ${what}, the effect recoloured\nbase = "${pre === 'ev80' ? o.key : o.armed.key}"\ngame_id = "${id}"\nassigned = ["${code}"]\n`;
       const [h] = hexToHsv(sum), ca = colourAmount(sum);
-      fx += `\n# ${s.name}: its ${what}'s effect (${obj}), recoloured\n[[VRFW.EffectRecolor]]\nobject = "${obj}"\ncopy = "${copy}"\ntextures = "all"\nmaterials = "all"\nvertex_colors = "all"\nparticles = true\nhue = ${h.toFixed(1)}\nmode = "set"\nsaturation = ${(ca).toFixed(3)}\nvalue = 1.000\ncolorize = ${(0.3 * ca).toFixed(3)}\nkeep_whites = 0.92\nmask_saturation = [0.08, 1.0]\n`;
+      fx += `\n# ${s.name}: its ${what}'s effect (${obj}), recoloured` + recolourToml(obj, copy, ['all', [`hue = ${h.toFixed(1)}`, `saturation = ${(ca).toFixed(3)}`, 'value = 1.000', `colorize = ${(0.3 * ca).toFixed(3)}`, 'keep_whites = 0.92', 'only_saturations = [0.08, 1.0]']]);
       fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${obj}"]\nset = ["${obj}", "common/effect/event/${pre}/${copy}/${copy}.objbin"]\n`;
     }
     for (const scene of scenes.keys()) {
@@ -750,13 +750,13 @@ async function spiritBuild(progress) {
         anims += `\n[[add]]\nid = "${mv}${suf}"\nbase = "${o.lk}"\n${suf ? 'base_event = "fail"\n' : ''}game_id = "${id}"\n`;
         fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"    # ${s.name}: ${o.lnm}${suf ? ' (failure)' : ''}\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${M}_s00_p<VARIATION>", "${M}"]\nset = ["${M}_s00_p<VARIATION>", "${code}"]\n`;
       });
-      tech += `\n[[add]]\nid = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\nmanual = false\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(o.lnm + ' (' + s.name + ')')}\n`).join('');
-      linkId = mv;
+      tech += `\n[[add]]\nid = "${mv}"\nbase = "${o.lk}"\nmanual = false\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}series = "mod"\ndescription_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(o.lnm + ' (' + s.name + ')')}\n`).join('');
+      linkId = mv; out.pins.push([mv, key]);
     } else if (o.lk && el) {
       // another element: its move too (the same cut-in, a move of its own in that element)
       const mv = `sp_${state.uid}_${code}_move`, key = o.lk.slice(0, 3) + String(60000 + state.block * 500 + 400 + s.n % 100);
-      tech += `\n[[add]]\nid = "${mv}"\nkey = "${key}"\nbase = "${o.lk}"\nmanual = false\n${elLine}description_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr((o.ln || {})[l] || o.lnm)}\n`).join('');
-      linkId = mv;
+      tech += `\n[[add]]\nid = "${mv}"\nbase = "${o.lk}"\nmanual = false\n${elLine}series = "mod"\ndescription_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr((o.ln || {})[l] || o.lnm)}\n`).join('');
+      linkId = mv; out.pins.push([mv, key]);
     }
     let extra = '';   // more cells of the command: its element (when changed) and its summon (the copy with the recoloured effect)
     if (el) extra += `, element = ${ELEMENT_NUM[el]}`;
@@ -776,8 +776,8 @@ async function spiritBuild(progress) {
       for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = pic;
     }
     const key = `${o.key.slice(0, 3)}_${state.uid}_${code}`;
-    tech += `\n# ${s.name}: copy of ${o.n.en} (${o.key})\n[[VRFW.HissatsuAuraCommand]]\nid = "${key}"\nfrom = "${o.key}"\nmanual = true\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}${extra} }\ncharas = []\n` + (linkId ? `\n[[VRFW.HissatsuAura]]\naura = "${key}"\ntechnique = "${linkId}"\n` : '');
-    sold.push(`  { item = "${key}", price = ${s.price} },    # ${s.name}`);
+    tech += `\n# ${s.name}: copy of ${o.n.en} (${o.key})\n[[VRFW.HissatsuAuraCommand]]\nid = "${key}"\nfrom = "${o.key}"\nmanual = true\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}${extra} }\ncharas = []\n` + (linkId ? `\n[[VRFW.HissatsuAura]]\naura = "${key}"\ntechnique = "${MOD}.${linkId}"\n` : '');
+    sold.push(`\n[[edit.sell]]\nprice = { "VR.Currency.Passion_Points" = ${s.price} }\nstock = 1\nitems = ["${key}"]    # ${s.name}\n`);
     // its armour (Armed): the original armour's meshes with a recoloured texture, an armed form wearing it, its transform
     if (armF) {
       const af = armF;
@@ -826,7 +826,8 @@ async function spiritBuild(progress) {
   // the armours (Armed): their looks, and the transforms (Victory Road Deluxe's armour_wearers gives them to every bearer)
   out.files[`${HD}/technique_colours_spirits.looks.toml`] = nArmour ? `type = "VRFW.Look"\nschema = 2\n# each armour copy: one row per body group, the copy's recoloured texture\n${looks}` : '';
   out.files['Techniques/Transforms/technique_colours_armours.toml'] = nArmour ? `type = "VRFW.Transform"\nif_mod = "VictoryRoadDeluxe"\nread_order = "4VictoryRoadDeluxe"\nschema = 2\n# the armed form of each keshin copy (its armed command is in technique_colours_spirits.toml)\n${trans}` : '';
-  out.files['Items/Shop/Merges/technique_colours_spirits.toml'] = any ? `type = "VRFW.Shop.Merge"\nif_mod = "VictoryRoadDeluxe"\nread_order = "4VictoryRoadDeluxe"\nschema = 1\n# the keshins and totems, sold in Victory Road Deluxe's Training Shop (the shop merge charges its section's price when the price is below the section's minimum)\n\n[[add]]\nid = "technique_colours_spirits"\nmerge = "VictoryRoadDeluxe.shops"\nextra_items = [\n${sold.join('\n')}\n]\n` : '';
+  out.files[SPIRIT_SHOP] = any ? `type = "VRFW.Shop"\nif_mod = "VictoryRoadDeluxe"\nread_order = "4VictoryRoadDeluxe"\n# the keshins and totems, sold in Victory Road Deluxe's Training Shop\n\n[[edit]]\nid = "VictoryRoadDeluxe.training_shop"\n${sold.join('')}` : '';
+  out.files['Items/Shop/Merges/technique_colours_spirits.toml'] = '';   // the shop's file up to VRFW 0.4.3
   return out;
 }
 // the copies' files of earlier runs that are not in the mod any more (their code is not used now)
@@ -850,6 +851,7 @@ async function spiritCleanup(codes, telops = new Set(), written = null) {
     for (const n of drop) await sh.removeEntry(n);
   }
 }
-const SPIRIT_FILES = [`${HD}/technique_colours_spirits.toml`, `${HD}/technique_colours_spirits.effects.toml`, `${HD}/technique_colours_spirits.animations.toml`, `${HD}/technique_colours_spirits.texts.toml`, 'Characters/technique_colours_spirits_models.toml', 'Items/Shop/Merges/technique_colours_spirits.toml', `${HD}/technique_colours_spirits.looks.toml`, 'Techniques/Transforms/technique_colours_armours.toml'];
+const SPIRIT_SHOP = 'Items/Shop/technique_colours_spirits_shop.toml';
+const SPIRIT_FILES = [SPIRIT_SHOP, `${HD}/technique_colours_spirits.toml`, `${HD}/technique_colours_spirits.effects.toml`, `${HD}/technique_colours_spirits.animations.toml`, `${HD}/technique_colours_spirits.texts.toml`, 'Characters/technique_colours_spirits_models.toml', 'Items/Shop/Merges/technique_colours_spirits.toml', `${HD}/technique_colours_spirits.looks.toml`, 'Techniques/Transforms/technique_colours_armours.toml'];
 async function writeBin(path, bytes) { const parts = path.split('/'), d = await dirAt(parts.slice(0, -1), true), f = await d.getFileHandle(parts.at(-1), { create: true }), w = await f.createWritable(); await w.write(bytes); await w.close(); }
 applyLang();

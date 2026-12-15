@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.2 - técnicas recoloreadas para Inazuma Fantasy
+TECHNIQUE COLOURS 2.3 - técnicas recoloreadas para Inazuma Fantasy
 
   1. Descomprime todo primero (la aplicación no funciona desde dentro de un zip),
      PERO NO dentro de la carpeta mods del juego (la aplicación no es un mod)
@@ -11,7 +11,7 @@ TECHNIQUE COLOURS 2.2 - técnicas recoloreadas para Inazuma Fantasy
      "mods" JUNTO a la app (no la del juego). Luego pega en la casilla que
      aparece la carpeta "mods" del juego (la que está junto a nie.exe) y pulsa
      "Guardar la carpeta". Los mods hechos con una versión antigua pasan al
-     formato de Inazuma Fantasy 0.4.0 al elegir la carpeta (cópialos antes a la
+     formato de Inazuma Fantasy 0.4.6 al elegir la carpeta (cópialos antes a la
      carpeta mods de la app).
   4. Busca la técnica original, elige el color, el nombre, el precio y el TP /
      potencia y pulsa "Crear técnica". Para ver los colores en el vídeo de la
@@ -29,7 +29,7 @@ TECHNIQUE COLOURS 2.2 - técnicas recoloreadas para Inazuma Fantasy
 
   - La aplicación solo escribe dentro de su carpeta mods (mods\TechniqueColours
     y los mods que crees con "+ Nuevo"). Nada sale de tu ordenador.
-  - Necesita Inazuma Fantasy 0.4.3 (VRFW 0.4.3) o más reciente y Victory Road Deluxe (las tiendas).
+  - Necesita Inazuma Fantasy 0.4.6 (VRFW 0.4.6) o más reciente y Victory Road Deluxe (las tiendas).
   - Antes de borrar una técnica en la aplicación, quítasela a los jugadores que la aprendieron.
   - No uses el juego en línea ni cross-save con mods.
   - Program Files: Edge y Chrome no abren carpetas dentro de Program Files,

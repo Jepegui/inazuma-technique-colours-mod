@@ -11,6 +11,7 @@ Technique Colours is a small app that runs in your browser, on your own PC. With
 - **Video preview:** load the move's video from the [official encyclopedia](https://zukan.inazuma.jp/en/skill/) and watch your colours on it (a guide: in the game only the move's effects change).
 - **Shot trail:** a copied shot gets the game's trail of its element (the glow around the flying ball) in the move's colour, in a colour of its own, or the normal one.
 - **TP and power:** keep the original's, or pick a step of the game's own scale, from 50 TP / 50 power to 120 TP / 140 power.
+- **Original colours:** tick it to keep every colour of the original and change only the name, the price, the element or the power.
 - **Element and price:** keep the original's element or choose another one; set the price in tokens (the app suggests the price the shop asks for the game's moves of that power).
 - **A tab of their own in the shop:** your moves are listed together in a tab of the Special Moves shop named after your mod, each with a book of its kind (shot, dribble, block, keeper).
 - **The name in the cut-in:** the app draws your name in the style of the game's banners, with the colours of the move's element, in one of 7 fonts or a font file of your own.
@@ -36,10 +37,10 @@ The copies are sold in Inazuma Fantasy's **Training Shop**.
 
 ## Download and use
 
-1. Go to [**Releases**](../../releases) and download `TechniqueColours-2.2.zip`.
+1. Go to [**Releases**](../../releases) and download `TechniqueColours-2.3.zip`.
 2. **Unzip it** where you like, for example in `C:\Games`. Do **not** unzip it inside the game's `mods` folder (the app is not a mod), nor inside Program Files (see below).
 3. Open **Technique Colours.bat** (it opens the app in Microsoft Edge and creates a `mods` folder next to it). While the app is open, the bat links the mods you make into the game's `mods` folder (an Inazuma Fantasy update deletes the game's `mods` folder; yours stay in the app's).
-4. In the app click **Choose the app's mods folder…** and choose the `mods` folder **next to the app** (not the game's). Then paste the game's `mods` folder (the one next to `nie.exe`) in the box that appears and click **Save the folder**. Mods made with an older version are updated to the Inazuma Fantasy 0.4.0 format when you choose the folder (copy them into the app's `mods` folder first).
+4. In the app click **Choose the app's mods folder…** and choose the `mods` folder **next to the app** (not the game's). Then paste the game's `mods` folder (the one next to `nie.exe`) in the box that appears and click **Save the folder**. Mods made with an older version are updated to the Inazuma Fantasy 0.4.6 format when you choose the folder (copy them into the app's `mods` folder first).
 5. Search the original move on the left, choose its colour, name and price, and click **Create move**. Repeat for as many as you like.
 6. For keshins and totems: click **Choose the folder of the keshin and totem files…** and choose the `pack` folder that came in the zip, open the **Keshins & totems** tab, choose one, its colours, name and price, and click **Create**.
 7. With the game closed, click **Generate the mod**. Then switch on **Technique Colours** on the launcher's Mods page. Your moves are in the Technique Shop, your keshins and totems in the Training Shop.
@@ -53,7 +54,7 @@ Before you delete a move in the app, take it off the players who learned it.
 ### Requirements
 
 - Windows with Microsoft Edge (it comes with Windows) or Google Chrome. The app uses the browser's File System Access API.
-- Inazuma Fantasy 0.4.3 or newer installed (VRFW 0.4.3), with Victory Road Deluxe (the shops).
+- Inazuma Fantasy 0.4.6 or newer installed (VRFW 0.4.6), with Victory Road Deluxe (the shops).
 - Do not use online play or cross-save with mods.
 
 ## How it works
@@ -123,13 +124,13 @@ O Technique Colours é uma app que corre no browser, no teu PC, e cria **técnic
 **Separador próprio na loja (novo na 2.2):** as tuas técnicas ficam juntas num separador da loja de técnicas com o nome do teu mod, cada uma com o livro do seu tipo. A app sugere também um preço, o que a loja pede pelas técnicas do jogo com a mesma força.
 
 Para usar:
-1. Em [**Releases**](../../releases), descarrega o `TechniqueColours-2.2.zip` e **descomprime-o** (por exemplo em `C:\Games`; **não** dentro da pasta `mods` nem dentro de Program Files).
-2. Abre o **Technique Colours.bat** (cria a pasta `mods` ao lado dele e, com a app aberta, liga os teus mods à pasta `mods` do jogo). Na app, escolhe a pasta **mods ao lado da app** (não a do jogo), cola a pasta `mods` do jogo (a do `nie.exe`) na caixa e carrega em **Guardar a pasta**. Os mods antigos passam ao formato 0.4.0 quando escolhes a pasta.
+1. Em [**Releases**](../../releases), descarrega o `TechniqueColours-2.3.zip` e **descomprime-o** (por exemplo em `C:\Games`; **não** dentro da pasta `mods` nem dentro de Program Files).
+2. Abre o **Technique Colours.bat** (cria a pasta `mods` ao lado dele e, com a app aberta, liga os teus mods à pasta `mods` do jogo). Na app, escolhe a pasta **mods ao lado da app** (não a do jogo), cola a pasta `mods` do jogo (a do `nie.exe`) na caixa e carrega em **Guardar a pasta**. Os mods antigos passam ao formato 0.4.6 quando escolhes a pasta.
 3. Procura a técnica original, escolhe a cor, o nome e o preço e carrega em **Criar técnica**.
 4. Para keshins e totens: em **Escolher a pasta dos ficheiros das keshins e totens…** escolhe a pasta `pack` que vem no zip, abre o separador **Keshins & totems**, escolhe uma, as cores, o nome e o preço e carrega em **Criar**.
 5. Com o jogo fechado, carrega em **Gerar o mod** e liga o **Technique Colours** no launcher.
 
-Precisas do Inazuma Fantasy 0.4.3 (VRFW 0.4.3) ou mais recente com o Victory Road Deluxe, e do Edge ou do Chrome. Antes de apagar uma técnica na app, tira-a aos jogadores que a aprenderam. Não uses jogo online nem cross-save com mods.
+Precisas do Inazuma Fantasy 0.4.6 (VRFW 0.4.6) ou mais recente com o Victory Road Deluxe, e do Edge ou do Chrome. Antes de apagar uma técnica na app, tira-a aos jogadores que a aprenderam. Não uses jogo online nem cross-save com mods.
 
 > **Program Files:** o Edge e o Chrome não deixam uma página abrir pastas dentro de `Program Files`, `Program Files (x86)`, `Windows` ou `AppData`. Mantém a app (com a pasta `mods` dela) fora delas, por exemplo em `C:\Games`. O jogo pode ficar onde está: a app liga os mods dela à pasta `mods` do jogo.
 
@@ -142,12 +143,12 @@ Technique Colours es una aplicación que funciona en el navegador, en tu PC, y c
 **Pestaña propia en la tienda (nuevo en 2.2):** tus técnicas quedan juntas en una pestaña de la tienda de técnicas con el nombre de tu mod, cada una con el libro de su tipo. La aplicación sugiere también un precio, el que la tienda pide por las técnicas del juego con la misma potencia.
 
 Para usarla:
-1. En [**Releases**](../../releases), descarga `TechniqueColours-2.2.zip` y **descomprímelo** (por ejemplo en `C:\Games`; **no** dentro de la carpeta `mods` ni dentro de Program Files).
-2. Abre **Technique Colours.bat** (crea la carpeta `mods` a su lado y, con la app abierta, enlaza tus mods con la carpeta `mods` del juego). En la app, elige la carpeta **mods junto a la app** (no la del juego), pega la carpeta `mods` del juego (la de `nie.exe`) en la casilla y pulsa **Guardar la carpeta**. Los mods antiguos pasan al formato 0.4.0 al elegir la carpeta.
+1. En [**Releases**](../../releases), descarga `TechniqueColours-2.3.zip` y **descomprímelo** (por ejemplo en `C:\Games`; **no** dentro de la carpeta `mods` ni dentro de Program Files).
+2. Abre **Technique Colours.bat** (crea la carpeta `mods` a su lado y, con la app abierta, enlaza tus mods con la carpeta `mods` del juego). En la app, elige la carpeta **mods junto a la app** (no la del juego), pega la carpeta `mods` del juego (la de `nie.exe`) en la casilla y pulsa **Guardar la carpeta**. Los mods antiguos pasan al formato 0.4.6 al elegir la carpeta.
 3. Busca la técnica original, elige el color, el nombre y el precio y pulsa **Crear técnica**.
 4. Para keshins y tótems: en **Elegir la carpeta de los archivos de keshins y tótems…** elige la carpeta `pack` que viene en el zip, abre la pestaña **Keshins & totems**, elige una, los colores, el nombre y el precio y pulsa **Crear**.
 5. Con el juego cerrado, pulsa **Generar el mod** y activa **Technique Colours** en el launcher.
 
-Necesitas Inazuma Fantasy 0.4.3 (VRFW 0.4.3) o más reciente con Victory Road Deluxe, y Edge o Chrome. Antes de borrar una técnica en la aplicación, quítasela a los jugadores que la aprendieron. No uses el juego en línea ni cross-save con mods.
+Necesitas Inazuma Fantasy 0.4.6 (VRFW 0.4.6) o más reciente con Victory Road Deluxe, y Edge o Chrome. Antes de borrar una técnica en la aplicación, quítasela a los jugadores que la aprendieron. No uses el juego en línea ni cross-save con mods.
 
 > **Program Files:** Edge y Chrome no dejan que una página abra carpetas dentro de `Program Files`, `Program Files (x86)`, `Windows` o `AppData`. Mantén la aplicación (con su carpeta `mods`) fuera de ellas, por ejemplo en `C:\Games`. El juego puede quedarse donde está: la app enlaza sus mods con la carpeta `mods` del juego.

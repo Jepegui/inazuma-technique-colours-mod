@@ -1,4 +1,4 @@
-"""Lists the glow auras each move's cut-in puts on its actors (command 0xC3FB5CC5 = CMD_C3FB5CC5: [actor, aura, …]), for the
+"""Lists the glow auras (and in which cut-in and list each one is) each move's cut-in puts on its actors (command 0xC3FB5CC5 = CMD_C3FB5CC5: [actor, aura, …]), for the
 src/data/auras.json (read by make_techniques.py). Reads the command lists VRFW writes to its cache for copied cut-ins (the TCSurvey test mod
 copies every move's cut-in to <pre>_2NNNN, in the order of src/data/techniques.json).
 Usage: python tools/survey_auras.py <folder with the copied *_eff.cfg.bin and *.cfg.bin>"""
@@ -21,7 +21,7 @@ def survey(folder):
             if e not in evs and not e.startswith('ev74'): evs.append(e)
     copy = {}
     for e in evs: pre = e[:4]; copy[f'{pre}_{20000 + cnt.get(pre, 0)}'] = e; cnt[pre] = cnt.get(pre, 0) + 1
-    found, seen = {}, 0
+    found, seen = {}, 0   # scene -> {(actor, aura): {lists}}
     for f in sorted(pathlib.Path(folder).glob('*.cfg.bin')):
         m = re.match(r'(ev\d\d_2\d{4})(_eff)?\.cfg\.bin$', f.name)
         if not m or m[1] not in copy: continue
@@ -29,10 +29,20 @@ def survey(folder):
         # the header entry (crc, …) is followed by its args entry: the aura command's args are the entry after its header
         for i, c in enumerate(cmds[:-1]):
             if len(c) >= 2 and c[1] == AURA_CMD and isinstance(cmds[i + 1][0], str) and len(cmds[i + 1]) > 1 and isinstance(cmds[i + 1][1], str):
-                pair = cmds[i + 1][:2]
-                if pair not in found.setdefault(copy[m[1]], []): found[copy[m[1]]].append(pair)
-    by_tech = {t['k']: sum((found.get(e, []) for e in [t['ev']] + ([t['fail']] if t.get('fail') else [])), []) for t in techs}
-    return {k: [list(x) for x in dict.fromkeys(map(tuple, v))] for k, v in by_tech.items() if v}, seen
+                found.setdefault(copy[m[1]], {}).setdefault(tuple(cmds[i + 1][:2]), set()).add('eff' if m[2] else 'evt')
+    # [actor, aura] in every cut-in of the move; + "main" / "fail" when only in its success / failure cut-in; + "evt" when the
+    # command is in the evt list (a swap written for a cut-in or list that lacks it is skipped by VRFW with an error)
+    out = {}
+    for t in techs:
+        scenes = [('main', t['ev'])] + ([('fail', t['fail'])] if t.get('fail') else []); got = {}
+        for where, e in scenes:
+            for pair, lists in found.get(e, {}).items(): g = got.setdefault(pair, [set(), set()]); g[0].add(where); g[1] |= lists
+        rows = []
+        for pair, (wh, lists) in got.items():
+            row = list(pair) + ([next(iter(wh))] if len(wh) < len(scenes) else [''] if lists == {'evt'} else []) + (['evt'] if lists == {'evt'} else [])
+            rows.append(row)
+        if rows: out[t['k']] = rows
+    return out, seen
 if __name__ == '__main__':
     au, seen = survey(sys.argv[1])
     assert seen, 'no copied cut-in lists in that folder'

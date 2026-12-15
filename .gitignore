@@ -6,3 +6,5 @@ desktop.ini
 # release zips and the keshin files (game files): never in the repository
 *.zip
 pack/
+# the mods made while testing the app
+app/mods/

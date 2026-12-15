@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.2 - recoloured special moves for Inazuma Fantasy
+TECHNIQUE COLOURS 2.3 - recoloured special moves for Inazuma Fantasy
 
   1. Unzip everything first (the app does not work from inside a zip),
      NOT inside the game's mods folder (the app is not a mod), nor inside
@@ -11,7 +11,7 @@ TECHNIQUE COLOURS 2.2 - recoloured special moves for Inazuma Fantasy
      folder NEXT TO the app (not the game's). Then paste the game's "mods"
      folder (the one next to nie.exe) in the box that appears, and click
      "Save the folder". Mods made with an older version are updated to the
-     Inazuma Fantasy 0.4.0 format when you choose the folder (copy them into
+     Inazuma Fantasy 0.4.6 format when you choose the folder (copy them into
      the app's mods folder first).
   4. Search the original move, choose its colour, name, price and TP / power,
      and click "Create move". To preview the colours on the move's video,
@@ -29,7 +29,7 @@ TECHNIQUE COLOURS 2.2 - recoloured special moves for Inazuma Fantasy
 
   - The app only writes inside its own mods folder (mods\TechniqueColours and
     the mods you make with "+ New"). Nothing leaves your computer.
-  - Needs Inazuma Fantasy 0.4.3 (VRFW 0.4.3) or newer and Victory Road Deluxe (the shops).
+  - Needs Inazuma Fantasy 0.4.6 (VRFW 0.4.6) or newer and Victory Road Deluxe (the shops).
   - Before you delete a move in the app, take it off the players who learned it.
   - Do not use online play or cross-save with mods.
   - Program Files: Edge and Chrome cannot open folders inside Program Files,
