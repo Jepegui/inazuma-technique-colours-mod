@@ -410,6 +410,7 @@ const PT = {
   'Your moves': 'As tuas técnicas', 'Generate the mod': 'Gerar o mod',
   'Writes <b>mods\\{mod}</b>. Close the game first.': 'Escreve <b>mods\\{mod}</b>. Fecha o jogo antes.',
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica é uma cópia da original (a mesma animação; a força e o TP da original ou do degrau que escolheres) com o efeito noutra cor e um nome teu; a original fica como está. Ficam à venda na loja de técnicas do Inazuma Fantasy. A pré-visualização é uma aproximação: o resultado real só se vê no jogo.',
+  'Use my own picture (PNG)…': 'Usar uma imagem minha (PNG)…', 'Picture «{name}» added: the banner is this PNG as it is (1728x352 with a transparent background, like the game\'s). It is kept in the mod and used every time it is generated.': 'Imagem «{name}» juntada: o nome na animação é este PNG tal como está (1728x352 com fundo transparente, como os do jogo). Fica guardada no mod e é usada sempre que o geras.', '«{name}» could not be read as a picture (use a .png file).': 'Não foi possível ler «{name}» como imagem (usa um ficheiro .png).',
   'Add a font file…': 'Juntar um ficheiro de letra…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Letra «{name}» juntada: já está na lista de letras de todas as técnicas, keshins e totens deste mod.',
   'Font of the name': 'Letra do nome', '(default)': '(predefinida)', 'Your own font file…': 'Um ficheiro de letra teu…', 'Choose file…': 'Escolher ficheiro…', 'no file chosen yet': 'ainda sem ficheiro',
   'Font «{name}» loaded. Every move that uses your own font takes it when you generate the mod.': 'Letra «{name}» carregada. Todas as técnicas que usam a tua letra ficam com ela quando gerares o mod.',
@@ -493,6 +494,7 @@ const ES = {
   'Your moves': 'Tus técnicas', 'Generate the mod': 'Generar el mod',
   'Writes <b>mods\\{mod}</b>. Close the game first.': 'Escribe <b>mods\\{mod}</b>. Cierra el juego antes.',
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica es una copia de la original (la misma animación; la potencia y el TP de la original o del nivel que elijas) con el efecto en otro color y un nombre tuyo; la original queda como está. Se venden en la tienda de técnicas de Inazuma Fantasy. La vista previa es una aproximación: el resultado real solo se ve en el juego.',
+  'Use my own picture (PNG)…': 'Usar una imagen mía (PNG)…', 'Picture «{name}» added: the banner is this PNG as it is (1728x352 with a transparent background, like the game\'s). It is kept in the mod and used every time it is generated.': 'Imagen «{name}» añadida: el nombre en la animación es este PNG tal cual (1728x352 con fondo transparente, como los del juego). Se guarda en el mod y se usa cada vez que lo generas.', '«{name}» could not be read as a picture (use a .png file).': 'No se pudo leer «{name}» como imagen (usa un archivo .png).',
   'Add a font file…': 'Añadir un archivo de fuente…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Fuente «{name}» añadida: ya está en la lista de fuentes de todas las técnicas, keshins y tótems de este mod.',
   'Font of the name': 'Fuente del nombre', '(default)': '(predeterminada)', 'Your own font file…': 'Tu propio archivo de fuente…', 'Choose file…': 'Elegir archivo…', 'no file chosen yet': 'aún sin archivo',
   'Font «{name}» loaded. Every move that uses your own font takes it when you generate the mod.': 'Fuente «{name}» cargada. Todas las técnicas que usan tu fuente la tendrán al generar el mod.',
@@ -818,10 +820,12 @@ const TELOP_FONTS = [['rum', 'Rum Raisin', 'TC Pointy'], ['lilita', 'Lilita One'
 // state.fonts ([{ id, name }]); a move, keshin or totem uses one by its id (f1, f2…). (1.x kept one file: app_data/custom_font.)
 const FONT_DIR = 'app_data/fonts';
 const ownFonts = new Map();   // id → { name, data (ArrayBuffer) } once loaded
-const isOwnFont = id => /^f\d+$/.test(id || '');
+const isOwnFont = id => /^[fp]\d+$/.test(id || '');   // f<n>: a font file, p<n>: a banner picture (PNG) of the user's
+const isPic = id => /^p\d+$/.test(id || '');
 const fontOk = id => !isOwnFont(id) || ownFonts.has(id);
 const fontStack = id => `'${ownFonts.has(id) ? 'TC Own ' + id : (TELOP_FONTS.find(f => f[0] === id) || TELOP_FONTS[0])[2]}', 'Yu Gothic UI', 'Meiryo', sans-serif`;
 async function loadOwnFont(id, name, data) {
+  if (isPic(id)) { ownFonts.set(id, { name, data, img: await createImageBitmap(new Blob([data], { type: 'image/png' })) }); return; }   // throws for a file that is not a picture
   const face = new FontFace('TC Own ' + id, data.slice(0));
   await face.load();   // throws for a file that is not a font
   document.fonts.add(face); ownFonts.set(id, { name, data });
@@ -829,21 +833,23 @@ async function loadOwnFont(id, name, data) {
 // the <option>s of a font list: the page's fonts, the user's files, and one to add another file
 const fontOptions = () => TELOP_FONTS.map(([id, n], i) => `<option value="${id}">${n}${i ? '' : ' ' + T('(default)')}</option>`).join('')
   + (state.fonts || []).filter(f => ownFonts.has(f.id)).map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')
-  + `<option value="add">${T('Add a font file…')}</option>`;
+  + `<option value="add">${T('Add a font file…')}</option><option value="addpic">${T('Use my own picture (PNG)…')}</option>`;
+// a picture of the user's in place of the drawn name, fitted into the banner and centred (the game's is 1728x352)
+const drawPic = (c, id) => { const g = c.getContext('2d'), b = ownFonts.get(id).img, s = Math.min(c.width / b.width, c.height / b.height); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(b, (c.width - b.width * s) / 2, (c.height - b.height * s) / 2, b.width * s, b.height * s); };
 // a font list and its hidden file input: «Add a font file…» asks for a file, adds it to the mod and chooses it
 function wireFonts(sel, input, value, changed) {
   let last = fontOk(value) ? value : 'rum'; sel.value = last;
-  sel.addEventListener('change', () => { if (sel.value === 'add') { sel.value = last; input.click(); } else { last = sel.value; changed(); } });
+  sel.addEventListener('change', () => { if (sel.value === 'add' || sel.value === 'addpic') { input.accept = sel.value === 'add' ? '.ttf,.otf,.woff,.woff2' : '.png,image/png'; sel.value = last; input.click(); } else { last = sel.value; changed(); } });
   input.onchange = async () => {
     const fl = input.files[0]; input.value = ''; if (!fl) return;
-    const id = 'f' + (state.nextFont = (state.nextFont || 0) + 1);
+    const pic = input.accept.includes('png'), id = (pic ? 'p' : 'f') + (state.nextFont = (state.nextFont || 0) + 1);
     try {
       const data = await fl.arrayBuffer(); await loadOwnFont(id, fl.name, data);
       state.fonts = [...(state.fonts || []), { id, name: fl.name }];
       if (root) await writeAt(`${MOD}/${FONT_DIR}/${id}`, data);
       sel.innerHTML = fontOptions(); sel.value = last = id; changed();
-      status(T('Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.', { name: fl.name }), 'ok');
-    } catch (e) { console.error(e); status(T('«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).', { name: fl.name }), 'err'); }
+      status(pic ? T('Picture «{name}» added: the banner is this PNG as it is (1728x352 with a transparent background, like the game\'s). It is kept in the mod and used every time it is generated.', { name: fl.name }) : T('Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.', { name: fl.name }), 'ok');
+    } catch (e) { console.error(e); status(pic ? T('«{name}» could not be read as a picture (use a .png file).', { name: fl.name }) : T('«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).', { name: fl.name }), 'err'); }
   };
 }
 // a mod's own fonts, read from its folder (and the one file of 1.x moved into the list)
@@ -863,11 +869,11 @@ async function loadModFonts() {
     catch (e) { console.warn('own font', f, e); }
   }
 }
-const drawTelopK = (c, text, element, font) => drawTelop(c, text, element, fontStack(font), '400', 1);
+const drawTelopK = (c, text, element, font) => isPic(font) && ownFonts.has(font) ? drawPic(c, font) : drawTelop(c, text, element, fontStack(font), '400', 1);
 // the picture and its `margins` [left, right]: the transparent px at each side of the name, measured as VRFW measures a picture
 // (alpha > 16); the game places the title and the grade badge (∞…) by them
 const telopMargins = c => { const a = c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data; let l = TELOP_W, r = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 16) { const x = ((i - 3) / 4) % TELOP_W; if (x < l) l = x; if (x >= r) r = x + 1; } return r ? [l, TELOP_W - r] : [0, 0]; };
-const telopPic = async (text, element, font) => { const fam = fontStack(font); await document.fonts.load(`400 250px ${fam}`, text); await document.fonts.ready; const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, text, element, fam, '400', 1); return { margins: telopMargins(c), blob: await new Promise(r => c.toBlob(r, 'image/png')) }; };
+const telopPic = async (text, element, font) => { const fam = fontStack(font); await document.fonts.load(`400 250px ${fam}`, text); await document.fonts.ready; const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, text, element, font); return { margins: telopMargins(c), blob: await new Promise(r => c.toBlob(r, 'image/png')) }; };
 
 // a flame-like sample
 function sample(c) {
@@ -1362,7 +1368,7 @@ async function generate(auto) {
     files[`${HD}/Telops/telops.toml`] = withKey.length ? `type = "VRFW.Telop"\nschema = 2\n` + withKey.map(t => `\n[[add]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\nimage.any = "${t.key}.png"\ninfo = ${telopRow(t.key)}\nmargins = [${pics[t.key].margins.join(', ')}]\n`).join('') : '';
     // the keshins and totems: their files are made from the user's folder of the game's files
     let sp = null;
-    if (state.spirits.length) {
+    {   // also with no copies: the game's missing banners (Plasma Shadow DF/GK) come from the same folder
       // without the folder of their files, the keshins and totems written before stay as they are
       if (packIndex) sp = await spiritBuild((i, n) => status(T('Making the copies of the keshins and totems ({i}/{n})…', { i, n })));
     }
@@ -1579,8 +1585,9 @@ const spiritFiles = o => { const M = spiritModel(o); return { pkm: packFile(M + 
   tex: packFile(M + '.g4tx', /\/chr\//), icon: spiritIcon(o).f }; };
 // its name banner: the menu object that shows it (soccer10_01_<code>) and its picture in every language (telop_waza/<lang>/<code>)
 const TELOP_LANGS = ['', 'de', 'en', 'es', 'fr', 'it', 'pt', 'zh_hans', 'zh_hant'];
-const spiritTelop = o => { const obj = packFile(`soccer10_01_${o.code}.objbin`), tex = TELOP_LANGS.map(l => [l, packFile(o.code + '.g4tx', new RegExp(`telop_waza/${l ? l + '/' : ''}$`))]).filter(x => x[1]);
-  return obj && tex.length ? { obj, tex } : null; };
+// Plasma Shadow DF/GK (k000730/k000750) have no banner files in the game: theirs is made from Plasma Shadow SH's (k000740)
+const spiritTelop = (o, c = /^k0007[35]0$/.test(o.code) ? 'k000740' : o.code) => { const obj = packFile(`soccer10_01_${c}.objbin`), tex = TELOP_LANGS.map(l => [l, packFile(c + '.g4tx', new RegExp(`telop_waza/${l ? l + '/' : ''}$`))]).filter(x => x[1]);
+  return obj && tex.length ? { obj, tex, c } : null; };
 // a keshin's or totem's own move (a move of state.techs with spirit = the spirit's n): { s, o }
 const spiritOfMove = t => { if (!t || t.spirit == null) return null; const s = (state.spirits || []).find(x => x.n === t.spirit), o = s && SPIRITS.find(x => x.key === s.key); return s && o ? { s, o } : null; };
 const spiritEl = sp => sp.s.element && sp.s.element !== sp.o.el ? sp.s.element : '';
@@ -2180,12 +2187,12 @@ async function spiritBuild(progress) {
       out.telops.add(code);
       const font = fontOk(s.font) ? (s.font || 'rum') : 'rum', fam = fontStack(font);
       await document.fonts.load(`400 250px ${fam}`, s.name); await document.fonts.ready;
-      const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, s.name, el || o.el, fam, '400', 1);
+      const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, s.name, el || o.el, font);
       const px = c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data;
-      out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(tf.obj), o.code, code);
+      out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(tf.obj), tf.c, code);
       const t0 = await readTexture(tf.tex[0][1]), info = G4TX.dds(t0.d, t0.e);
       let pic = t0.d;
-      if (info.w === TELOP_W && info.h === TELOP_H) { G4TX.replaceEntry(t0.d, t0.e, px); pic = renameTex(t0.d, o.code, code); }
+      if (info.w === TELOP_W && info.h === TELOP_H) { G4TX.replaceEntry(t0.d, t0.e, px); pic = renameTex(t0.d, tf.c, code); }
       for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = pic;
     }
     const key = `${o.key.slice(0, 3)}_${state.uid}_${code}`;
@@ -2229,6 +2236,20 @@ async function spiritBuild(progress) {
     const o2 = other[ev] || { tag: {}, snd: {} };
     // a copied scene has no environment row of its own: `from` gives it its source scene's (VRFW: «give `from`»)
     tech += `\n[[VRFW.HissatsuEventEnv]]\nevent = "${ev}"\n${e.from ? `from = "${e.from}"\n` : ''}tag_words = { set = ${words({ ...o2.tag, ...e.tag })} }\n` + (e.sndOk ? `snd_tag_words = { set = ${words({ ...o2.snd, ...e.snd })} }\n` : '');
+  }
+  // the game has no name banner for Plasma Shadow DF/GK (k000730/k000750, no files of their own): drawn on Plasma Shadow SH's (k000740), one per language
+  const shTf = spiritTelop({ code: 'k000740' }), fam0 = fontStack('rum');
+  if (shTf) for (const code of ['k000730', 'k000750']) {
+    const o = SPIRITS.find(x => x.code === code); if (!o) continue;
+    out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(shTf.obj), 'k000740', code);
+    for (const [l, f] of shTf.tex) {
+      const name = o.n[l || 'ja'] || o.n.en, t = await readTexture(f), info = G4TX.dds(t.d, t.e);
+      if (info.w !== TELOP_W || info.h !== TELOP_H) continue;
+      await document.fonts.load(`400 250px ${fam0}`, name);
+      const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, name, o.el, fam0, '400', 1);
+      G4TX.replaceEntry(t.d, t.e, c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data);
+      out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = renameTex(t.d, 'k000740', code);
+    }
   }
   const any = mine.length > 0;
   out.files[`${HD}/technique_colours_spirits.toml`] = any ? tech : '';

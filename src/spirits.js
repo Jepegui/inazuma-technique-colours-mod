@@ -166,8 +166,9 @@ const spiritFiles = o => { const M = spiritModel(o); return { pkm: packFile(M + 
   tex: packFile(M + '.g4tx', /\/chr\//), icon: spiritIcon(o).f }; };
 // its name banner: the menu object that shows it (soccer10_01_<code>) and its picture in every language (telop_waza/<lang>/<code>)
 const TELOP_LANGS = ['', 'de', 'en', 'es', 'fr', 'it', 'pt', 'zh_hans', 'zh_hant'];
-const spiritTelop = o => { const obj = packFile(`soccer10_01_${o.code}.objbin`), tex = TELOP_LANGS.map(l => [l, packFile(o.code + '.g4tx', new RegExp(`telop_waza/${l ? l + '/' : ''}$`))]).filter(x => x[1]);
-  return obj && tex.length ? { obj, tex } : null; };
+// Plasma Shadow DF/GK (k000730/k000750) have no banner files in the game: theirs is made from Plasma Shadow SH's (k000740)
+const spiritTelop = (o, c = /^k0007[35]0$/.test(o.code) ? 'k000740' : o.code) => { const obj = packFile(`soccer10_01_${c}.objbin`), tex = TELOP_LANGS.map(l => [l, packFile(c + '.g4tx', new RegExp(`telop_waza/${l ? l + '/' : ''}$`))]).filter(x => x[1]);
+  return obj && tex.length ? { obj, tex, c } : null; };
 // a keshin's or totem's own move (a move of state.techs with spirit = the spirit's n): { s, o }
 const spiritOfMove = t => { if (!t || t.spirit == null) return null; const s = (state.spirits || []).find(x => x.n === t.spirit), o = s && SPIRITS.find(x => x.key === s.key); return s && o ? { s, o } : null; };
 const spiritEl = sp => sp.s.element && sp.s.element !== sp.o.el ? sp.s.element : '';
@@ -767,12 +768,12 @@ async function spiritBuild(progress) {
       out.telops.add(code);
       const font = fontOk(s.font) ? (s.font || 'rum') : 'rum', fam = fontStack(font);
       await document.fonts.load(`400 250px ${fam}`, s.name); await document.fonts.ready;
-      const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, s.name, el || o.el, fam, '400', 1);
+      const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, s.name, el || o.el, font);
       const px = c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data;
-      out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(tf.obj), o.code, code);
+      out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(tf.obj), tf.c, code);
       const t0 = await readTexture(tf.tex[0][1]), info = G4TX.dds(t0.d, t0.e);
       let pic = t0.d;
-      if (info.w === TELOP_W && info.h === TELOP_H) { G4TX.replaceEntry(t0.d, t0.e, px); pic = renameTex(t0.d, o.code, code); }
+      if (info.w === TELOP_W && info.h === TELOP_H) { G4TX.replaceEntry(t0.d, t0.e, px); pic = renameTex(t0.d, tf.c, code); }
       for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = pic;
     }
     const key = `${o.key.slice(0, 3)}_${state.uid}_${code}`;
@@ -816,6 +817,20 @@ async function spiritBuild(progress) {
     const o2 = other[ev] || { tag: {}, snd: {} };
     // a copied scene has no environment row of its own: `from` gives it its source scene's (VRFW: «give `from`»)
     tech += `\n[[VRFW.HissatsuEventEnv]]\nevent = "${ev}"\n${e.from ? `from = "${e.from}"\n` : ''}tag_words = { set = ${words({ ...o2.tag, ...e.tag })} }\n` + (e.sndOk ? `snd_tag_words = { set = ${words({ ...o2.snd, ...e.snd })} }\n` : '');
+  }
+  // the game has no name banner for Plasma Shadow DF/GK (k000730/k000750, no files of their own): drawn on Plasma Shadow SH's (k000740), one per language
+  const shTf = spiritTelop({ code: 'k000740' }), fam0 = fontStack('rum');
+  if (shTf) for (const code of ['k000730', 'k000750']) {
+    const o = SPIRITS.find(x => x.code === code); if (!o) continue;
+    out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(shTf.obj), 'k000740', code);
+    for (const [l, f] of shTf.tex) {
+      const name = o.n[l || 'ja'] || o.n.en, t = await readTexture(f), info = G4TX.dds(t.d, t.e);
+      if (info.w !== TELOP_W || info.h !== TELOP_H) continue;
+      await document.fonts.load(`400 250px ${fam0}`, name);
+      const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelop(c, name, o.el, fam0, '400', 1);
+      G4TX.replaceEntry(t.d, t.e, c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data);
+      out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = renameTex(t.d, 'k000740', code);
+    }
   }
   const any = mine.length > 0;
   out.files[`${HD}/technique_colours_spirits.toml`] = any ? tech : '';
