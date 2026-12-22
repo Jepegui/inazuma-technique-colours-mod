@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.3 - recoloured special moves for Inazuma Fantasy
+TECHNIQUE COLOURS 2.5 - recoloured special moves for Inazuma Fantasy
 
   1. Unzip everything first (the app does not work from inside a zip),
      NOT inside the game's mods folder (the app is not a mod), nor inside
@@ -27,6 +27,8 @@ TECHNIQUE COLOURS 2.3 - recoloured special moves for Inazuma Fantasy
      are sold in the Training Shop. The Armed armour gets colours of its
      own (needs Victory Road Deluxe; its outline keeps the game's colour).
 
+  - The app remembers both folders: next time they come back by themselves,
+    or with one click on "Reconnect".
   - The app only writes inside its own mods folder (mods\TechniqueColours and
     the mods you make with "+ New"). Nothing leaves your computer.
   - Needs Inazuma Fantasy 0.4.6 (VRFW 0.4.6) or newer and Victory Road Deluxe (the shops).
@@ -37,5 +39,6 @@ TECHNIQUE COLOURS 2.3 - recoloured special moves for Inazuma Fantasy
     outside them, for example in C:\Games. The game can stay where it is.
 
 The name banners use the Rum Raisin font by default, or one of six others, or a font file of your own.
+Each move can have its own name, font or PNG in each language: open "Name in other languages" in the move.
 The fonts in the app and their licences (SIL OFL 1.1 / Apache 2.0): see FONTS.txt.
 Source code (GPL-3.0): https://github.com/Jepegui/inazuma-technique-colours-mod

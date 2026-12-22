@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.3 - técnicas recoloreadas para Inazuma Fantasy
+TECHNIQUE COLOURS 2.5 - técnicas recoloreadas para Inazuma Fantasy
 
   1. Descomprime todo primero (la aplicación no funciona desde dentro de un zip),
      PERO NO dentro de la carpeta mods del juego (la aplicación no es un mod)
@@ -27,6 +27,8 @@ TECHNIQUE COLOURS 2.3 - técnicas recoloreadas para Inazuma Fantasy
      y PT / potencia propios. Se venden en la Training Shop. La armadura
      del Armed tiene colores propios (necesita Victory Road Deluxe; el contorno queda con el color del juego).
 
+  - La app recuerda las dos carpetas: la próxima vez vuelven solas, o con un
+    clic en "Reconectar".
   - La aplicación solo escribe dentro de su carpeta mods (mods\TechniqueColours
     y los mods que crees con "+ Nuevo"). Nada sale de tu ordenador.
   - Necesita Inazuma Fantasy 0.4.6 (VRFW 0.4.6) o más reciente y Victory Road Deluxe (las tiendas).
@@ -37,5 +39,6 @@ TECHNIQUE COLOURS 2.3 - técnicas recoloreadas para Inazuma Fantasy
     mods) fuera de ellas, por ejemplo en C:\Games. El juego puede quedarse donde está.
 
 Los nombres de las animaciones usan la fuente Rum Raisin por defecto, otra de seis a elegir, o un archivo de fuente tuyo.
+Cada técnica puede tener nombre, fuente o PNG propios en cada idioma: abre "Nombre en otros idiomas" en la técnica.
 Las fuentes de la app y sus licencias (SIL OFL 1.1 / Apache 2.0): ver FONTS.txt.
 Código (GPL-3.0): https://github.com/Jepegui/inazuma-technique-colours-mod

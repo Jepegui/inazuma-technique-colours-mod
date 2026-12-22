@@ -56,7 +56,7 @@ h3 { margin:0 0 4px; font-size:15px; }
 <header><b>Technique Colours</b><span id="sub"></span><select id="lang"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></header>
 <main>
   <aside class="panel">
-    <button id="pick" class="primary"></button>
+    <span style="display:flex;gap:6px;flex-wrap:wrap"><button id="pick" class="primary"></button><button id="pickother" hidden></button></span>
     <div id="where" class="hint"></div>
     <div id="linkbar" hidden><p id="linkstate" class="hint" style="margin:0"></p><label class="hint" style="display:grid;gap:4px"><span id="gplbl"></span><span style="display:flex;gap:6px"><input id="gamepathin" style="flex:1;min-width:0;background:#0b1120;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit" placeholder="C:\Program Files (x86)\Steam\steamapps\common\INAZUMA ELEVEN Victory Road\mods"><button id="gamepathsave"></button></span></label></div>
     <div id="packbar" style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;gap:6px;flex-wrap:wrap"><button id="packpick"></button><button id="packother" hidden></button></span><div id="packwhere" class="hint"></div><div id="packwarn" class="vwarn" hidden></div></div>
@@ -83,9 +83,14 @@ h3 { margin:0 0 4px; font-size:15px; }
 </main>
 <!--TOMLLIB-->
 <!--CODEC-->
+<!--FOLDERS-->
 <script>
 // ---------- the interface's languages: English, with Portuguese and Spanish (the key is the English text)
 const PT = {
+  'Reconnect «{name}»': 'Religar «{name}»',
+  'The browser did not allow «{name}». Click «Reconnect» again, or choose another folder.': 'O browser não autorizou «{name}». Clica outra vez em «Religar» ou escolhe outra pasta.',
+  '«{name}» is not where it was: choose the folder again.': '«{name}» já não está onde estava: escolhe a pasta outra vez.',
+  'The browser did not open the folder window ({err}). Open the app by double-clicking {file} and try again.': 'O browser não abriu a janela das pastas ({err}). Abre a app com duplo clique em {file} e tenta outra vez.',
   'Choose the app\'s mods folder…': 'Escolher a pasta «mods» da app…',
   'Game’s «mods» folder': 'Pasta «mods» do jogo',
   'Save the folder': 'Guardar a pasta',
@@ -133,7 +138,9 @@ const PT = {
   'Colour': 'Cor', 'Saturation ×': 'Saturação ×', 'Brightness ×': 'Brilho ×', 'Tint whites': 'Tingir brancos', 'Keep whites': 'Manter brancos', 'Keep warm colours': 'Manter cores quentes', 'Shot trail': 'Rasto do remate',
   'The effect around the ball while the shot flies (the game\'s one of its element).': 'O efeito à volta da bola enquanto o remate voa (o do jogo, do elemento da técnica).',
   'Gold, yellow, orange and red parts keep their colour (golden glows, sparks); whites are not tinted then.': 'As partes douradas, amarelas, laranja e vermelhas ficam com a cor original (brilhos dourados, faíscas); os brancos deixam de ser tingidos.',
-  'The name in the cut-in (one picture for every language):': 'O nome na animação (uma imagem para todas as línguas):',
+  'The name in the cut-in ({lang}):': 'O nome na animação ({lang}):', 'every language without its own': 'todas as línguas sem um próprio',
+  'Name in other languages': 'Nome noutras línguas', 'Same as above': 'Como em cima', 'Font or picture of the name ({lang})': 'Letra ou imagem do nome ({lang})',
+  'What you leave empty is the same as above. Each language can have its own font or PNG for the name in the cut-in; the game shows the one of the language it is in.': 'O que deixares vazio fica como em cima. Cada língua pode ter a sua letra ou PNG para o nome na animação; o jogo mostra o da língua em que estiver.',
   'This move was made with an earlier version of the app and shows the original\'s name in the cut-in.': 'Esta técnica foi criada numa versão anterior da app e mostra o nome da original na animação.',
   'Use its own name': 'Usar o nome próprio',
   '(the game sees it as another move: whoever bought it has to buy it again)': '(passa a ser outra técnica para o jogo: quem já a tiver comprado tem de a comprar outra vez)',
@@ -170,6 +177,10 @@ const PT = {
   'Nothing was written: {file} came out wrong ({err}). Please tell the app\'s author.': 'Não se escreveu nada: o {file} saiu com um erro ({err}). Avisa o autor da app, por favor.',
 };
 const ES = {
+  'Reconnect «{name}»': 'Reconectar «{name}»',
+  'The browser did not allow «{name}». Click «Reconnect» again, or choose another folder.': 'El navegador no autorizó «{name}». Haz clic otra vez en «Reconectar» o elige otra carpeta.',
+  '«{name}» is not where it was: choose the folder again.': '«{name}» ya no está donde estaba: elige la carpeta otra vez.',
+  'The browser did not open the folder window ({err}). Open the app by double-clicking {file} and try again.': 'El navegador no abrió la ventana de carpetas ({err}). Abre la app con doble clic en {file} y vuelve a intentarlo.',
   'Choose the app\'s mods folder…': 'Elegir la carpeta «mods» de la app…',
   'Game’s «mods» folder': 'Carpeta «mods» del juego',
   'Save the folder': 'Guardar la carpeta',
@@ -217,7 +228,9 @@ const ES = {
   'Colour': 'Color', 'Saturation ×': 'Saturación ×', 'Brightness ×': 'Brillo ×', 'Tint whites': 'Teñir blancos', 'Keep whites': 'Mantener blancos', 'Keep warm colours': 'Mantener colores cálidos', 'Shot trail': 'Estela del tiro',
   'The effect around the ball while the shot flies (the game\'s one of its element).': 'El efecto alrededor del balón mientras vuela el tiro (el del juego, del elemento de la técnica).',
   'Gold, yellow, orange and red parts keep their colour (golden glows, sparks); whites are not tinted then.': 'Las partes doradas, amarillas, naranjas y rojas mantienen su color (brillos dorados, chispas); los blancos dejan de teñirse.',
-  'The name in the cut-in (one picture for every language):': 'El nombre en la animación (una imagen para todos los idiomas):',
+  'The name in the cut-in ({lang}):': 'El nombre en la animación ({lang}):', 'every language without its own': 'todos los idiomas sin uno propio',
+  'Name in other languages': 'Nombre en otros idiomas', 'Same as above': 'Como arriba', 'Font or picture of the name ({lang})': 'Fuente o imagen del nombre ({lang})',
+  'What you leave empty is the same as above. Each language can have its own font or PNG for the name in the cut-in; the game shows the one of the language it is in.': 'Lo que dejes vacío queda como arriba. Cada idioma puede tener su fuente o PNG para el nombre en la animación; el juego muestra el del idioma en que esté.',
   'This move was made with an earlier version of the app and shows the original\'s name in the cut-in.': 'Esta técnica se creó con una versión anterior de la aplicación y muestra el nombre de la original en la animación.',
   'Use its own name': 'Usar su propio nombre',
   '(the game sees it as another move: whoever bought it has to buy it again)': '(el juego la ve como otra técnica: quien ya la haya comprado tiene que comprarla de nuevo)',
@@ -264,6 +277,7 @@ const FIRST_MOD = 'TechniqueColours', TAG = '# TECHCOLOURS ';
 let MOD = FIRST_MOD, allMods = [];   // allMods: { folder, state } of every mod made with the app
 const modName = (m = { folder: MOD, state }) => m.state.name || (m.folder === FIRST_MOD ? 'Technique Colours' : m.folder);
 const LANGS = ['ja', 'en', 'es', 'fr', 'de', 'it', 'pt', 'zh_hans', 'zh_hant'];
+const langName = l => new Intl.DisplayNames([LANG], { type: 'language' }).of(l.replace('_', '-'));
 const EL = { fire:'#ff6a3d', forest:'#45c46a', wind:'#3fb8ff', mountain:'#c79a4a', void:'#9b6bff' };
 const ELN = el => T({ fire: 'Fire', forest: 'Forest', wind: 'Wind', mountain: 'Mountain', void: 'Void' }[el] || el || '');
 const CATN = c => T({ shoot: 'Shot', dribble: 'Dribble', block: 'Block', catch: 'Save' }[c] || c);
@@ -280,10 +294,16 @@ function status(t, kind) { const s = $('#status'); s.hidden = false; s.textConte
 const nameOf = t => (LANG === 'pt' ? t.pt : LANG === 'es' ? t.es : t.en) || t.en;
 const baseOf = k => TECHS.find(t => t.k === k);
 
+const folders = folderMemory('techcolours', 'h', { mods: { id: 'techcolours-mods', mode: 'readwrite' }, packs: { id: 'techcolours-packs', mode: 'read' } });
+function modsButtons() {
+  const w = folders.waiting.mods;
+  $('#pick').textContent = w ? T('Reconnect «{name}»', { name: w.name }) : T('Choose the app\'s mods folder…');
+  $('#pickother').hidden = !w; $('#pickother').textContent = T('Another folder…');
+}
 function applyLang() {
   document.documentElement.lang = LANG; $('#lang').value = LANG;
   $('#sub').textContent = T('New special moves in other colours, sold in Inazuma Fantasy\'s Technique Shop (needs VRFW)');
-  $('#pick').textContent = T('Choose the app\'s mods folder…'); $('#gplbl').textContent = T('Game’s «mods» folder'); $('#gamepathsave').textContent = T('Save the folder'); watchLink();
+  modsButtons(); $('#gplbl').textContent = T('Game’s «mods» folder'); $('#gamepathsave').textContent = T('Save the folder'); watchLink();
   $('#search').placeholder = MODE === 'spirits' ? T('Search the keshin or totem…') : T('Search the original move…');
   $('#tabmoves').textContent = T('Moves'); $('#tabspirits').textContent = T('Keshins & totems'); $('#cat').hidden = MODE === 'spirits';
   const c = $('#cat').value; $('#cat').innerHTML = [['', 'All'], ['shoot', 'Shots'], ['dribble', 'Dribbles'], ['block', 'Blocks'], ['catch', 'Saves (goalkeeper)']].map(([v, l]) => `<option value="${v}">${T(l)}</option>`).join(''); $('#cat').value = c;
@@ -351,7 +371,10 @@ function open(base, edit, forSpirit) {
       <label>${T('Name in the game')}</label><input id="tname" maxlength="40" style="${field}"><span></span>
       ${sp ? '' : `<label>${T('Price (tokens)')}</label><input id="tprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span class="hint" id="tpricehint"></span>`}
       <label>${T('TP and power')}</label><select id="tier" style="width:auto"></select><span></span>
-      <label>${T('Font of the name')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="tfont" style="width:auto">${fontOptions()}</select><input type="file" id="tfontin" accept=".ttf,.otf,.woff,.woff2" hidden></span><span></span>
+      <label>${T('Font of the name')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="tfont" class="fontsel" style="width:auto">${fontOptions()}</select><input type="file" id="tfontin" accept=".ttf,.otf,.woff,.woff2" hidden></span><span></span>
+      <details id="tlangs" style="grid-column:1/-1" ${p.langs ? 'open' : ''}><summary>${T('Name in other languages')}</summary>
+        <p class="hint">${T('What you leave empty is the same as above. Each language can have its own font or PNG for the name in the cut-in; the game shows the one of the language it is in.')}</p>
+        <div class="grid">${LANGS.map(l => `<label for="tname_${l}">${langName(l)}</label><input id="tname_${l}" data-lang="${l}" maxlength="40" style="${field}"><span><select id="tfont_${l}" class="fontsel" data-lang="${l}" aria-label="${T('Font or picture of the name ({lang})', { lang: langName(l) })}" style="width:160px"><option value="">${T('Same as above')}</option>${fontOptions()}</select><input type="file" id="tfontin_${l}" hidden></span>`).join('')}</div></details>
       <label>${T('Element')}</label><select id="tel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : sp && spiritEl(sp) ? T('The keshin\'s ({el})', { el: ELN(spiritEl(sp)) }) : T('The original\'s ({el})', { el: ELN(base.el) })}</option>`).join('')}</select><span></span>
       <label for="plain">${T('Original colours')}</label><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="plain" ${p.plain ? 'checked' : ''}><span class="hint">${T('Keep them all: only the name, the price, the element or the power change.')}</span></span><span></span>
       <div class="recol" style="display:contents">
@@ -369,7 +392,7 @@ function open(base, edit, forSpirit) {
       ${partRow('xtr', base.x, p.extra, p.color, T('Other effects'), T('The cut-in has other effects too ({names}): they can keep their colour, take the move\'s colour or one of their own.', { names: extraNames(base) }))}
       </div>
     </div>
-    <div class="hint">${T('The name in the cut-in (one picture for every language):')}</div>
+    <div class="hint"><span id="teloplang"></span></div>
     ${edit && !edit.key ? `<div class="status err" style="max-width:760px">${T('This move was made with an earlier version of the app and shows the original\'s name in the cut-in.')} <button id="givekey">${T('Use its own name')}</button> ${T('(the game sees it as another move: whoever bought it has to buy it again)')}</div>` : ''}
     <canvas id="telop" width="864" height="176" style="background:#1d2234"></canvas>
     <div class="recol" style="display:contents">
@@ -419,7 +442,7 @@ function open(base, edit, forSpirit) {
     for (const x of [id, id + 'own']) $('#' + x).addEventListener('change', sync); sync(); }
   $('#apply').onclick = () => {
     const name = $('#tname').value.trim(); if (!name) { status(T('Give the move a name.'), 'err'); return; }
-    const v = { name, price: sp ? 0 : Math.max(0, Math.min(9999, Math.round(+$('#tprice').value || 0))), element: $('#tel').value, plain: $('#plain').checked || undefined, color: $('#col').value, sat: +$('#sat').value, val: +$('#val').value, colorize: +$('#colz').value, keepWhites: $('#kw').checked, keepGold: $('#kg').checked || undefined, light: +$('#light').value, font: $('#tfont').value === 'rum' ? undefined : $('#tfont').value, ...strength(),
+    const v = { name, price: sp ? 0 : Math.max(0, Math.min(9999, Math.round(+$('#tprice').value || 0))), element: $('#tel').value, plain: $('#plain').checked || undefined, color: $('#col').value, sat: +$('#sat').value, val: +$('#val').value, colorize: +$('#colz').value, keepWhites: $('#kw').checked, keepGold: $('#kg').checked || undefined, light: +$('#light').value, font: $('#tfont').value === 'rum' ? undefined : $('#tfont').value, langs: readLangs(), ...strength(),
       model: partValue('mdl', PROPS_ON && base.pr), extra: partValue('xtr', base.x), trail: partValue('trl', base.cat === 'shoot') || undefined,
       groups: groups.length ? groups.map((g, i) => ({ mode: $('#grp' + i + 'mode').value, color: $('#grp' + i + 'col').value })) : undefined };
     if (edit) Object.assign(edit, v);
@@ -437,7 +460,15 @@ function open(base, edit, forSpirit) {
     if (!confirm(T('Delete «{name}»? If a player has learned it, take it off them in the game first.', { name: edit.name }))) return;
     state.techs = state.techs.filter(x => x !== edit); cur = null; $('#editor').innerHTML = `<div class="empty">${T('Deleted. Choose another move on the left.')}</div>`; renderChanges();
   };
-  const telop = () => { const f = $('#tfont').value; document.fonts.load(`400 250px ${fontStack(f)}`).then(() => drawTelopK($('#telop'), $('#tname').value.trim() || ' ', $('#tel').value || (sp && spiritEl(sp)) || base.el, f)); };
+  // the names (and fonts or pictures) of single languages: { fr: { name, font } }, only what was filled in
+  const readLangs = () => { const o = {}; for (const l of LANGS) { const name = $('#tname_' + l).value.trim(), font = $('#tfont_' + l).value; if (name || font) o[l] = { name: name || undefined, font: font || undefined }; } return Object.keys(o).length ? o : undefined; };
+  let shown = '';   // the language in the preview: the last one touched ('' = the main name)
+  const telop = () => { const t = { name: $('#tname').value.trim() || ' ', font: $('#tfont').value, langs: readLangs() }, f = fontIn(t, shown);
+    $('#teloplang').textContent = T('The name in the cut-in ({lang}):', { lang: shown ? langName(shown) : T('every language without its own') });
+    document.fonts.load(`400 250px ${fontStack(f)}`).then(() => drawTelopK($('#telop'), nameIn(t, shown), $('#tel').value || (sp && spiritEl(sp)) || base.el, f)); };
+  for (const l of LANGS) { const saved = (p.langs || {})[l] || {}; $('#tname_' + l).value = saved.name || ''; $('#tname_' + l).addEventListener('input', telop);
+    wireFonts($('#tfont_' + l), $('#tfontin_' + l), fontOk(saved.font) ? saved.font || '' : '', () => telop()); }
+  ed.querySelector('.grid').addEventListener('focusin', e => { const l = e.target.dataset.lang || ''; if (l !== shown && (l || /^t(name|font)$/.test(e.target.id))) { shown = l; telop(); } });
   for (const id of ['tname', 'tel']) $('#' + id).addEventListener('input', telop);
   $('#col').addEventListener('input', telop);
   // the font: one of the page's, or a font file of the user's (any number of them, each move picks its own)
@@ -445,7 +476,7 @@ function open(base, edit, forSpirit) {
   preview(); renderList(); renderChanges(); telop();
 }
 
-// ---------- the name banner (telop): the name in the cut-in, one picture for every language
+// ---------- the name banner (telop): the name in the cut-in, one picture for every language and one more for each language with its own name, font or picture
 // The game's telop is a 1728x352 picture; VRFW takes a PNG of the mod for a move with a `key`.
 const TELOP_W = 1728, TELOP_H = 352;
 // colours by element: gradient top/mid/bottom, outline, the 3D edge behind
@@ -549,7 +580,8 @@ function wireFonts(sel, input, value, changed) {
       const data = await fl.arrayBuffer(); await loadOwnFont(id, fl.name, data);
       state.fonts = [...(state.fonts || []), { id, name: fl.name }];
       if (root) await writeAt(`${MOD}/${FONT_DIR}/${id}`, data);
-      sel.innerHTML = fontOptions(); sel.value = last = id; changed();
+      for (const s of document.querySelectorAll('.fontsel')) s.querySelector('[value=add]').before(new Option(fl.name, id));
+      sel.value = last = id; changed();
       status(pic ? T('Picture «{name}» added: the banner is this PNG as it is (1728x352 with a transparent background, like the game\'s). It is kept in the mod and used every time it is generated.', { name: fl.name }) : T('Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.', { name: fl.name }), 'ok');
     } catch (e) { console.error(e); status(pic ? T('«{name}» could not be read as a picture (use a .png file).', { name: fl.name }) : T('«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).', { name: fl.name }), 'err'); }
   };
@@ -800,11 +832,14 @@ $('#modren').addEventListener('click', () => {
 });
 // the app's own «mods» folder (next to technique-colours.html): Technique Colours.bat links its mods into the game's (an Inazuma Fantasy
 // update deletes the game's mods folder, VRFW 0.4.0 reads no mods from anywhere else)
-$('#pick').onclick = async () => {
-  let h; try { h = await window.showDirectoryPicker({ id: 'techcolours-mods', mode: 'readwrite' }); } catch (e) { return; }
+$('#pick').onclick = async () => connectMods(await folders.open('mods'));
+$('#pickother').onclick = async () => connectMods(await folders.choose('mods'));
+async function connectMods(h) {
+  modsButtons(); if (!h) return;
+  if (!packIndex) await packUse(await folders.back('packs'));   // one permission may cover both; first, so migrateAll has the keshin files
   const isGame = async () => { for (const n of ['VRFW.vrmod', 'VRFW']) { try { await h.getFileHandle(n); return true; } catch (e) { try { await h.getDirectoryHandle(n); return true; } catch (e2) { /* not this one */ } } } return false; };
   if (await isGame()) { status(T('That is the game’s «mods» folder. Choose the «mods» folder next to technique-colours.html: the app links its mods into the game.'), 'err'); return; }
-  root = h;
+  root = h; folders.keep('mods', h); modsButtons();
   $('#where').textContent = T('Folder: {name}', { name: root.name }); $('#pfwarn').hidden = true;
   status(T('Mods folder connected.'), 'ok');
   await loadMods(); await loadCrRows(); renderChanges(); $('#write').disabled = false;
@@ -813,7 +848,7 @@ $('#pick').onclick = async () => {
   $('#gamepathsave').onclick = async () => { await writeAt('game-path.txt', new TextEncoder().encode($('#gamepathin').value.trim().replace(/^"|"$/g, ''))); status(T('Saved. The mods are linked in a few seconds.'), 'ok'); };
   watchLink(); if (!linkTimer) linkTimer = setInterval(watchLink, 5000);
   await migrateAll();
-};
+}
 // tells link-mods.ps1 the app is open, and shows what it last wrote (mods\game-link.txt, every 3 s while it runs)
 let linkTimer = null;
 async function watchLink() {
@@ -862,6 +897,11 @@ const TELOP_LIKE = { whs: 'whs10160', whd: 'whd10110', whk: 'whk01550', who: 'wh
 // a copy's own skill_telop_info_config row (title and grade badge margins): the original's is shared with the original move, so
 // its margins stayed the original name's and the ∞ of the last grade fell on our letters (Lance of Blood on Gungnir's)
 const telopRow = key => hex32(crc32('tc_telop_' + key));
+// a move's name and font in a language (its own, or the main ones), and whether its banner is another picture than the main one
+const nameIn = (t, l) => ((t.langs || {})[l] || {}).name || t.name;
+const fontIn = (t, l) => ((t.langs || {})[l] || {}).font || t.font || 'rum';
+const ownTelop = (t, l) => { const f = fontIn(t, l); return f !== (t.font || 'rum') || (nameIn(t, l) !== t.name && !(isPic(f) && ownFonts.has(f))); };
+const fontsOf = t => [t.font, ...Object.values(t.langs || {}).map(x => x.font)];
 const TRAIL_LETTER = { mountain: 'a', wind: 'b', fire: 'c', forest: 'd', void: 'e' };
 // the mod's own tab in Victory Road Deluxe's Special Moves shop (as its Talents tab): the moves' books get a sub-kind of
 // this mod per kind of move (a number of its id block, so two mods of the app never share one), drawn with our own books
@@ -1048,7 +1088,7 @@ async function generate(auto) {
           fx += `\n[[VRFW.EffectShotAura]]\nid = "${name}_trail_row"    # keeps the row of ${name}_trail (${msp.s.name}'s move)\nwhen = { techniques = [${keys.map(k => `"${k}"`).join(', ')}] }\naura = "${name}_trail"\nlike = "${like}"\n`;
         }
       }
-      tech += `\n[[add]]\nid = "${name}"\n${t.key ? `cells = { telopInfoId = ${telopRow(t.key)} }\n` : ''}base = "${t.k}"\nmanual = ${msp ? 'false' : `{ cells = { 6 = ${bookKind(base.cat)} } }`}\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}series = "mod"\ndescription_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(t.name)}\n`).join('');
+      tech += `\n[[add]]\nid = "${name}"\n${t.key ? `cells = { telopInfoId = ${telopRow(t.key)} }\n` : ''}base = "${t.k}"\nmanual = ${msp ? 'false' : `{ cells = { 6 = ${bookKind(base.cat)} } }`}\nevent = "${MOD}.${evs[0].name}"\n${t.fail ? `fail_event = "${MOD}.${evs[1].name}"\n` : ''}${moveEl(t) !== base.el ? `element = "${moveEl(t)}"\n` : ''}${strengthToml(t)}series = "mod"\ndescription_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(nameIn(t, l))}\n`).join('');
       if (!msp) shop += `\n  [[edit.sell]]\n  price = { "VR.Currency.Passion_Points" = ${t.price} }\n  items = ["${MOD}.${name}"]    # ${t.name}\n`;
     }
     tech += moveEnv;
@@ -1058,7 +1098,7 @@ async function generate(auto) {
       'Characters/technique_colours_models.toml': nChars ? chars : '',
       ...shopTabFiles(state.techs.some(t => !t.spirit)),
     };
-    // the name banners: one picture per move (in every language), for the moves that have a key
+    // the name banners: one picture per move (and one per language of its own), for the moves that have a key
     const withKey = state.techs.filter(t => t.key);
     // (VRFW takes the telop's format from the `from` move's own: a few moves have none in the game, as Meteor Blade A, whose
     // cut-in then showed a white box: their format comes from a move of the same kind that has one, as Inazuma Fantasy does)
@@ -1066,8 +1106,12 @@ async function generate(auto) {
     // VRFW looks for soccer10_01_<from> (Pelion Whip, whs02722: «the game has no menu object soccer10_01_whs02722.objbin»)
     const totemMoves = new Set(SPIRITS.filter(o => o.kind === 'totem').map(o => o.lk));
     const telopFrom = k => TELOP_NONE.has(k) || totemMoves.has(k) ? TELOP_LIKE[k.slice(0, 3)] || 'whs10160' : k;
-    const pics = {}; for (const t of withKey) pics[t.key] = await telopPic(t.name, moveEl(t), t.font);
-    files[`${HD}/Telops/telops.toml`] = withKey.length ? `type = "VRFW.Telop"\nschema = 2\n` + withKey.map(t => `\n[[add]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\nimage.any = "${t.key}.png"\ninfo = ${telopRow(t.key)}\nmargins = [${pics[t.key].margins.join(', ')}]\n`).join('') : '';
+    const pics = {};   // key → [{ lang, file, margins, blob }]
+    for (const t of withKey) { pics[t.key] = []; for (const l of ['any', ...LANGS.filter(l => ownTelop(t, l))]) pics[t.key].push({ lang: l, file: t.key + (l === 'any' ? '' : '_' + l) + '.png', ...await telopPic(nameIn(t, l), moveEl(t), fontIn(t, l)) }); }
+    // shortcut: VRFW takes one `margins` for all the languages of a move, so the widest name's (the ∞ never falls on the letters, but sits
+    // a little away from a shorter name); per language once a mod is seen in the game with no `margins` in a row of its own (VRFW measures then)
+    const margins = t => [0, 1].map(i => Math.min(...pics[t.key].map(x => x.margins[i])));
+    files[`${HD}/Telops/telops.toml`] = withKey.length ? `type = "VRFW.Telop"\nschema = 2\n` + withKey.map(t => `\n[[add]]\nid = "${t.key}"    # ${t.name}\nfrom = "${telopFrom(t.k)}"\n${pics[t.key].map(x => `image.${x.lang} = "${x.file}"\n`).join('')}info = ${telopRow(t.key)}\nmargins = [${margins(t).join(', ')}]\n`).join('') : '';
     // the keshins and totems: their files are made from the user's folder of the game's files
     let sp = null;
     {   // also with no copies: the game's missing banners (Plasma Shadow DF/GK) come from the same folder
@@ -1082,14 +1126,15 @@ async function generate(auto) {
     for (const [p, text] of Object.entries(head)) await writeAt(`${MOD}/${p}`, text);
     await rmTree([MOD, 'changelog.toml']);   // written up to FILES_REV 10: VRFW holds 5 pages of news for all the mods together
     // the user's font files: the ones still in use are kept (and written again), the others go
-    const usedFonts = new Set([...state.techs, ...(state.spirits || [])].map(x => x.font).filter(isOwnFont));
+    const usedFonts = new Set([...state.techs, ...(state.spirits || [])].flatMap(fontsOf).filter(isOwnFont));
     for (const [id, f] of ownFonts) if (usedFonts.has(id)) await writeAt(`${MOD}/${FONT_DIR}/${id}`, f.data);
     for (const f of (state.fonts || []).filter(f => !usedFonts.has(f.id))) { try { await (await dirAt([MOD, ...FONT_DIR.split('/')])).removeEntry(f.id); } catch (e) { /* not there */ } ownFonts.delete(f.id); }
     state.fonts = (state.fonts || []).filter(f => usedFonts.has(f.id));
     try { await (await dirAt([MOD, 'app_data'])).removeEntry('custom_font'); } catch (e) { /* 1.x's file, gone already */ }
-    const noFont = [...withKey, ...(state.spirits || [])].filter(t => !fontOk(t.font));
-    for (const t of withKey) await writeAt(`${MOD}/${HD}/Telops/${t.key}.png`, pics[t.key].blob);
-    try { const d = await dirAt([MOD, ...HD.split('/'), 'Telops']), keep = new Set(withKey.map(t => t.key + '.png')), old = []; for await (const [n] of d.entries()) if (n.endsWith('.png') && !keep.has(n)) old.push(n); for (const n of old) await d.removeEntry(n); } catch (e) { /* none */ }
+    const noFont = [...withKey, ...(state.spirits || [])].filter(t => !fontsOf(t).every(fontOk));
+    const banners = Object.values(pics).flat();
+    for (const x of banners) await writeAt(`${MOD}/${HD}/Telops/${x.file}`, x.blob);
+    try { const d = await dirAt([MOD, ...HD.split('/'), 'Telops']), keep = new Set(banners.map(x => x.file)), old = []; for await (const [n] of d.entries()) if (n.endsWith('.png') && !keep.has(n)) old.push(n); for (const n of old) await d.removeEntry(n); } catch (e) { /* none */ }
     for (const [p, text] of Object.entries(files)) {
       if (text && state.techs.length) await writeAt(`${MOD}/${p}`, text);
       else { try { const parts = p.split('/'); await (await dirAt([MOD, ...parts.slice(0, -1)])).removeEntry(parts.at(-1)); } catch (e) { /* not there */ } }

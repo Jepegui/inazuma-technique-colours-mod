@@ -106,45 +106,37 @@ Object.assign(ES, {
 });
 
 // ---------- the user's folder of files: every file by its name (a spirit's files have its code in their names)
-let packRoot = null, packIndex = null, crRows = null, packSaved = null;
-// the folder is remembered (IndexedDB) and reconnected with one click: the browser asks again, in the click itself
-const packDb = () => new Promise((ok, no) => { const r = indexedDB.open('techcolours', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const packStore = async (mode, f) => { const db = await packDb(); return new Promise((ok, no) => { const tx = db.transaction('h', mode), q = f(tx.objectStore('h')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }); };
+let packRoot = null, packIndex = null, crRows = null;
 async function packUse(h) {
+  if (!h) return packUi();
   packRoot = h; $('#packwhere').textContent = T('Reading the files…');
   packIndex = await indexPacks(h); texCache.clear();
-  try { await packStore('readwrite', st => st.put(h, 'packs')); } catch (e) { /* not remembered */ }
+  folders.keep('packs', h);
   packUi(); if (MODE === 'spirits') { renderSpiritList(); if (MODE_SPIRIT) openSpirit(MODE_SPIRIT.o, MODE_SPIRIT.edit); }
 }
 function packUi() {
   const b = $('#packpick'); if (!b) return;
-  const n = (state.spirits || []).length;
+  const n = (state.spirits || []).length, w = folders.waiting.packs;
   if (packIndex) {
     b.textContent = T('Keshin and totem files: connected'); b.className = '';
     $('#packwhere').textContent = T('Folder «{name}»: files of {n} keshins and totems.', { name: packRoot.name, n: SPIRITS.filter(x => !spiritMissing(x).length).length });
   } else {
-    b.textContent = packSaved ? T('Reconnect the keshin and totem files «{name}»', { name: packSaved.name }) : T('Choose the folder of the keshin and totem files…'); b.className = 'primary';
+    b.textContent = w ? T('Reconnect the keshin and totem files «{name}»', { name: w.name }) : T('Choose the folder of the keshin and totem files…'); b.className = 'primary';
     $('#packwhere').textContent = T('Needed for the keshins and totems: the «pack» folder that comes with the app (the game\'s files of each keshin and totem).');
   }
-  $('#packother').hidden = !packSaved || !!packIndex; $('#packother').textContent = T('Another folder…');
+  $('#packother').hidden = !w || !!packIndex; $('#packother').textContent = T('Another folder…');
   $('#packwarn').hidden = !!packIndex || !n; $('#packwarn').textContent = T('⚠ This mod has {n} keshin(s)/totem(s): connect their files before «Generate the mod», or they will not be updated.', { n });
 }
 function packFlash() { const b = $('#packbar'); if (!b) return; b.scrollIntoView({ block: 'nearest' }); b.animate([{ outline: '3px solid #f5b301' }, { outline: '3px solid transparent' }], { duration: 1200, iterations: 2 }); }
-const packPick = async () => { let h; try { h = await window.showDirectoryPicker({ id: 'techcolours-packs', mode: 'read' }); } catch (e) { return; } await packUse(h); };
-$('#packpick').onclick = async () => {
-  if (packIndex) return packPick();
-  if (packSaved) {   // the remembered folder: the permission asked in the click itself
-    let ok = false; try { ok = (await packSaved.requestPermission({ mode: 'read' })) === 'granted'; } catch (e) { ok = false; }
-    if (ok) return packUse(packSaved);
-    packSaved = null; packUi(); return;
-  }
-  return packPick();
-};
-$('#packother').onclick = packPick;
-(async () => {   // at start: the folder of last time, used at once if the browser still allows it
-  try { packSaved = await packStore('readonly', st => st.get('packs')) || null; } catch (e) { packSaved = null; }
-  if (packSaved) { try { if ((await packSaved.queryPermission({ mode: 'read' })) === 'granted') { await packUse(packSaved); return; } } catch (e) { packSaved = null; } }
-  packUi();
+async function packConnect(h) {
+  await packUse(h);
+  if (h && !root) await connectMods(await folders.back('mods'));
+}
+$('#packpick').onclick = async () => packConnect(await folders.open('packs'));
+$('#packother').onclick = async () => packConnect(await folders.choose('packs'));
+(async () => {   // at start: the folders of last time, the files first (connecting the mods may write them again)
+  await packUse(await folders.back('packs'));
+  await connectMods(await folders.back('mods'));
 })();   // crRows: Character Reforged's armour meshes by model (ka……)
 async function indexPacks(dir) {
   const idx = new Map();
@@ -504,7 +496,7 @@ async function openSpirit(o, edit) {
       <label>${T('Name in the game')}</label><input id="sname" maxlength="40" style="${field}"><span></span>
       <label>${T('Price (tokens)')}</label><input id="sprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span class="hint">${T('Minimum 30: the least Inazuma Fantasy charges for a keshin or totem in the shop.')}</span>
       <label>${T('Element')}</label><select id="sel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : T('The original\'s ({el})', { el: ELN(o.el) })}</option>`).join('')}</select><span class="hint">${o.lk ? T('Its move «{m}» takes it too.', { m: o.lnm }) : ''}</span>
-      <label>${T('Name banner')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${telF ? `<input type="checkbox" id="ston" ${p.telop !== false ? 'checked' : ''}><select id="sfont" style="width:auto">${fontOptions()}</select><input type="file" id="sfontin" accept=".ttf,.otf,.woff,.woff2" hidden>` : `<span class="hint">${T('The files of this one are not in the folder ({missing}).', { missing: 'soccer10_01_' + o.code + '.objbin, telop_waza/' + o.code + '.g4tx' })}</span>`}</span><span></span>
+      <label>${T('Name banner')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${telF ? `<input type="checkbox" id="ston" ${p.telop !== false ? 'checked' : ''}><select id="sfont" class="fontsel" style="width:auto">${fontOptions()}</select><input type="file" id="sfontin" accept=".ttf,.otf,.woff,.woff2" hidden>` : `<span class="hint">${T('The files of this one are not in the folder ({missing}).', { missing: 'soccer10_01_' + o.code + '.objbin, telop_waza/' + o.code + '.g4tx' })}</span>`}</span><span></span>
       ${o.kind === 'keshin' && /^ev80_/.test(o.ev[0] || '') ? `<label>${T('Summon effect')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ssm" style="width:auto"><option value="auto">${T('The new element\'s colour (when it changes)')}</option><option value="keep">${T('As in the game')}</option><option value="new">${T('My colour')}</option></select><input type="color" id="ssc"></span><span class="hint">${T('Its summon keeps its own animation; only the effect around it changes colour.')}</span>` : ''}
     </div>
     ${telF ? `<div class="hint">${T('The name shown when it is summoned (the colours of its element, like the moves\' names):')}</div><canvas id="stelop" width="864" height="176" style="background:#1d2234;max-width:100%"></canvas>` : ''}
