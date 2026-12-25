@@ -14,8 +14,8 @@ Technique Colours is a small app that runs in your browser, on your own PC. With
 - **Original colours:** tick it to keep every colour of the original and change only the name, the price, the element or the power.
 - **Element and price:** keep the original's element or choose another one; set the price in tokens (the app suggests the price the shop asks for the game's moves of that power).
 - **A tab of their own in the shop:** your moves are listed together in a tab of the Special Moves shop named after your mod, each with a book of its kind (shot, dribble, block, keeper).
-- **The name in the cut-in:** the app draws your name in the style of the game's banners, with the colours of the move's element, in one of 7 fonts or a font file of your own, or uses a PNG of yours.
-- **Names in other languages:** give a move its own name in any of the game's 9 languages, each with its own font or PNG for the cut-in; the languages left empty take the main name.
+- **The name in the cut-in:** your name is drawn by itself in one of the 59 banner styles of Enhanc3's Telop Maker: the game's style of the move's element (**Automatic**) or any other from the list. You can also use one of 7 other fonts, a font file of your own or a PNG of yours.
+- **Names in other languages:** give a move, keshin or totem its own name in any of the game's 9 languages, each with its own font or PNG for the banner; the languages left empty take the main name.
 - **Keshins and totems:** recoloured copies of the game's 156 keshins and totems (shot, offence, defence and keeper ones), see [below](#keshins-and-totems).
 - **Several mods:** make more than one mod with **+ New** (each in its own folder, switched on or off on its own).
 - **Languages:** English, Portuguese and Spanish.
@@ -28,7 +28,7 @@ In the **Keshins & totems** tab you make a copy of a keshin or totem in colours 
 
 - **Colour groups:** the app splits its texture into the colours it is painted with (2 to 8 groups); each group keeps its colour or takes a new one, and the shading stays. A preview shows the texture and the icon before and after.
 - **Name, price and element:** another element also changes the scene it is summoned in (and its Armed scene), as in the game.
-- **The name when it is summoned:** drawn like the moves' names, in the colours of its element and the font you choose.
+- **The name when it is summoned:** drawn like the moves' names, in the style or font you choose.
 - **Armed armour:** in colours of its own; with Victory Road Deluxe any player who has the keshin can wear it. The outline keeps the game's colour (the body-group meshes are inside Victory Road Deluxe's package). Not for the Black Queen and Black King.
 - **Its move:** **Customise its move…** opens the move editor for the keshin's move (colours, name, element, TP and power). The copy of the keshin appears in the whole cut-in, and the move comes with the keshin (it is not sold).
 
@@ -86,6 +86,8 @@ The app is plain HTML and JavaScript, with no dependencies.
 | `src/fonts/` | The banner fonts (Rum Raisin by default, and six others to choose from; their licences and authors in `src/fonts/FONTS.txt`) |
 | `src/data/texture_groups.json` | The colour groups of each move's textures (names and hues only) |
 | `src/spirits.js` | The Keshins & totems tab: colour groups, copies of the files, the mod's files for them |
+| `src/telop_styles.js` | The banner styles of Enhanc3's Telop Maker: puts the name in a style and draws it (`tools/check_telop_styles.js` tests it) |
+| `src/lib/telop_engine.js`, `src/data/telop_styles.json` | The maker's drawing code, and its styles, textures and letters. `tools/make_telop_styles.py` rebuilds both from a release of the Telop Maker |
 | `src/lib/folders.js` | The folders the app remembers, and reconnecting them (the same file in the three apps) |
 | `src/lib/codec.js` | BC7 and G4TX (the game's textures), from Custom Kits |
 | `src/data/spirits.json`, `src/data/split_scenes.json` | The game's keshins and totems (keys, codes, scenes, linked move, armour), and the move scenes with a success and a failure event |
@@ -105,6 +107,7 @@ python build.py
 
 - **VRFW**: the framework that makes all of this possible (effect recolours, cut-in copies, name banners, new moves, shops), and the ids workbook the move list comes from.
 - **Inazuma Fantasy**: the Technique Shop, and the recoloured moves (the red and blue God Hands) this app follows.
+- **Enhanc3**: the Telop Maker (Hissatsu Texture Maker), its banner styles, drawing code and letters (Inazuma Telops HQ, Latin letterforms from Inazuma Custom by Adrian), used with Enhanc3's permission. Japanese names in these styles use **Reggae One** by Fontworks (SIL Open Font License 1.1).
 - **Atelier Inazuma** by muku (MIT): the method of copying a keshin's files (pack and icon renaming, ported in `src/spirits.js`) and the cfgbin reader used by `tools/make_spirits.py`; see `src/lib/LICENSE-AtelierInazuma.txt`.
 - **Character Reforged** (now inside Victory Road Deluxe): armours for any player, and the `assigned` option of its group summons that keeps a keshin in a copied cut-in.
 - **Rum Raisin** by Astigmatic (SIL Open Font License 1.1): the name banners' default font. The others to choose from: Lilita One, Spicy Rice, Titan One, Bangers (SIL OFL 1.1), Chewy and Luckiest Guy (Apache 2.0); see `src/fonts/FONTS.txt`.

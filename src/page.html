@@ -119,7 +119,7 @@ const PT = {
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica é uma cópia da original (a mesma animação; a força e o TP da original ou do degrau que escolheres) com o efeito noutra cor e um nome teu; a original fica como está. Ficam à venda na loja de técnicas do Inazuma Fantasy. A pré-visualização é uma aproximação: o resultado real só se vê no jogo.',
   'Use my own picture (PNG)…': 'Usar uma imagem minha (PNG)…', 'Picture «{name}» added: the banner is this PNG as it is (1728x352 with a transparent background, like the game\'s). It is kept in the mod and used every time it is generated.': 'Imagem «{name}» juntada: o nome na animação é este PNG tal como está (1728x352 com fundo transparente, como os do jogo). Fica guardada no mod e é usada sempre que o geras.', '«{name}» could not be read as a picture (use a .png file).': 'Não foi possível ler «{name}» como imagem (usa um ficheiro .png).',
   'Add a font file…': 'Juntar um ficheiro de letra…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Letra «{name}» juntada: já está na lista de letras de todas as técnicas, keshins e totens deste mod.',
-  'Font of the name': 'Letra do nome', '(default)': '(predefinida)', 'Your own font file…': 'Um ficheiro de letra teu…', 'Choose file…': 'Escolher ficheiro…', 'no file chosen yet': 'ainda sem ficheiro',
+  'Font of the name': 'Letra do nome', 'Your own font file…': 'Um ficheiro de letra teu…', 'Choose file…': 'Escolher ficheiro…', 'no file chosen yet': 'ainda sem ficheiro',
   'Font «{name}» loaded. Every move that uses your own font takes it when you generate the mod.': 'Letra «{name}» carregada. Todas as técnicas que usam a tua letra ficam com ela quando gerares o mod.',
   '«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).': 'Não foi possível ler «{name}» como letra (usa um ficheiro .ttf, .otf, .woff ou .woff2).',
   'Mod generated, but your own font file is missing: {names} got the default font. Choose the file again in one of them and generate the mod.': 'Mod gerado, mas falta o teu ficheiro de letra: {names} ficaram com a letra predefinida. Escolhe outra vez o ficheiro numa delas e gera o mod.',
@@ -209,7 +209,7 @@ const ES = {
   'Each move is a copy of the original (same animation; the power and TP of the original or of the step you choose) with its effect in another colour and a name of your own; the original stays as it is. They are sold in Inazuma Fantasy\'s Technique Shop. The preview is an approximation: the real result is only seen in the game.': 'Cada técnica es una copia de la original (la misma animación; la potencia y el TP de la original o del nivel que elijas) con el efecto en otro color y un nombre tuyo; la original queda como está. Se venden en la tienda de técnicas de Inazuma Fantasy. La vista previa es una aproximación: el resultado real solo se ve en el juego.',
   'Use my own picture (PNG)…': 'Usar una imagen mía (PNG)…', 'Picture «{name}» added: the banner is this PNG as it is (1728x352 with a transparent background, like the game\'s). It is kept in the mod and used every time it is generated.': 'Imagen «{name}» añadida: el nombre en la animación es este PNG tal cual (1728x352 con fondo transparente, como los del juego). Se guarda en el mod y se usa cada vez que lo generas.', '«{name}» could not be read as a picture (use a .png file).': 'No se pudo leer «{name}» como imagen (usa un archivo .png).',
   'Add a font file…': 'Añadir un archivo de fuente…', 'Font «{name}» added: it is now in the font list of every move, keshin and totem of this mod.': 'Fuente «{name}» añadida: ya está en la lista de fuentes de todas las técnicas, keshins y tótems de este mod.',
-  'Font of the name': 'Fuente del nombre', '(default)': '(predeterminada)', 'Your own font file…': 'Tu propio archivo de fuente…', 'Choose file…': 'Elegir archivo…', 'no file chosen yet': 'aún sin archivo',
+  'Font of the name': 'Fuente del nombre', 'Your own font file…': 'Tu propio archivo de fuente…', 'Choose file…': 'Elegir archivo…', 'no file chosen yet': 'aún sin archivo',
   'Font «{name}» loaded. Every move that uses your own font takes it when you generate the mod.': 'Fuente «{name}» cargada. Todas las técnicas que usan tu fuente la tendrán al generar el mod.',
   '«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).': 'No se pudo leer «{name}» como fuente (usa un archivo .ttf, .otf, .woff o .woff2).',
   'Mod generated, but your own font file is missing: {names} got the default font. Choose the file again in one of them and generate the mod.': 'Mod generado, pero falta tu archivo de fuente: {names} se quedaron con la fuente predeterminada. Vuelve a elegir el archivo en una de ellas y genera el mod.',
@@ -364,7 +364,7 @@ function open(base, edit, forSpirit) {
   // a keshin's or totem's own move: tied to it (not sold), its cut-in shows the copy of the keshin
   const sp = spiritOfMove(edit) || forSpirit || null;
   cur = { base, edit };
-  const p = edit ? { ...edit } : { name: '', price: 10, element: '', color: '#3fa2ff', sat: 1, val: 1, colorize: 0.3, keepWhites: true, light: 0 };
+  const p = edit ? { ...edit } : { name: '', font: 'e:auto', price: 10, element: '', color: '#3fa2ff', sat: 1, val: 1, colorize: 0.3, keepWhites: true, light: 0 };
   const ed = $('#editor'), field = 'background:#0b1120;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit';
   ed.innerHTML = `<h3></h3><p class="hint" id="meta"></p>
     <div class="grid">
@@ -372,9 +372,7 @@ function open(base, edit, forSpirit) {
       ${sp ? '' : `<label>${T('Price (tokens)')}</label><input id="tprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span class="hint" id="tpricehint"></span>`}
       <label>${T('TP and power')}</label><select id="tier" style="width:auto"></select><span></span>
       <label>${T('Font of the name')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="tfont" class="fontsel" style="width:auto">${fontOptions()}</select><input type="file" id="tfontin" accept=".ttf,.otf,.woff,.woff2" hidden></span><span></span>
-      <details id="tlangs" style="grid-column:1/-1" ${p.langs ? 'open' : ''}><summary>${T('Name in other languages')}</summary>
-        <p class="hint">${T('What you leave empty is the same as above. Each language can have its own font or PNG for the name in the cut-in; the game shows the one of the language it is in.')}</p>
-        <div class="grid">${LANGS.map(l => `<label for="tname_${l}">${langName(l)}</label><input id="tname_${l}" data-lang="${l}" maxlength="40" style="${field}"><span><select id="tfont_${l}" class="fontsel" data-lang="${l}" aria-label="${T('Font or picture of the name ({lang})', { lang: langName(l) })}" style="width:160px"><option value="">${T('Same as above')}</option>${fontOptions()}</select><input type="file" id="tfontin_${l}" hidden></span>`).join('')}</div></details>
+      ${langFields('t', p, field)}
       <label>${T('Element')}</label><select id="tel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : sp && spiritEl(sp) ? T('The keshin\'s ({el})', { el: ELN(spiritEl(sp)) }) : T('The original\'s ({el})', { el: ELN(base.el) })}</option>`).join('')}</select><span></span>
       <label for="plain">${T('Original colours')}</label><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="plain" ${p.plain ? 'checked' : ''}><span class="hint">${T('Keep them all: only the name, the price, the element or the power change.')}</span></span><span></span>
       <div class="recol" style="display:contents">
@@ -442,7 +440,7 @@ function open(base, edit, forSpirit) {
     for (const x of [id, id + 'own']) $('#' + x).addEventListener('change', sync); sync(); }
   $('#apply').onclick = () => {
     const name = $('#tname').value.trim(); if (!name) { status(T('Give the move a name.'), 'err'); return; }
-    const v = { name, price: sp ? 0 : Math.max(0, Math.min(9999, Math.round(+$('#tprice').value || 0))), element: $('#tel').value, plain: $('#plain').checked || undefined, color: $('#col').value, sat: +$('#sat').value, val: +$('#val').value, colorize: +$('#colz').value, keepWhites: $('#kw').checked, keepGold: $('#kg').checked || undefined, light: +$('#light').value, font: $('#tfont').value === 'rum' ? undefined : $('#tfont').value, langs: readLangs(), ...strength(),
+    const v = { name, price: sp ? 0 : Math.max(0, Math.min(9999, Math.round(+$('#tprice').value || 0))), element: $('#tel').value, plain: $('#plain').checked || undefined, color: $('#col').value, sat: +$('#sat').value, val: +$('#val').value, colorize: +$('#colz').value, keepWhites: $('#kw').checked, keepGold: $('#kg').checked || undefined, light: +$('#light').value, font: $('#tfont').value === 'rum' ? undefined : $('#tfont').value, langs: readLangs('t'), ...strength(),
       model: partValue('mdl', PROPS_ON && base.pr), extra: partValue('xtr', base.x), trail: partValue('trl', base.cat === 'shoot') || undefined,
       groups: groups.length ? groups.map((g, i) => ({ mode: $('#grp' + i + 'mode').value, color: $('#grp' + i + 'col').value })) : undefined };
     if (edit) Object.assign(edit, v);
@@ -460,15 +458,11 @@ function open(base, edit, forSpirit) {
     if (!confirm(T('Delete «{name}»? If a player has learned it, take it off them in the game first.', { name: edit.name }))) return;
     state.techs = state.techs.filter(x => x !== edit); cur = null; $('#editor').innerHTML = `<div class="empty">${T('Deleted. Choose another move on the left.')}</div>`; renderChanges();
   };
-  // the names (and fonts or pictures) of single languages: { fr: { name, font } }, only what was filled in
-  const readLangs = () => { const o = {}; for (const l of LANGS) { const name = $('#tname_' + l).value.trim(), font = $('#tfont_' + l).value; if (name || font) o[l] = { name: name || undefined, font: font || undefined }; } return Object.keys(o).length ? o : undefined; };
-  let shown = '';   // the language in the preview: the last one touched ('' = the main name)
-  const telop = () => { const t = { name: $('#tname').value.trim() || ' ', font: $('#tfont').value, langs: readLangs() }, f = fontIn(t, shown);
+  let drawn = 0, shown = '';   // the language in the preview: the last one touched ('' = the main name)
+  const telop = () => { const t = { name: $('#tname').value.trim() || ' ', font: $('#tfont').value, langs: readLangs('t') }, f = fontIn(t, shown), el = $('#tel').value || (sp && spiritEl(sp)) || base.el, n = ++drawn;
     $('#teloplang').textContent = T('The name in the cut-in ({lang}):', { lang: shown ? langName(shown) : T('every language without its own') });
-    document.fonts.load(`400 250px ${fontStack(f)}`).then(() => drawTelopK($('#telop'), nameIn(t, shown), $('#tel').value || (sp && spiritEl(sp)) || base.el, f)); };
-  for (const l of LANGS) { const saved = (p.langs || {})[l] || {}; $('#tname_' + l).value = saved.name || ''; $('#tname_' + l).addEventListener('input', telop);
-    wireFonts($('#tfont_' + l), $('#tfontin_' + l), fontOk(saved.font) ? saved.font || '' : '', () => telop()); }
-  ed.querySelector('.grid').addEventListener('focusin', e => { const l = e.target.dataset.lang || ''; if (l !== shown && (l || /^t(name|font)$/.test(e.target.id))) { shown = l; telop(); } });
+    telopLoad(nameIn(t, shown), el, f).then(() => { if (n === drawn) drawTelopK($('#telop'), nameIn(t, shown), el, f); }); };
+  wireLangs('t', p, () => telop(), l => { if (l !== shown) { shown = l; telop(); } });
   for (const id of ['tname', 'tel']) $('#' + id).addEventListener('input', telop);
   $('#col').addEventListener('input', telop);
   // the font: one of the page's, or a font file of the user's (any number of them, each move picks its own)
@@ -555,7 +549,7 @@ const FONT_DIR = 'app_data/fonts';
 const ownFonts = new Map();   // id → { name, data (ArrayBuffer) } once loaded
 const isOwnFont = id => /^[fp]\d+$/.test(id || '');   // f<n>: a font file, p<n>: a banner picture (PNG) of the user's
 const isPic = id => /^p\d+$/.test(id || '');
-const fontOk = id => !isOwnFont(id) || ownFonts.has(id);
+const fontOk = id => isStyle(id) ? id === 'e:auto' || !!telopStyle(id) : !isOwnFont(id) || ownFonts.has(id);
 const fontStack = id => `'${ownFonts.has(id) ? 'TC Own ' + id : (TELOP_FONTS.find(f => f[0] === id) || TELOP_FONTS[0])[2]}', 'Yu Gothic UI', 'Meiryo', sans-serif`;
 async function loadOwnFont(id, name, data) {
   if (isPic(id)) { ownFonts.set(id, { name, data, img: await createImageBitmap(new Blob([data], { type: 'image/png' })) }); return; }   // throws for a file that is not a picture
@@ -564,7 +558,9 @@ async function loadOwnFont(id, name, data) {
   document.fonts.add(face); ownFonts.set(id, { name, data });
 }
 // the <option>s of a font list: the page's fonts, the user's files, and one to add another file
-const fontOptions = () => TELOP_FONTS.map(([id, n], i) => `<option value="${id}">${n}${i ? '' : ' ' + T('(default)')}</option>`).join('')
+const fontOptions = () => `<optgroup label="${T('Styles by Enhanc3')}"><option value="e:auto">${T('Automatic: the game\'s style of its element')}</option>`
+  + TELOP_DATA.styles.map(s => `<option value="e:${s.id}">${esc(s.name)}</option>`).join('') + `</optgroup><optgroup label="${T('Drawn with the app\'s own letters')}">`
+  + TELOP_FONTS.map(([id, n]) => `<option value="${id}">${n}</option>`).join('') + '</optgroup>'
   + (state.fonts || []).filter(f => ownFonts.has(f.id)).map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')
   + `<option value="add">${T('Add a font file…')}</option><option value="addpic">${T('Use my own picture (PNG)…')}</option>`;
 // a picture of the user's in place of the drawn name, fitted into the banner and centred (the game's is 1728x352)
@@ -586,6 +582,18 @@ function wireFonts(sel, input, value, changed) {
     } catch (e) { console.error(e); status(pic ? T('«{name}» could not be read as a picture (use a .png file).', { name: fl.name }) : T('«{name}» could not be read as a font (use a .ttf, .otf, .woff or .woff2 file).', { name: fl.name }), 'err'); }
   };
 }
+// the names (and fonts or pictures) of single languages in an editor: its fields start with `pre` (t: a move, s: a keshin or totem)
+const langFields = (pre, p, field) => `<details id="${pre}langs" style="grid-column:1/-1" ${p.langs ? 'open' : ''}><summary>${T('Name in other languages')}</summary>
+        <p class="hint">${T('What you leave empty is the same as above. Each language can have its own font or PNG for the name in the cut-in; the game shows the one of the language it is in.')}</p>
+        <div class="grid">${LANGS.map(l => `<label for="${pre}name_${l}">${langName(l)}</label><input id="${pre}name_${l}" data-lang="${l}" maxlength="40" style="${field}"><span><select id="${pre}font_${l}" class="fontsel" data-lang="${l}" aria-label="${T('Font or picture of the name ({lang})', { lang: langName(l) })}" style="width:160px"><option value="">${T('Same as above')}</option>${fontOptions()}</select><input type="file" id="${pre}fontin_${l}" hidden></span>`).join('')}</div></details>`;
+// what was filled in: { fr: { name, font } }, or undefined
+const readLangs = pre => { const o = {}; for (const l of LANGS) { const name = $(`#${pre}name_${l}`).value.trim(), font = $(`#${pre}font_${l}`).value; if (name || font) o[l] = { name: name || undefined, font: font || undefined }; } return Object.keys(o).length ? o : undefined; };
+// changed(): a field changed; show(l): the language touched last ('' = the main name)
+function wireLangs(pre, p, changed, show) {
+  for (const l of LANGS) { const saved = (p.langs || {})[l] || {}, name = $(`#${pre}name_${l}`); name.value = saved.name || ''; name.addEventListener('input', changed);
+    wireFonts($(`#${pre}font_${l}`), $(`#${pre}fontin_${l}`), fontOk(saved.font) ? saved.font || '' : '', changed); }
+  $(`#${pre}langs`).parentElement.addEventListener('focusin', e => { const l = e.target.dataset.lang || ''; if (l || [pre + 'name', pre + 'font'].includes(e.target.id)) show(l); });
+}
 // a mod's own fonts, read from its folder (and the one file of 1.x moved into the list)
 async function loadModFonts() {
   ownFonts.clear();
@@ -603,11 +611,13 @@ async function loadModFonts() {
     catch (e) { console.warn('own font', f, e); }
   }
 }
-const drawTelopK = (c, text, element, font) => isPic(font) && ownFonts.has(font) ? drawPic(c, font) : drawTelop(c, text, element, fontStack(font), '400', 1);
+// what drawTelopK needs loaded first
+const telopLoad = (text, element, font) => isStyle(font) ? styleLoad(font, element, text) : document.fonts.load(`400 250px ${fontStack(font)}`, text);
+const drawTelopK = (c, text, element, font) => isPic(font) && ownFonts.has(font) ? drawPic(c, font) : isStyle(font) ? drawStyle(c, text, element, font) : drawTelop(c, text, element, fontStack(font), '400', 1);
 // the picture and its `margins` [left, right]: the transparent px at each side of the name, measured as VRFW measures a picture
 // (alpha > 16); the game places the title and the grade badge (∞…) by them
 const telopMargins = c => { const a = c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data; let l = TELOP_W, r = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 16) { const x = ((i - 3) / 4) % TELOP_W; if (x < l) l = x; if (x >= r) r = x + 1; } return r ? [l, TELOP_W - r] : [0, 0]; };
-const telopPic = async (text, element, font) => { const fam = fontStack(font); await document.fonts.load(`400 250px ${fam}`, text); await document.fonts.ready; const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, text, element, font); return { margins: telopMargins(c), blob: await new Promise(r => c.toBlob(r, 'image/png')) }; };
+const telopPic = async (text, element, font) => { await telopLoad(text, element, font); await document.fonts.ready; const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, text, element, font); return { margins: telopMargins(c), blob: await new Promise(r => c.toBlob(r, 'image/png')) }; };
 
 // a flame-like sample
 function sample(c) {
@@ -1164,5 +1174,6 @@ $('#tabmoves').onclick = () => setMode('moves'); $('#tabspirits').onclick = () =
 applyLang();
 </script>
 <!--SPIRITS-->
+<!--TELOPSTYLES-->
 </body>
 </html>

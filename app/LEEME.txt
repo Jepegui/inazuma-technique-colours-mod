@@ -38,7 +38,9 @@ TECHNIQUE COLOURS 2.5 - técnicas recoloreadas para Inazuma Fantasy
     Program Files (x86), Windows o AppData. Mantén la aplicación (con su carpeta
     mods) fuera de ellas, por ejemplo en C:\Games. El juego puede quedarse donde está.
 
-Los nombres de las animaciones usan la fuente Rum Raisin por defecto, otra de seis a elegir, o un archivo de fuente tuyo.
-Cada técnica puede tener nombre, fuente o PNG propios en cada idioma: abre "Nombre en otros idiomas" en la técnica.
+Los nombres de las animaciones se dibujan solos en los estilos del Telop Maker de Enhanc3 (con permiso): el estilo del
+juego para el elemento, u otro de la lista. También puedes usar una de siete fuentes, un archivo de fuente o un PNG tuyo.
+Los nombres en japonés en estos estilos usan Reggae One, de Fontworks (SIL OFL 1.1).
+Cada técnica, keshin o tótem puede tener nombre, fuente o PNG propios en cada idioma: abre "Nombre en otros idiomas".
 Las fuentes de la app y sus licencias (SIL OFL 1.1 / Apache 2.0): ver FONTS.txt.
 Código (GPL-3.0): https://github.com/Jepegui/inazuma-technique-colours-mod

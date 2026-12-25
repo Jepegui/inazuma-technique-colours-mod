@@ -7,6 +7,8 @@ page = page.replace('<!--CODEC-->', '<script>\n' + (here / 'src' / 'lib' / 'code
 page = page.replace('<!--FOLDERS-->', '<script>\n' + (here / 'src' / 'lib' / 'folders.js').read_text(encoding='utf-8') + '\n</script>')
 spirits = (here / 'src' / 'spirits.js').read_text(encoding='utf-8').replace('/*SPIRITS*/[]', (here / 'src' / 'data' / 'spirits.json').read_text(encoding='utf-8').strip()).replace('/*SPLIT*/[]', (here / 'src' / 'data' / 'split_scenes.json').read_text(encoding='utf-8').strip()).replace('/*ARMOUR_ROWS*/{}', (here / 'src' / 'data' / 'armour_rows.json').read_text(encoding='utf-8').strip())
 page = page.replace('<!--SPIRITS-->', '<script>\n' + spirits + '\n</script>')
+styles = (here / 'src' / 'telop_styles.js').read_text(encoding='utf-8').replace('/*TELOPSTYLES*/{ styles: [], textures: {}, fonts: {} }', (here / 'src' / 'data' / 'telop_styles.json').read_text(encoding='utf-8'))
+page = page.replace('<!--TELOPSTYLES-->', '<script>\n' + (here / 'src' / 'lib' / 'telop_engine.js').read_text(encoding='utf-8') + styles + '\n</script>')
 page = page.replace('/*GROUPS*/{}', (here / 'src' / 'data' / 'texture_groups.json').read_text(encoding='utf-8').strip())
 page = page.replace('/*IMAGES*/{}', json.dumps({f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((here / 'src' / 'images').glob('*.png'))}))
 page = page.replace('/*TECHS*/[]', (here / 'src' / 'data' / 'techniques.json').read_text(encoding='utf-8').strip())

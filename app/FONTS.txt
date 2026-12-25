@@ -8,6 +8,11 @@ Banner fonts embedded in the app (all from Google Fonts, through the fontsource 
 - Bangers - Vernon Adams - SIL Open Font License 1.1 (LICENSE-Bangers.txt)
 - Luckiest Guy - Astigmatic - Apache License 2.0 (LICENSE-LuckiestGuy.txt)
 
+In the styles of Enhanc3's Telop Maker:
+
+- Inazuma Telops HQ - (c) 2026 Enhanc3, Latin letterforms from Inazuma Custom by Adrian - with Enhanc3's permission
+- Reggae One (Japanese names) - Copyright 2020 The Reggae Project Authors (https://github.com/fontworks-fonts/Reggae/) - SIL Open Font License 1.1 (same text as OFL.txt)
+
 
 ========================================================================
 OFL.txt

@@ -26,7 +26,7 @@ Object.assign(PT, {
   '«{m}», as in the game. Give it colours, a name, an element and TP/power of its own (it stays tied to this keshin or totem, it is not sold):': '«{m}», como no jogo. Dá-lhe cores, nome, elemento e TP/poder próprios (fica ligada a esta keshin ou totem, não é vendida):',
   'Create the copy first; then its move «{m}» can get colours, a name and TP/power of its own.': 'Cria primeiro a cópia; depois a técnica «{m}» pode ter cores, nome e TP/poder próprios.',
   'Name banner': 'Nome no ecrã', 'Its move «{m}» takes it too.': 'A técnica «{m}» também fica com ele.',
-  'The name shown when it is summoned (the colours of its element, like the moves\' names):': 'O nome que aparece ao invocar (com as cores do elemento, como o nome das técnicas):',
+  'The name shown when it is summoned ({lang}):': 'O nome que aparece ao invocar ({lang}):',
   'Moves': 'Técnicas', 'Keshins & totems': 'Keshins e totens',
   'Search the keshin or totem…': 'Procurar a keshin ou o totem…',
   'Keshin': 'Keshin', 'Totem': 'Totem', 'Shot': 'Remate', 'Offence': 'Ataque', 'Defence': 'Defesa', 'Keeper': 'Guarda-redes',
@@ -72,7 +72,7 @@ Object.assign(ES, {
   '«{m}», as in the game. Give it colours, a name, an element and TP/power of its own (it stays tied to this keshin or totem, it is not sold):': '«{m}», como en el juego. Dale colores, nombre, elemento y PT/poder propios (queda ligada a esta keshin o tótem, no se vende):',
   'Create the copy first; then its move «{m}» can get colours, a name and TP/power of its own.': 'Crea primero la copia; luego su técnica «{m}» puede tener colores, nombre y PT/poder propios.',
   'Name banner': 'Nombre en pantalla', 'Its move «{m}» takes it too.': 'Su técnica «{m}» también lo toma.',
-  'The name shown when it is summoned (the colours of its element, like the moves\' names):': 'El nombre que aparece al invocarlo (con los colores de su elemento, como el nombre de las técnicas):',
+  'The name shown when it is summoned ({lang}):': 'El nombre que aparece al invocarlo ({lang}):',
   'Moves': 'Técnicas', 'Keshins & totems': 'Keshins y tótems',
   'Search the keshin or totem…': 'Buscar el keshin o el tótem…',
   'Keshin': 'Keshin', 'Totem': 'Tótem', 'Shot': 'Tiro', 'Offence': 'Ataque', 'Defence': 'Defensa', 'Keeper': 'Portero',
@@ -480,7 +480,7 @@ function groupRows(prefix, groups, targets) {
 }
 async function openSpirit(o, edit) {
   MODE_SPIRIT = { o, edit };
-  const p = edit ? JSON.parse(JSON.stringify(edit)) : { name: '', price: 30, body: { k: 5, t: [] }, armour: { on: !!o.armed, k: 4, t: [] } };
+  const p = edit ? JSON.parse(JSON.stringify(edit)) : { name: '', font: 'e:auto', price: 30, body: { k: 5, t: [] }, armour: { on: !!o.armed, k: 4, t: [] } };
   const ed = $('#editor'), field = 'background:#0b1120;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit';
   ed.innerHTML = `<h3></h3><p class="hint" id="meta"></p>
     <div id="spbody"></div>`;
@@ -497,9 +497,10 @@ async function openSpirit(o, edit) {
       <label>${T('Price (tokens)')}</label><input id="sprice" type="number" min="0" max="9999" value="${p.price}" style="width:110px;${field}"><span class="hint">${T('Minimum 30: the least Inazuma Fantasy charges for a keshin or totem in the shop.')}</span>
       <label>${T('Element')}</label><select id="sel" style="width:auto">${['', 'fire', 'forest', 'wind', 'mountain', 'void'].map(e => `<option value="${e}" ${(p.element || '') === e ? 'selected' : ''}>${e ? ELN(e) : T('The original\'s ({el})', { el: ELN(o.el) })}</option>`).join('')}</select><span class="hint">${o.lk ? T('Its move «{m}» takes it too.', { m: o.lnm }) : ''}</span>
       <label>${T('Name banner')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${telF ? `<input type="checkbox" id="ston" ${p.telop !== false ? 'checked' : ''}><select id="sfont" class="fontsel" style="width:auto">${fontOptions()}</select><input type="file" id="sfontin" accept=".ttf,.otf,.woff,.woff2" hidden>` : `<span class="hint">${T('The files of this one are not in the folder ({missing}).', { missing: 'soccer10_01_' + o.code + '.objbin, telop_waza/' + o.code + '.g4tx' })}</span>`}</span><span></span>
+      ${langFields('s', p, field)}
       ${o.kind === 'keshin' && /^ev80_/.test(o.ev[0] || '') ? `<label>${T('Summon effect')}</label><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ssm" style="width:auto"><option value="auto">${T('The new element\'s colour (when it changes)')}</option><option value="keep">${T('As in the game')}</option><option value="new">${T('My colour')}</option></select><input type="color" id="ssc"></span><span class="hint">${T('Its summon keeps its own animation; only the effect around it changes colour.')}</span>` : ''}
     </div>
-    ${telF ? `<div class="hint">${T('The name shown when it is summoned (the colours of its element, like the moves\' names):')}</div><canvas id="stelop" width="864" height="176" style="background:#1d2234;max-width:100%"></canvas>` : ''}
+    ${telF ? `<div class="hint" id="steloplang"></div><canvas id="stelop" width="864" height="176" style="background:#1d2234;max-width:100%"></canvas>` : ''}
     <h3>${T('Colour groups')}</h3><div class="hint">${T('The texture is split into its main colours: give each group a new colour or keep it. The shading stays.')}</div>
     <label class="hint">${T('Colour groups')}: <select id="bk" style="width:auto">${Array.from({ length: 15 }, (_, i) => i + 2).map(n => `<option ${n === p.body.k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div id="bgroups" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -516,8 +517,10 @@ async function openSpirit(o, edit) {
     ${o.lk ? `<h3>${T('Its move')}</h3><div class="hint">${edit ? (mv ? T('«{m}»: its own colours, name, element and TP/power (it comes with the keshin or totem, it is not sold).', { m: esc(mv.name) }) : T('«{m}», as in the game. Give it colours, a name, an element and TP/power of its own (it stays tied to this keshin or totem, it is not sold):', { m: esc(o.lnm) })) : T('Create the copy first; then its move «{m}» can get colours, a name and TP/power of its own.', { m: esc(o.lnm) })}</div>
       ${edit ? `<div><button id="smove">${mv ? T('Edit its move…') : T('Customise its move…')}</button></div>` : ''}` : ''}
     <div style="display:flex;gap:10px"><button id="sapply" class="primary">${edit ? T('Save') : T('Create')}</button>${edit ? `<button id="sdrop" class="danger">${T('Delete')}</button>` : ''}</div>`;
-  const telop = () => { if (!telF) return; const f = $('#sfont').value; $('#stelop').style.opacity = $('#ston').checked ? 1 : 0.35;
-    document.fonts.load(`400 250px ${fontStack(f)}`).then(() => drawTelopK($('#stelop'), $('#sname').value.trim() || ' ', $('#sel').value || o.el, f)); };
+  let drawn = 0, shown = '';   // the language in the preview: the last one touched ('' = the main name)
+  const telop = () => { if (!telF) return; const t = { name: $('#sname').value.trim() || ' ', font: $('#sfont').value, langs: readLangs('s') }, f = fontIn(t, shown), name = nameIn(t, shown), el = $('#sel').value || o.el, n = ++drawn; $('#stelop').style.opacity = $('#ston').checked ? 1 : 0.35;
+    $('#steloplang').textContent = T('The name shown when it is summoned ({lang}):', { lang: shown ? langName(shown) : T('every language without its own') });
+    telopLoad(name, el, f).then(() => { if (n === drawn) drawTelopK($('#stelop'), name, el, f); }); };
   // its summon's effect colour
   if ($('#ssm')) {
     $('#ssm').value = p.summon && p.summon.on === false ? 'keep' : p.summon && p.summon.color ? 'new' : 'auto';
@@ -530,6 +533,8 @@ async function openSpirit(o, edit) {
   // the font: one of the page's, or a font file of the user's (any number of them, each keshin or totem picks its own);
   // chosen before the first telop() so the preview of a saved keshin or totem shows its own font
   if (telF) wireFonts($('#sfont'), $('#sfontin'), p.font || 'rum', () => telop());
+  wireLangs('s', p, telop, l => { if (l !== shown) { shown = l; telop(); } });
+  if (!telF) ed.querySelectorAll('#slangs select').forEach(x => { x.hidden = true; });
   if (telF) { for (const id of ['sname', 'sel', 'sfont', 'ston']) $('#' + id).addEventListener('input', telop); $('#ston').addEventListener('change', telop); telop(); }
   const tex = await spiritTexture(f.tex), iconT = await spiritTexture(f.icon, 256);
   paint($('#btex0'), tex.small);
@@ -570,7 +575,7 @@ async function openSpirit(o, edit) {
   }
   $('#sapply').onclick = () => {
     const name = $('#sname').value.trim(); if (!name) { status(T('Give the move a name.'), 'err'); return; }
-    const v = { name, price: Math.max(0, Math.min(9999, Math.round(+$('#sprice').value || 0))), element: $('#sel').value, telop: telF ? $('#ston').checked : true,
+    const v = { name, langs: readLangs('s'), price: Math.max(0, Math.min(9999, Math.round(+$('#sprice').value || 0))), element: $('#sel').value, telop: telF ? $('#ston').checked : true,
       summon: $('#ssm') ? ($('#ssm').value === 'keep' ? { on: false } : $('#ssm').value === 'new' ? { color: $('#ssc').value } : undefined) : undefined, font: telF ? $('#sfont').value : (p.font || 'rum'), body: { k: bodyPart.k(), t: bodyPart.read(), s: bodyPart.hexes() },
       armour: armPart ? { on: $('#aon').checked, k: armPart.k(), t: armPart.read(), s: armPart.hexes(), line: armPart.line() } : { on: false, k: 4, t: [] } };
     state.spirits = state.spirits || [];
@@ -727,7 +732,7 @@ async function spiritBuild(progress) {
     const nameId = hex32(crc32(`${MOD}.${code}_name`)), descId = hex32(crc32(`${MOD}.${code}_desc`));   // (the rows' ids below)
     const desc = l => (l === 'pt' ? PT : l === 'es' ? ES : {})['A recoloured copy of {name}.'] || 'A recoloured copy of {name}.';
     const nameTxt = `${MOD}.${code}_name`, descTxt = `${MOD}.${code}_desc`;   // the cells' name_text / desc_text are the crc32 of these
-    for (const v of [null, 11]) rows += `\n[[add]]\nid = "${nameTxt}"\nkind = "noun"\n${v ? `variant = ${v}\n` : ''}` + LANGS.map(l => `text.${l} = ${tstr(s.name)}\n`).join('');
+    for (const v of [null, 11]) rows += `\n[[add]]\nid = "${nameTxt}"\nkind = "noun"\n${v ? `variant = ${v}\n` : ''}` + LANGS.map(l => `text.${l} = ${tstr(nameIn(s, l))}\n`).join('');
     rows += `\n[[add]]\nid = "${descTxt}"\nkind = "text"\n` + LANGS.map(l => `text.${l} = ${tstr(desc(l).replace('{name}', o.n[l] || o.n.en))}\n`).join('');
     // its move: the original's, or a copy of it when the move's scene shows a fixed spirit
     let linkId = '';   // the id of the move the command fires (a VRFW.HissatsuAura row), if it is not the original's
@@ -743,7 +748,7 @@ async function spiritBuild(progress) {
         anims += `\n[[add]]\nid = "${mv}${suf}"\nbase = "${o.lk}"\n${suf ? 'base_event = "fail"\n' : ''}game_id = "${id}"\n`;
         fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"    # ${s.name}: ${o.lnm}${suf ? ' (failure)' : ''}\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${M}_s00_p<VARIATION>", "${M}"]\nset = ["${M}_s00_p<VARIATION>", "${code}"]\n`;
       });
-      tech += `\n[[add]]\nid = "${mv}"\nbase = "${o.lk}"\nmanual = false\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}series = "mod"\ndescription_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(o.lnm + ' (' + s.name + ')')}\n`).join('');
+      tech += `\n[[add]]\nid = "${mv}"\nbase = "${o.lk}"\nmanual = false\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}series = "mod"\ndescription_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(((o.ln || {})[l] || o.lnm) + ' (' + nameIn(s, l) + ')')}\n`).join('');
       linkId = mv; out.pins.push([mv, key]);
     } else if (o.lk && el) {
       // another element: its move too (the same cut-in, a move of its own in that element)
@@ -758,15 +763,16 @@ async function spiritBuild(progress) {
     const tf = s.telop !== false && spiritTelop(o);
     if (tf) {
       out.telops.add(code);
-      const font = fontOk(s.font) ? (s.font || 'rum') : 'rum', fam = fontStack(font);
-      await document.fonts.load(`400 250px ${fam}`, s.name); await document.fonts.ready;
-      const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, s.name, el || o.el, font);
-      const px = c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data;
       out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(tf.obj), tf.c, code);
-      const t0 = await readTexture(tf.tex[0][1]), info = G4TX.dds(t0.d, t0.e);
-      let pic = t0.d;
-      if (info.w === TELOP_W && info.h === TELOP_H) { G4TX.replaceEntry(t0.d, t0.e, px); pic = renameTex(t0.d, tf.c, code); }
-      for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = pic;
+      const banner = async l => {
+        const name = nameIn(s, l), f = fontIn(s, l), font = fontOk(f) ? f : 'rum', t0 = await readTexture(tf.tex[0][1]), info = G4TX.dds(t0.d, t0.e);
+        if (info.w !== TELOP_W || info.h !== TELOP_H) return t0.d;
+        await telopLoad(name, el || o.el, font); await document.fonts.ready;
+        const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, name, el || o.el, font);
+        G4TX.replaceEntry(t0.d, t0.e, c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data); return renameTex(t0.d, tf.c, code);
+      };
+      const main = await banner('any');
+      for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = ownTelop(s, l || 'ja') ? await banner(l || 'ja') : main;   // the folder without a language is the Japanese one
     }
     const key = `${o.key.slice(0, 3)}_${state.uid}_${code}`;
     tech += `\n# ${s.name}: copy of ${o.n.en} (${o.key})\n[[VRFW.HissatsuAuraCommand]]\nid = "${key}"\nfrom = "${o.key}"\nmanual = true\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}${extra} }\ncharas = []\n` + (linkId ? `\n[[VRFW.HissatsuAura]]\naura = "${key}"\ntechnique = "${MOD}.${linkId}"\n` : '');

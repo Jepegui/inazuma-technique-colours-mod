@@ -38,7 +38,9 @@ TECHNIQUE COLOURS 2.5 - recoloured special moves for Inazuma Fantasy
     Program Files (x86), Windows or AppData. Keep the app (with its mods folder)
     outside them, for example in C:\Games. The game can stay where it is.
 
-The name banners use the Rum Raisin font by default, or one of six others, or a font file of your own.
-Each move can have its own name, font or PNG in each language: open "Name in other languages" in the move.
+The name banners are drawn by themselves in the styles of Enhanc3's Telop Maker (used with permission): the game's
+style of the element, or any other in the list. You can also use one of seven fonts, a font file or a PNG of your own.
+Japanese names in these styles use Reggae One by Fontworks (SIL OFL 1.1).
+Each move, keshin or totem can have its own name, font or PNG in each language: open "Name in other languages".
 The fonts in the app and their licences (SIL OFL 1.1 / Apache 2.0): see FONTS.txt.
 Source code (GPL-3.0): https://github.com/Jepegui/inazuma-technique-colours-mod
