@@ -1,6 +1,8 @@
-Banner fonts embedded in the app (all from Google Fonts, through the fontsource packages, Latin letters only):
+The default is "Automatic: the game's style of its element", in the styles of Enhanc3's Telop Maker (their letters are below).
 
-- Rum Raisin (default) - Astigmatic - SIL Open Font License 1.1 (OFL.txt)
+The seven fonts of "Drawn with the app's own letters" (all from Google Fonts, through the fontsource packages, Latin letters only):
+
+- Rum Raisin - Astigmatic - SIL Open Font License 1.1 (OFL.txt)
 - Lilita One - Juan Montoreano - SIL Open Font License 1.1 (LICENSE-LilitaOne.txt)
 - Chewy - Sideshow - Apache License 2.0 (LICENSE-Chewy.txt)
 - Spicy Rice - Astigmatic - SIL Open Font License 1.1 (LICENSE-SpicyRice.txt)

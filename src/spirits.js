@@ -161,6 +161,8 @@ const TELOP_LANGS = ['', 'de', 'en', 'es', 'fr', 'it', 'pt', 'zh_hans', 'zh_hant
 // Plasma Shadow DF/GK (k000730/k000750) have no banner files in the game: theirs is made from Plasma Shadow SH's (k000740)
 const spiritTelop = (o, c = /^k0007[35]0$/.test(o.code) ? 'k000740' : o.code) => { const obj = packFile(`soccer10_01_${c}.objbin`), tex = TELOP_LANGS.map(l => [l, packFile(c + '.g4tx', new RegExp(`telop_waza/${l ? l + '/' : ''}$`))]).filter(x => x[1]);
   return obj && tex.length ? { obj, tex, c } : null; };
+// a totem's move has a banner per totem, named by the scene and the totem in it (soccer10_01_whs02690_a000030): the name of the original's, or null
+const totemMoveTelop = o => { const n = o.kind === 'totem' && packIndex && [...packIndex.keys()].find(n => /^soccer10_01_wh/.test(n) && n.endsWith(`_${o.code}.objbin`)); return n ? spiritTelop(o, n.slice(12, -7)) : null; };
 // a keshin's or totem's own move (a move of state.techs with spirit = the spirit's n): { s, o }
 const spiritOfMove = t => { if (!t || t.spirit == null) return null; const s = (state.spirits || []).find(x => x.n === t.spirit), o = s && SPIRITS.find(x => x.key === s.key); return s && o ? { s, o } : null; };
 const spiritEl = sp => sp.s.element && sp.s.element !== sp.o.el ? sp.s.element : '';
@@ -173,7 +175,7 @@ const SPIRIT_TIERS = [[80, [120, 720]], [100, [140, 800]]];
 const ELEMENT_NUM = { wind: 1, forest: 2, fire: 3, mountain: 4, void: 5 };   // AURA_CMD_INFO cell 8
 const ELEMENT_SCENE = { wind: '00020', forest: '00030', fire: '00040', mountain: '00050', void: '00060' };   // the keshins' summon (ev80_) and armed (ev81_) scenes by element
 const spiritMissing = o => { const f = spiritFiles(o); return Object.entries(f).filter(([, v]) => !v).map(([k]) => ({ pkm: '.g4pkm', mg: '.g4mg', obj: '.objbin', tex: '.g4tx', icon: '_l.g4tx' })[k]); };
-// the body-group rows of every keshin armour (Victory Road Deluxe's armour_clothes.toml, read by tools/make_armour_rows.py:
+// the body-group rows of every keshin armour (Victory Road Deluxe's armour_clothes.toml and look.toml, read by tools/make_armour_rows.py:
 // its .vrmod package cannot be read by the app), as { ka: [[mesh, texture, group, …], …] }
 const ARMOUR_ROWS = /*ARMOUR_ROWS*/{};
 async function loadCrRows() {
@@ -279,7 +281,10 @@ function recolourer(groups, targets) {
     const l = Math.max(0, Math.min(1, p[0] + (t[0] - c[0])));
     let C, hh;
     if (cC > 0.03) { C = pC * tC / cC; hh = Math.atan2(t[2], t[1]) + (Math.atan2(p[2], p[1]) - Math.atan2(c[2], c[1])); }
-    else { C = tC * Math.min(1.5, l / Math.max(0.05, t[0])) + pC; hh = Math.atan2(t[2], t[1]); }   // a grey or black group: the new colour itself at its centre
+    else {   // a grey or black group: the new colour itself at its centre, plus what the pixel differs from the group's own tint
+      const kt = Math.min(1.5, l / Math.max(0.05, t[0])), kc = Math.min(1.5, p[0] / Math.max(0.05, c[0]));
+      return [l, t[1] * kt + p[1] - c[1] * kc, t[2] * kt + p[2] - c[2] * kc];
+    }
     return [l, C * Math.cos(hh), C * Math.sin(hh)];
   };
   const moved = G.map((c, j) => T_[j] ? inGroup(c, j) : c);   // where each group's centre goes
@@ -573,14 +578,15 @@ async function openSpirit(o, edit) {
     }
     armPart.line = () => sl.length ? ($('#alm').value === 'new' ? $('#alc').value : $('#alm').value) : undefined;
   }
-  $('#sapply').onclick = () => {
+  $('#sapply').onclick = async () => {
     const name = $('#sname').value.trim(); if (!name) { status(T('Give the move a name.'), 'err'); return; }
     const v = { name, langs: readLangs('s'), price: Math.max(0, Math.min(9999, Math.round(+$('#sprice').value || 0))), element: $('#sel').value, telop: telF ? $('#ston').checked : true,
       summon: $('#ssm') ? ($('#ssm').value === 'keep' ? { on: false } : $('#ssm').value === 'new' ? { color: $('#ssc').value } : undefined) : undefined, font: telF ? $('#sfont').value : (p.font || 'rum'), body: { k: bodyPart.k(), t: bodyPart.read(), s: bodyPart.hexes() },
       armour: armPart ? { on: $('#aon').checked, k: armPart.k(), t: armPart.read(), s: armPart.hexes(), line: armPart.line() } : { on: false, k: 4, t: [] } };
     state.spirits = state.spirits || [];
+    $('#sapply').disabled = true;   // one click, one copy
     if (edit) Object.assign(edit, v);
-    else { state.nextSpirit = (state.nextSpirit || 0) + 1; state.spirits.push({ n: state.nextSpirit, key: o.key, ...v }); }
+    else { state.nextSpirit = await freeNumber((state.nextSpirit || 0) + 1, n => spiritItem(state.uid, state.block, { key: o.key, n })); state.spirits.push({ n: state.nextSpirit, key: o.key, ...v }); }
     renderSpiritChanges(); openSpirit(o, edit || state.spirits.at(-1)); $('#write').disabled = !root;
     status(edit ? T('Saved in the app only: click «Generate the mod» to keep it (and for the game to see it).') : T('«{name}» created. Click «Generate the mod» when you are done.', { name }), 'ok');
   };
@@ -609,10 +615,10 @@ const spiritScenes = o => { const M = spiritModel(o), out = new Map();
   for (const c of (o.al || []).filter(c => c !== M)) for (const [k, v] of scan(c, sc => (/^ev6/.test(sc) || own.has(sc)) && !out.has(sc))) out.set(k, v);
   return out; };
 // the event_env words (VRFW.HissatsuEventEnv) other mods of the app give the same scenes (VRFW keeps one mod's: ours carries theirs too)
-// the event_env words Victory Road Deluxe and Inazuma Fantasy 0.4.0 give scenes (read from their files; their .vrmod packages
+// the event_env words Victory Road Deluxe and YokaiEleven 0.6.0 give scenes (read from their files; their .vrmod packages
 // cannot be read by the app): VRFW keeps one mod's group per scene, so ours carries theirs (Devoramentes me000010, the
 // Fantasy totems a9000N0)
-const PACK_ENV_WORDS = {"ev80_00020":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00030":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00040":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00050":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00020":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00030":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00040":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00050":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev60_92710":{"tag":{"a900050":"a900050"},"snd":{"a900050":"a000050"}},"ev61_91340":{"tag":{"a900010":"a900010"},"snd":{"a900010":"a000180"}},"ev61_91350":{"tag":{"a900030":"a900030"},"snd":{"a900030":"a000150"}},"ev61_91360":{"tag":{"a900040":"a900040"},"snd":{"a900040":"a000140"}},"ev62_91450":{"tag":{"a900020":"a900020"},"snd":{"a900020":"a000190"}},"ev80_90040":{"tag":{},"snd":{"k902020":"k002020"}},"ev83_00010_1":{"tag":{},"snd":{"a900010":"a000180","a900020":"a000190","a900030":"a000150","a900040":"a000140","a900050":"a000050"}}};
+const PACK_ENV_WORDS = {"ev80_00020":{"tag":{"me000010":"me000010","kx000010":"kx000010","mx000010":"mx000010"},"snd":{"me000010":"k000720","kx000010":"k000320","mx000010":"k000160"}},"ev80_00030":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00040":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev80_00050":{"tag":{"me000010":"me000010"},"snd":{"me000010":"k000720"}},"ev81_00020":{"tag":{"me000010":"me000010","k002010":"k002010","k002011":"k002011","kx000010":"kx000010","mx000010":"mx000010"},"snd":{"me000010":"k000720","k002010":"k000290","k002011":"k000290","kx000010":"k000320","mx000010":"k000160"}},"ev81_00030":{"tag":{"me000010":"me000010","k002030":"k002030","k002050":"k002050"},"snd":{"me000010":"k000720","k002030":"k000140","k002050":"k000220"}},"ev81_00040":{"tag":{"me000010":"me000010","k002020":"k002020","k002060":"k002060"},"snd":{"me000010":"k000720","k002020":"k000100","k002060":"k000100"}},"ev81_00050":{"tag":{"me000010":"me000010","k002040":"k002040"},"snd":{"me000010":"k000720","k002040":"k000110"}},"ev60_92710":{"tag":{"a900050":"a900050"},"snd":{"a900050":"a000050"}},"ev61_91340":{"tag":{"a900010":"a900010"},"snd":{"a900010":"a000180"}},"ev61_91350":{"tag":{"a900030":"a900030"},"snd":{"a900030":"a000150"}},"ev61_91360":{"tag":{"a900040":"a900040"},"snd":{"a900040":"a000140"}},"ev62_91450":{"tag":{"a900020":"a900020"},"snd":{"a900020":"a000190"}},"ev80_90040":{"tag":{},"snd":{"k902020":"k002020"}},"ev83_00010_1":{"tag":{},"snd":{"a900010":"a000180","a900020":"a000190","a900030":"a000150","a900040":"a000140","a900050":"a000050"}}};
 async function otherEnvWords() {
   const words = JSON.parse(JSON.stringify(PACK_ENV_WORDS));
   for await (const [folder, h] of root.entries()) {
@@ -635,6 +641,7 @@ async function spiritBuild(progress) {
   let looks = '', trans = '';   // armours: see loadCrRows
   let rows = `type = "VRFW.Game.Text"\nschema = 2\ntable = "skill_text"\n`;
   const sold = [];   // the Training Shop's rows
+  let loops = `type = "VRFW.Menu.Loop"\n# the idle animation of the 3D preview (shop, Abilities): each copy plays its original's\n`;
   let nArmour = 0, nFixed = 0, nAnims = 0, nFx = 0;
   // only the match scenes (ev6x moves, ev8x summons, ev9x): the story scenes (ev0x, event_env_config_soccer_demo) take no new row
   const env = {}, addEnv = (ev, code, tagTo, sndTo, from) => { if (!/^ev[6-9]/.test(ev)) return; const e = env[ev] = env[ev] || { tag: {}, snd: {}, sndOk: false }; if (from) e.from = from; e.tag[code] = tagTo; if (sndTo) { e.snd[code] = sndTo; e.sndOk = true; } };
@@ -746,7 +753,7 @@ async function spiritBuild(progress) {
       cuts.forEach(([suf, from], i) => {
         const id = `${from.slice(0, 4)}_${String(50000 + state.block * 500 + 400 + (s.n % 50) * 2 + i)}`;
         anims += `\n[[add]]\nid = "${mv}${suf}"\nbase = "${o.lk}"\n${suf ? 'base_event = "fail"\n' : ''}game_id = "${id}"\n`;
-        fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"    # ${s.name}: ${o.lnm}${suf ? ' (failure)' : ''}\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${M}_s00_p<VARIATION>", "${M}"]\nset = ["${M}_s00_p<VARIATION>", "${code}"]\n`;
+        fx += `\n[[VRFW.EffectEventCommand]]\nevent = "${id}"    # ${s.name}: ${o.lnm}${suf ? ' (failure)' : ''}\nlist = "evt"\ncommand = "CMD_799A1EBA"                 # LOAD_ACTOR_RESOURCE\nargs = ["${M}_s00_p<VARIATION>", "${M}"]\nset = ["${M}_s00_p<VARIATION>", "${code}"]\n` + gameClips(from, id);
       });
       tech += `\n[[add]]\nid = "${mv}"\nbase = "${o.lk}"\nmanual = false\nevent = "${MOD}.${mv}"\n${o.lfail ? `fail_event = "${MOD}.${mv}_fail"\n` : ''}${elLine}series = "mod"\ndescription_text = "base"\n` + LANGS.map(l => `name.${l} = ${tstr(((o.ln || {})[l] || o.lnm) + ' (' + nameIn(s, l) + ')')}\n`).join('');
       linkId = mv; out.pins.push([mv, key]);
@@ -761,21 +768,32 @@ async function spiritBuild(progress) {
     if (clone.ev80) extra += `, event = ${hex32(crc32(clone.ev80))}`;   // its summon: the copy with the recoloured effect   // the spirit's own element (and its summon)
     // its name banner when it is summoned: the menu object of the original's under its code, the picture drawn here
     const tf = s.telop !== false && spiritTelop(o);
-    if (tf) {
-      out.telops.add(code);
-      out.bins[`assets/gamedata/menu/obj/soccer10_01_${code}.objbin`] = replaceAll(await packBytes(tf.obj), tf.c, code);
+    // the banner files `tf` under the copy's code, with the name of x (the copy or its own move) drawn in them
+    const banners = async (tf, x, xel) => {
+      const to = tf.c.replace(o.code, code);
+      out.bins[`assets/gamedata/menu/obj/soccer10_01_${to}.objbin`] = replaceAll(await packBytes(tf.obj), tf.c, to);
       const banner = async l => {
-        const name = nameIn(s, l), f = fontIn(s, l), font = fontOk(f) ? f : 'rum', t0 = await readTexture(tf.tex[0][1]), info = G4TX.dds(t0.d, t0.e);
+        const name = nameIn(x, l), f = fontIn(x, l), font = fontOk(f) ? f : 'rum', t0 = await readTexture(tf.tex[0][1]), info = G4TX.dds(t0.d, t0.e);
         if (info.w !== TELOP_W || info.h !== TELOP_H) return t0.d;
-        await telopLoad(name, el || o.el, font); await document.fonts.ready;
-        const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, name, el || o.el, font);
-        G4TX.replaceEntry(t0.d, t0.e, c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data); return renameTex(t0.d, tf.c, code);
+        await telopLoad(name, xel, font); await document.fonts.ready;
+        const c = document.createElement('canvas'); c.width = TELOP_W; c.height = TELOP_H; drawTelopK(c, name, xel, font);
+        G4TX.replaceEntry(t0.d, t0.e, c.getContext('2d').getImageData(0, 0, TELOP_W, TELOP_H).data); return renameTex(t0.d, tf.c, to);
       };
       const main = await banner('any');
-      for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${code}.g4tx`] = ownTelop(s, l || 'ja') ? await banner(l || 'ja') : main;   // the folder without a language is the Japanese one
+      for (const [l] of tf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${to}.g4tx`] = ownTelop(x, l || 'ja') ? await banner(l || 'ja') : main;   // the folder without a language is the Japanese one
+    };
+    if (tf) { out.telops.add(code); await banners(tf, s, el || o.el); }
+    // a totem's move: the game looks for its banner by the totem's code too (a white box without it). The game's own pictures, or its own move's name
+    const mf = totemMoveTelop(o);
+    if (mf && own) await banners(mf, own, moveEl(own));
+    else if (mf) {
+      const to = mf.c.replace(o.code, code);
+      out.bins[`assets/gamedata/menu/obj/soccer10_01_${to}.objbin`] = replaceAll(await packBytes(mf.obj), mf.c, to);
+      for (const [l, f] of mf.tex) out.bins[`assets/menu/220_img/telop_waza/${l ? l + '/' : ''}${to}.g4tx`] = renameTex(await packBytes(f), mf.c, to);
     }
     const key = `${o.key.slice(0, 3)}_${state.uid}_${code}`;
     tech += `\n# ${s.name}: copy of ${o.n.en} (${o.key})\n[[VRFW.HissatsuAuraCommand]]\nid = "${key}"\nfrom = "${o.key}"\nmanual = true\ncells = { name_text = ${nameId}, desc_text = ${descId}, aura_chara = ${hex32(crc32(code))}${extra} }\ncharas = []\n` + (linkId ? `\n[[VRFW.HissatsuAura]]\naura = "${key}"\ntechnique = "${MOD}.${linkId}"\n` : '');
+    loops += `\n[[add]]\nid = "${key}"    # ${s.name}\nauras = ["${key}"]\nlike = "${LOOP_FROM[o.key] || o.key}"\n`;
     sold.push(`\n[[edit.sell]]\nprice = { "VR.Currency.Passion_Points" = ${s.price} }\nstock = 1\nitems = ["${key}"]    # ${s.name}\n`);
     // its armour (Armed): the original armour's meshes with a recoloured texture, an armed form wearing it, its transform
     if (armF) {
@@ -835,6 +853,7 @@ async function spiritBuild(progress) {
   out.files[`${HD}/technique_colours_spirits.effects.toml`] = nFixed || nFx ? fx : '';
   out.files[`${HD}/technique_colours_spirits.animations.toml`] = nFixed || nAnims ? anims : '';
   out.files[`${HD}/technique_colours_spirits.texts.toml`] = any ? rows : '';
+  out.files[SPIRIT_LOOPS] = any ? loops : '';
   out.files['Characters/technique_colours_spirits_models.toml'] = any ? chars : '';
   // the armours (Armed): their looks, and the transforms (Victory Road Deluxe's armour_wearers gives them to every bearer)
   out.files[`${HD}/technique_colours_spirits.looks.toml`] = nArmour ? `type = "VRFW.Look"\nschema = 2\n# each armour copy: one row per body group, the copy's recoloured texture\n${looks}` : '';
@@ -852,8 +871,10 @@ async function spiritCleanup(codes, telops = new Set(), written = null) {
   // in an armour's folder: the mesh copies of an outline now kept as in the game
   if (written) for (const ka of codes) if (/^ka/.test(ka)) await clean(gf('chr', '_armd', ka), n => /\.g4m[dg]$/.test(n) && !written.has(`assets/chr/_armd/${ka}/${n}`));
   for (const dir of ['aura_fs', 'aura_soul']) await clean(gf('menu', '200_icon', '10_icon_chr', dir), n => own(n) && !codes.has(n.replace(/_l\.g4tx$/, '')));
-  await clean(gf('gamedata', 'menu', 'obj'), n => { const m = n.match(/^soccer10_01_((k|a)6\d{5})\.objbin$/); return m && !telops.has(m[1]); });
-  for (const l of TELOP_LANGS) await clean(gf('menu', '220_img', 'telop_waza', ...(l ? [l] : [])), n => own(n) && /\.g4tx$/.test(n) && !telops.has(n.slice(0, 7)));
+  // the banners: a copy's own (soccer10_01_a605002) and a totem's move's (soccer10_01_whs02690_a605002)
+  const noBanner = n => { const m = n.match(/^(?:soccer10_01_)?(wh[a-z]\d{5}_)?([ka]6\d{5})\.(?:objbin|g4tx)$/); return m && !(m[1] ? codes : telops).has(m[2]); };
+  await clean(gf('gamedata', 'menu', 'obj'), noBanner);
+  for (const l of TELOP_LANGS) await clean(gf('menu', '220_img', 'telop_waza', ...(l ? [l] : [])), noBanner);
   let ev; try { ev = await dirAt([MOD, ...gf('event')]); } catch (e) { return; }
   for await (const [g, gh] of ev.entries()) if (gh.kind === 'directory') for await (const [sc, sh] of gh.entries()) if (sh.kind === 'directory') {
     // a code no longer used, or a scene it is no longer in (another element: the old element's summon)
@@ -865,6 +886,9 @@ async function spiritCleanup(codes, telops = new Set(), written = null) {
   }
 }
 const SPIRIT_SHOP = 'Items/Shop/technique_colours_spirits_shop.toml';
-const SPIRIT_FILES = [SPIRIT_SHOP, `${HD}/technique_colours_spirits.toml`, `${HD}/technique_colours_spirits.effects.toml`, `${HD}/technique_colours_spirits.animations.toml`, `${HD}/technique_colours_spirits.texts.toml`, 'Characters/technique_colours_spirits_models.toml', 'Items/Shop/Merges/technique_colours_spirits.toml', `${HD}/technique_colours_spirits.looks.toml`, 'Techniques/Transforms/technique_colours_armours.toml'];
+const SPIRIT_LOOPS = `${HD}/technique_colours_spirits.menu_loops.toml`;
+// the ones that borrow another's idle animation in Victory Road Deluxe (its `menu_animation`): VRFW follows `like` only once
+const LOOP_FROM = { wks00720: 'wko00721', wkd00722: 'wko00721', wkk00723: 'wko00721', wks02050: 'wks00760' };
+const SPIRIT_FILES = [SPIRIT_SHOP, SPIRIT_LOOPS, `${HD}/technique_colours_spirits.toml`, `${HD}/technique_colours_spirits.effects.toml`, `${HD}/technique_colours_spirits.animations.toml`, `${HD}/technique_colours_spirits.texts.toml`, 'Characters/technique_colours_spirits_models.toml', 'Items/Shop/Merges/technique_colours_spirits.toml', `${HD}/technique_colours_spirits.looks.toml`, 'Techniques/Transforms/technique_colours_armours.toml'];
 async function writeBin(path, bytes) { const parts = path.split('/'), d = await dirAt(parts.slice(0, -1), true), f = await d.getFileHandle(parts.at(-1), { create: true }), w = await f.createWritable(); await w.write(bytes); await w.close(); }
 applyLang();

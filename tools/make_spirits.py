@@ -1,6 +1,7 @@
 """Builds src/data/spirits.json: the game's keshins (warrior spirits) and totems that a copy can be made of.
 Inputs (on the developer's PC, not shipped): VRFW ids.xlsx (mods/VRFW), the aura table, the model table and the scenes' tag words VRFW builds in
-its cache (types/technique/.../aura_skill_config_*.cfg.bin, types/table/.../chara_model_*.cfg.bin,
+its cache (the game's own aura table, game/.../skill/aura_skill_config_*.cfg.bin: the merged one in types/technique has the mods' changes,
+as Inazuma Fantasy's other move for Victory Genie; types/table/.../chara_model_*.cfg.bin,
 types/technique/.../event/event_tag_word_replace_config_*.cfg.bin), read with the
 Atelier Inazuma's cfgbin.py (MIT). Only names, keys and codes are kept."""
 import sys, json, zlib, openpyxl
@@ -39,6 +40,13 @@ EXTRA = {'k000380': {'armed': {'key': 'was00220', 'chara': 'c05024910_5100', 'ka
          # commands and armoured cards, the meshes and texture in its Keshin/Armours/kaev20N0
          'k002030': {'armed': {'key': 'wao02030', 'chara': 'c05020350_5000', 'ka': 'kaev2030'}},
          'k002040': {'armed': {'key': 'wad02040', 'chara': 'c04003230_5100', 'ka': 'kaev2040'}},
+         # its armours of Victoria, Clearbunny and Victory Genie (0.5.0): VRFW makes their armed commands when it loads, so a game's
+         # armour of the same element and summon scene is the template (as Inazuma Fantasy's inverted Clearbunny, from Metis's).
+         # No `al`: another keshin's armed motion looked wrong on them in the game (26/12/2026).
+         # `ml`: the scene of its move does not show the keshin (the game has no k002060 files for ev60_10160)
+         'k002010': {'armed': {'key': 'was00080', 'chara': 'c05023110_5000', 'ka': 'kvct02'}},
+         'k002020': {'armed': {'key': 'was00020', 'chara': 'c04000100_5000', 'ka': 'kcbn01'}},
+         'k002060': {'armed': {'key': 'was00020', 'chara': 'c04000100_5000', 'ka': 'knik02'}, 'ml': 1},
          'k000760': {'tag': 'Chrono Stone'},
          'k002050': {'tag': 'Victory Road', 'armed': {'key': 'was00760', 'chara': 'c05020110_5000', 'ka': 'ka007601'}, 'al': ['k000760']}}
 MODEL_OF = {'k000730': 'k000720', 'k000740': 'k000720', 'k000750': 'k000720'}

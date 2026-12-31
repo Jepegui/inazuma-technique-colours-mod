@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.5 - técnicas recoloridas para o Inazuma Fantasy
+TECHNIQUE COLOURS 2.7 - técnicas recoloridas para o Inazuma Fantasy
 
   1. Descomprime tudo primeiro (a app não funciona de dentro de um zip),
      MAS NÃO dentro da pasta mods do jogo (a app não é um mod) nem dentro de
@@ -10,9 +10,9 @@ TECHNIQUE COLOURS 2.5 - técnicas recoloridas para o Inazuma Fantasy
   3. Na app, carrega em "Escolher a pasta «mods» da app" e escolhe a pasta
      "mods" AO LADO da app (não a do jogo). Depois cola na caixa que aparece
      a pasta "mods" do jogo (a que está ao lado do nie.exe) e carrega em
-     "Guardar a pasta". Os mods feitos com uma versão antiga passam para o
-     formato do Inazuma Fantasy 0.4.6 quando escolhes a pasta (copia-os
-     primeiro para a pasta mods da app).
+     "Guardar a pasta". Para atualizar um mod feito com uma versão antiga
+     (copia-o primeiro para a pasta mods da app), escolhe-o e carrega em
+     "Gerar o mod".
   4. Procura a técnica original, escolhe a cor, o nome, o preço e o TP / força
      e carrega em "Criar técnica". Para ver as cores no vídeo da técnica,
      descarrega-o de https://zukan.inazuma.jp/en/skill/ e carrega-o na app.
@@ -31,7 +31,9 @@ TECHNIQUE COLOURS 2.5 - técnicas recoloridas para o Inazuma Fantasy
     um clique em "Religar".
   - A app só escreve dentro da pasta mods dela (mods\TechniqueColours e os
     mods que criares com "+ Novo"). Nada sai do teu computador.
-  - Precisa do Inazuma Fantasy 0.4.6 (VRFW 0.4.6) ou mais recente e do Victory Road Deluxe (as lojas).
+  - Precisa do Inazuma Fantasy 0.6.0 ou mais recente (jogo v7.3.1) e do Victory Road Deluxe (as lojas).
+  - Em 16 técnicas escuras (como a Matéria Escura e a Recepção Negativa) as
+    partes pretas também podem ganhar cor, e nalgumas as cinzentas ou as brancas.
   - Antes de apagar uma técnica na app, tira-a aos jogadores que a aprenderam.
   - Não uses jogo online nem cross-save com mods.
   - Program Files: o Edge e o Chrome não abrem pastas dentro de Program Files,

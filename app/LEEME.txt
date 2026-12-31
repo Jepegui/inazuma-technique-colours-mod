@@ -1,4 +1,4 @@
-TECHNIQUE COLOURS 2.5 - técnicas recoloreadas para Inazuma Fantasy
+TECHNIQUE COLOURS 2.7 - técnicas recoloreadas para Inazuma Fantasy
 
   1. Descomprime todo primero (la aplicación no funciona desde dentro de un zip),
      PERO NO dentro de la carpeta mods del juego (la aplicación no es un mod)
@@ -10,9 +10,9 @@ TECHNIQUE COLOURS 2.5 - técnicas recoloreadas para Inazuma Fantasy
   3. En la app, pulsa "Elegir la carpeta «mods» de la app" y elige la carpeta
      "mods" JUNTO a la app (no la del juego). Luego pega en la casilla que
      aparece la carpeta "mods" del juego (la que está junto a nie.exe) y pulsa
-     "Guardar la carpeta". Los mods hechos con una versión antigua pasan al
-     formato de Inazuma Fantasy 0.4.6 al elegir la carpeta (cópialos antes a la
-     carpeta mods de la app).
+     "Guardar la carpeta". Para actualizar un mod hecho con una versión
+     antigua (cópialo antes a la carpeta mods de la app), elígelo y pulsa
+     "Generar el mod".
   4. Busca la técnica original, elige el color, el nombre, el precio y el TP /
      potencia y pulsa "Crear técnica". Para ver los colores en el vídeo de la
      técnica, descárgalo de https://zukan.inazuma.jp/en/skill/ y cárgalo en la app.
@@ -31,7 +31,9 @@ TECHNIQUE COLOURS 2.5 - técnicas recoloreadas para Inazuma Fantasy
     clic en "Reconectar".
   - La aplicación solo escribe dentro de su carpeta mods (mods\TechniqueColours
     y los mods que crees con "+ Nuevo"). Nada sale de tu ordenador.
-  - Necesita Inazuma Fantasy 0.4.6 (VRFW 0.4.6) o más reciente y Victory Road Deluxe (las tiendas).
+  - Necesita Inazuma Fantasy 0.6.0 o más reciente (juego v7.3.1) y Victory Road Deluxe (las tiendas).
+  - En 16 técnicas oscuras (como Carga negativa y Recepción negativa) las
+    partes negras también pueden tener color, y en algunas las grises o las blancas.
   - Antes de borrar una técnica en la aplicación, quítasela a los jugadores que la aprendieron.
   - No uses el juego en línea ni cross-save con mods.
   - Program Files: Edge y Chrome no abren carpetas dentro de Program Files,
